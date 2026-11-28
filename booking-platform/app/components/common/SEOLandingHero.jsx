@@ -603,17 +603,15 @@ export default function SEOLandingHero({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [bookModalOpen, tierModalOpen]);
 
-  // Listen for custom events 'open-artist-booking' and 'open-contact-modal'
+  // Listen for custom event 'open-artist-booking'
   useEffect(() => {
     const handleOpenArtistBooking = (e) => {
       const art = e?.detail?.artist || null;
       handleOpenAvailabilityModal(art);
     };
     window.addEventListener('open-artist-booking', handleOpenArtistBooking);
-    window.addEventListener('open-contact-modal', handleOpenArtistBooking);
     return () => {
       window.removeEventListener('open-artist-booking', handleOpenArtistBooking);
-      window.removeEventListener('open-contact-modal', handleOpenArtistBooking);
     };
   }, []);
 

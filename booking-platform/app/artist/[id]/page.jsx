@@ -8,7 +8,6 @@ import Image from 'next/image';
 import '@/app/styles/pages/ArtistProfile.css';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
 import ArtistAvailabilityModal from '@/app/components/artists/ArtistAvailabilityModal';
-import ArtistBookingQuickModal from '@/app/components/artists/ArtistBookingQuickModal';
 import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
 
 const CLOUDFLARE_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_BASE_URL || 'https://customer-placeholder.cloudflarestream.com/';
@@ -157,7 +156,6 @@ export default function ArtistProfilePage({ params }) {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null);
   const [showAvailabilityModal, setShowAvailabilityModal] = useState(false);
-  const [showBookingModal, setShowBookingModal] = useState(false);
 
   const rawId = params?.id || (typeof React.use === 'function' && params ? React.use(params)?.id : params?.id) || '';
   const decodedId = decodeURIComponent(rawId);
@@ -237,7 +235,7 @@ export default function ArtistProfilePage({ params }) {
       if (urlParams.get('book') === 'true') {
         const name = formatArtistDisplayName(artist.name, artist.stage_name || artist.alias);
         setTimeout(() => {
-          window.dispatchEvent(new CustomEvent('open-contact-modal', { detail: { type: 'booking', artist: { name, category: artist.category } } }));
+          window.dispatchEvent(new CustomEvent('open-contact-modal', { detail: { type: 'booking', artist: { name, category: artist.category, city: artist.city } } }));
         }, 100);
       }
     }
@@ -322,6 +320,34 @@ export default function ArtistProfilePage({ params }) {
     ? artist.artist_images[0].image_url 
     : 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=2070&auto=format&fit=crop'); 
 
+  const handleOpenBooking = (preferredDate = null) => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('open-contact-modal', {
+          detail: {
+            type: 'booking',
+            artist: {
+              name: name || artist?.name || '',
+              category: artist?.category || '',
+              city: artist?.city || '',
+              image_url: coverImage || artist?.artist_images?.[0]?.image_url || '',
+            },
+            preferredDate: preferredDate || null,
+          },
+        })
+      );
+    }
+  };
+
+  const handleCheckDates = () => {
+    const scheduleEl = document.getElementById('artist-schedule-section');
+    if (scheduleEl) {
+      scheduleEl.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      setShowAvailabilityModal(true);
+    }
+  }; 
+
   return (
     <main className="artist-profile-wrapper">
       <div className="artist-container">
@@ -346,14 +372,14 @@ export default function ArtistProfilePage({ params }) {
               </div>
 
               <div className="hero-actions">
-                <button className="btn-primary-elegant" onClick={() => setShowBookingModal(true)}>
+                <button className="btn-primary-elegant" onClick={() => handleOpenBooking()}>
                   Book Performance
                 </button>
                 <button
                   type="button"
                   className="btn-secondary-elegant"
                   style={{ borderColor: 'rgba(52, 211, 153, 0.5)', color: '#34d399', background: 'rgba(52, 211, 153, 0.08)' }}
-                  onClick={() => setShowBookingModal(true)}
+                  onClick={handleCheckDates}
                 >
                   📅 Check Free Dates
                 </button>
@@ -478,8 +504,8 @@ export default function ArtistProfilePage({ params }) {
           <ArtistAvailabilityModal
             isInPage={true}
             artist={artist}
-            onSelectDate={() => {
-              setShowBookingModal(true);
+            onSelectDate={(selectedDate) => {
+              handleOpenBooking(selectedDate);
             }}
           />
         </section>
@@ -543,21 +569,11 @@ export default function ArtistProfilePage({ params }) {
         isOpen={showAvailabilityModal}
         onClose={() => setShowAvailabilityModal(false)}
         artist={artist}
-        onSelectDate={() => {
+        onSelectDate={(selectedDate) => {
           setShowAvailabilityModal(false);
-          setShowBookingModal(true);
+          handleOpenBooking(selectedDate);
         }}
       />
-
-      {/* Direct Artist Booking & Availability Check Quick Modal */}
-      {showBookingModal && (
-        <ArtistBookingQuickModal
-          isOpen={showBookingModal}
-          onClose={() => setShowBookingModal(false)}
-          artist={artist}
-          cityName={artist?.city || 'Your City'}
-        />
-      )}
     </main>
   );
 }

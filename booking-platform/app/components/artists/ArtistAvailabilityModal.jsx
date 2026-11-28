@@ -109,7 +109,7 @@ export default function ArtistAvailabilityModal({
         new CustomEvent('open-contact-modal', {
           detail: {
             type: 'booking',
-            artist: { name: artistName, category },
+            artist: { name: artistName, category, city },
             preferredDate: selectedDate,
           },
         })

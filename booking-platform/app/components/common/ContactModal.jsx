@@ -15,6 +15,7 @@ export default function ContactModal() {
   const [initialArtist, setInitialArtist] = useState(null)
   const [initialPlan, setInitialPlan] = useState(null)
   const [initialService, setInitialService] = useState(null)
+  const [initialDate, setInitialDate] = useState(null)
   const [discountValue, setDiscountValue] = useState(null)
   const pathname = usePathname();
 
@@ -41,13 +42,13 @@ export default function ContactModal() {
       const artist = e.detail?.artist || null;
       const plan = e.detail?.pricingPlan || null;
       const service = e.detail?.service || null;
-
-
+      const date = e.detail?.preferredDate || e.detail?.date || null;
 
       setFormType(type);
       setInitialArtist(artist);
       setInitialPlan(plan);
       setInitialService(service);
+      setInitialDate(date);
       setIsOpen(true);
     };
 
@@ -153,6 +154,7 @@ export default function ContactModal() {
             initialArtist={initialArtist}
             initialPlan={initialPlan}
             initialService={initialService}
+            initialDate={initialDate}
             discountValue={discountValue}
             onClose={onClose}
           />
@@ -163,7 +165,7 @@ export default function ContactModal() {
   )
 }
 
-function InnerContactForm({ formType, initialArtist, initialPlan, initialService, discountValue, onClose }) {
+function InnerContactForm({ formType, initialArtist, initialPlan, initialService, initialDate, discountValue, onClose }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -212,6 +214,12 @@ function InnerContactForm({ formType, initialArtist, initialPlan, initialService
   };
 
   useEffect(() => {
+    if (initialDate) {
+      setFormData(prev => ({ ...prev, date: initialDate }));
+    }
+  }, [initialDate]);
+
+  useEffect(() => {
     if (initialPlan) {
       const planName = initialPlan.name.toLowerCase();
       if (planName.includes('singer')) {
@@ -225,8 +233,29 @@ function InnerContactForm({ formType, initialArtist, initialPlan, initialService
     } else if (initialService) {
       setSelectedArtistTypes([]); setSelectedBudget(''); setSelectedEventType('');
     } else if (initialArtist) {
-      const tag = initialArtist.category || '';
-      if (tag) setSelectedArtistTypes([tag]);
+      const tag = typeof initialArtist === 'object' ? (initialArtist.category || '') : '';
+      const artistCity = typeof initialArtist === 'object' ? (initialArtist.city || '') : '';
+      if (artistCity) {
+        setFormData(prev => ({ ...prev, location: prev.location || artistCity }));
+      }
+      
+      const rawCat = tag.toLowerCase();
+      let matchedChip = null;
+      if (rawCat.includes('sing') || rawCat.includes('vocal')) matchedChip = 'Singer';
+      else if (rawCat.includes('band') || rawCat.includes('group')) matchedChip = 'Music Band';
+      else if (rawCat.includes('dj')) matchedChip = 'DJ';
+      else if (rawCat.includes('rap') || rawCat.includes('hip')) matchedChip = 'Rapper / Hip-Hop';
+      else if (rawCat.includes('music') || rawCat.includes('guitar') || rawCat.includes('instrument')) matchedChip = 'Musician';
+      else if (rawCat.includes('comed')) matchedChip = 'Comedian';
+      else if (rawCat.includes('anchor') || rawCat.includes('emcee') || rawCat.includes('mc')) matchedChip = 'Anchor';
+      else if (rawCat.includes('danc')) matchedChip = 'Dancer';
+      else if (rawCat.includes('magic')) matchedChip = 'Magician';
+
+      if (matchedChip) {
+        setSelectedArtistTypes([matchedChip]);
+      } else if (tag) {
+        setSelectedArtistTypes([tag]);
+      }
       setSelectedBudget(''); setSelectedEventType('');
     } else {
       setSelectedArtistTypes([]); setSelectedBudget(''); setSelectedEventType('');

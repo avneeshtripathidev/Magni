@@ -7,7 +7,6 @@ import TiltCard from '@/app/components/common/TiltCard'
 import Stars from '@/app/components/common/Stars'
 import ImageWithLoader from '@/app/components/common/ImageWithLoader'
 import ArtistAvailabilityModal from '@/app/components/artists/ArtistAvailabilityModal'
-import ArtistBookingQuickModal from '@/app/components/artists/ArtistBookingQuickModal'
 import { formatArtistDisplayName } from '@/app/utils/nameFormatter'
 import '@/app/styles/pages/Artists.css'
 
@@ -31,7 +30,6 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
   if (!artist || typeof artist !== 'object') return null;
   const [imageError, setImageError] = useState(false)
   const [showAvailability, setShowAvailability] = useState(false)
-  const [showBookingModal, setShowBookingModal] = useState(false)
   const [isDesktop, setIsDesktop] = useState(true)
 
   useEffect(() => {
@@ -123,7 +121,18 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  setShowBookingModal(true);
+                  window.dispatchEvent(
+                    new CustomEvent('open-contact-modal', {
+                      detail: {
+                        type: 'booking',
+                        artist: {
+                          name: displayName,
+                          category: artist?.category,
+                          city: artist?.city || cityName,
+                        },
+                      },
+                    })
+                  );
                 }}
                 className="modern-calendar-quick-btn"
                 style={{
@@ -158,25 +167,27 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
         </TiltCard>
       </Link>
 
-      {/* Unique Mobile & WhatsApp Booking Inquiry Modal */}
-      {showBookingModal && (
-        <ArtistBookingQuickModal
-          isOpen={showBookingModal}
-          onClose={() => setShowBookingModal(false)}
-          artist={artist}
-          cityName={cityName}
-        />
-      )}
-
       {/* Read-Only Availability Calendar Modal */}
       {showAvailability && (
         <ArtistAvailabilityModal
           isOpen={showAvailability}
           onClose={() => setShowAvailability(false)}
           artist={artist}
-          onSelectDate={() => {
+          onSelectDate={(selectedDate) => {
             setShowAvailability(false);
-            setShowBookingModal(true);
+            window.dispatchEvent(
+              new CustomEvent('open-contact-modal', {
+                detail: {
+                  type: 'booking',
+                  artist: {
+                    name: displayName,
+                    category: artist?.category,
+                    city: artist?.city || cityName,
+                  },
+                  preferredDate: selectedDate,
+                },
+              })
+            );
           }}
         />
       )}
