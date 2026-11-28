@@ -233,14 +233,14 @@ export default function SEOLandingHero({
       {
         id: "solo",
         title: "Solo Acoustic / Harmonium",
-        price: "₹10,000 - ₹20,000",
+        price: "₹15,000 - ₹30,000",
         desc: "Solo Ghazal & Sufi vocalist with harmonium or guitar. Perfect for intimate mehfils & home gatherings.",
         features: ["Vocalist + Instrument", "Up to 2.5 hrs live performance", "Ideal for 20-50 guests", "Direct sound guidance"]
       },
       {
         id: "trio",
         title: "Classic Ghazal & Sufi Trio",
-        price: "₹20,000 - ₹45,000",
+        price: "₹30,000 - ₹60,000",
         isPopular: true,
         desc: "Lead Ghazal Singer + Tabla Master + Flute/Keyboardist. Most requested for wedding functions & Sangeet.",
         features: ["3-Piece Master Ensemble", "Up to 3 hrs live mehfil", "Ideal for 50-250 guests", "Full acoustic coordination"]
@@ -248,7 +248,7 @@ export default function SEOLandingHero({
       {
         id: "ensemble",
         title: "Grand Stage Ensemble / Band",
-        price: "₹50,000 - ₹1,50,000+",
+        price: "₹60,000 - ₹1,50,000+",
         desc: "Full 5-6 piece live ensemble with percussion, sound engineer & stage mics for grand celebrations.",
         features: ["Full 5-6 Piece Live Band", "Grand event sound setup", "Ideal for 250+ guests / luxury galas", "Celebrity performer option"]
       }
@@ -394,9 +394,11 @@ export default function SEOLandingHero({
     } else if (item && item.name) {
       // It's an artist object
       setSelectedArtist(item);
-      const minFee = item.price_min ? `₹${item.price_min.toLocaleString('en-IN')}` : '₹10,000';
-      const maxFee = item.price_max ? `₹${item.price_max.toLocaleString('en-IN')}` : '';
-      const displayPrice = maxFee ? `${minFee} - ${maxFee}` : `${minFee}+`;
+      let minVal = item.price_min ? Number(item.price_min) : 15000;
+      let maxVal = item.price_max ? Number(item.price_max) : 60000;
+      if (minVal < 15000) minVal = 15000;
+      if (maxVal <= minVal || maxVal < 25000) maxVal = Math.max(60000, Math.round(minVal * 2.5));
+      const displayPrice = `₹${minVal.toLocaleString('en-IN')} - ₹${maxVal.toLocaleString('en-IN')}`;
 
       tierObj = {
         id: `artist-${item.id || item.slug || 'selected'}`,
@@ -417,15 +419,17 @@ export default function SEOLandingHero({
       const defaultTier = budgetTiers?.[0] || {
         id: "solo",
         title: "Solo Acoustic / Harmonium",
-        price: "₹10,000 - ₹20,000",
+        price: "₹15,000 - ₹60,000",
         desc: "Solo Ghazal & Sufi vocalist with harmonium or guitar. Perfect for intimate mehfils & home gatherings.",
         features: ["Vocalist + Instrument", "Up to 2.5 hrs live performance", "Ideal for 20-50 guests", "Direct sound guidance"]
       };
 
       if (selectedArtist) {
-        const minFee = selectedArtist.price_min ? `₹${selectedArtist.price_min.toLocaleString('en-IN')}` : '₹10,000';
-        const maxFee = selectedArtist.price_max ? `₹${selectedArtist.price_max.toLocaleString('en-IN')}` : '';
-        const displayPrice = maxFee ? `${minFee} - ${maxFee}` : defaultTier.price;
+        let minVal = selectedArtist.price_min ? Number(selectedArtist.price_min) : 15000;
+        let maxVal = selectedArtist.price_max ? Number(selectedArtist.price_max) : 60000;
+        if (minVal < 15000) minVal = 15000;
+        if (maxVal <= minVal || maxVal < 25000) maxVal = Math.max(60000, Math.round(minVal * 2.5));
+        const displayPrice = `₹${minVal.toLocaleString('en-IN')} - ₹${maxVal.toLocaleString('en-IN')}`;
 
         tierObj = {
           id: `artist-${selectedArtist.id || 'selected'}`,
