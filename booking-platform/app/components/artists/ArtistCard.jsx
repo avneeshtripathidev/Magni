@@ -32,7 +32,7 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
   const [imageError, setImageError] = useState(false)
   const [showAvailability, setShowAvailability] = useState(false)
   const [showBookingModal, setShowBookingModal] = useState(false)
-  const [isDesktop, setIsDesktop] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(true)
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -79,32 +79,14 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
       transition={{ duration: 0.3 }}
       style={{ display: 'flex', width: '100%', height: '100%', position: 'relative' }}
     >
-      <div 
-        onClick={() => setShowBookingModal(true)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setShowBookingModal(true);
-          }
-        }}
+      <Link 
+        href={`/artist/${artistSlug}`} 
+        target={isDesktop ? "_blank" : undefined}
+        rel={isDesktop ? "noopener noreferrer" : undefined}
         style={{ textDecoration: 'none', display: 'flex', width: '100%', height: '100%', cursor: 'pointer', textAlign: 'left' }}
-        aria-label={`Check availability and rates for ${displayName}`}
+        aria-label={`View full profile and details for ${displayName}`}
       >
         <TiltCard className="modern-artist-card">
-          {/* Quick Profile Direct Link Badge */}
-          <Link
-            href={`/artist/${artistSlug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
-            className="modern-profile-shortcut"
-            title={`View ${displayName}'s full profile & showreels`}
-          >
-            <span>Profile ↗</span>
-          </Link>
-
           <div className="modern-img-wrap relative">
             <ImageWithLoader
               src={typeof imgSrc === "object" ? imgSrc?.src : imgSrc}
@@ -174,7 +156,7 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
             )}
           </div>
         </TiltCard>
-      </div>
+      </Link>
 
       {/* Unique Mobile & WhatsApp Booking Inquiry Modal */}
       {showBookingModal && (
