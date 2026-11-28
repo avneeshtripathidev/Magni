@@ -320,6 +320,7 @@ export default function ArtistsPage() {
                     key={artist.id}
                     artist={artist}
                     onBook={handleBook}
+                    cityName={selectedCity}
                   />
                 ))
               ) : (

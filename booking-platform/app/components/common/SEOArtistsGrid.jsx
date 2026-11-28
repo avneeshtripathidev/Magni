@@ -88,7 +88,7 @@ export default function SEOArtistsGrid({ category = 'All', city = 'All Cities', 
             <AnimatePresence mode='popLayout'>
               {displayArtists.length > 0 ? (
                 displayArtists.map((artist) => (
-                  <ArtistCard key={artist.id} artist={artist} onBook={handleBook} />
+                  <ArtistCard key={artist.id} artist={artist} onBook={handleBook} cityName={city} />
                 ))
               ) : (
                 <div style={{ textAlign: 'center', width: '100%', gridColumn: '1 / -1', padding: '40px 20px', background: 'rgba(255,255,255,0.03)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.08)' }}>

@@ -8,6 +8,7 @@ import Image from 'next/image';
 import '@/app/styles/pages/ArtistProfile.css';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
 import ArtistAvailabilityModal from '@/app/components/artists/ArtistAvailabilityModal';
+import ArtistBookingQuickModal from '@/app/components/artists/ArtistBookingQuickModal';
 import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
 
 const CLOUDFLARE_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_BASE_URL || 'https://customer-placeholder.cloudflarestream.com/';
@@ -156,6 +157,7 @@ export default function ArtistProfilePage({ params }) {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null);
   const [showAvailabilityModal, setShowAvailabilityModal] = useState(false);
+  const [showBookingModal, setShowBookingModal] = useState(false);
 
   const rawId = params?.id || (typeof React.use === 'function' && params ? React.use(params)?.id : params?.id) || '';
   const decodedId = decodeURIComponent(rawId);
@@ -335,25 +337,18 @@ export default function ArtistProfilePage({ params }) {
               </div>
 
               <div className="hero-actions">
-                <button className="btn-primary-elegant" onClick={() => window.dispatchEvent(new CustomEvent('open-contact-modal', { detail: { type: 'booking', artist: { name } } }))}>
+                <button className="btn-primary-elegant" onClick={() => setShowBookingModal(true)}>
                   Book Performance
                 </button>
                 <button
                   type="button"
                   className="btn-secondary-elegant"
                   style={{ borderColor: 'rgba(52, 211, 153, 0.5)', color: '#34d399', background: 'rgba(52, 211, 153, 0.08)' }}
-                  onClick={() => {
-                    const el = document.getElementById('artist-schedule-section');
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth' });
-                    } else {
-                      setShowAvailabilityModal(true);
-                    }
-                  }}
+                  onClick={() => setShowBookingModal(true)}
                 >
                   📅 Check Free Dates
                 </button>
-                <button className="btn-secondary-elegant" onClick={() => window.dispatchEvent(new CustomEvent('open-contact-modal', { detail: { type: 'booking', artist: { name } } }))}>
+                <button className="btn-secondary-elegant" onClick={() => setShowBookingModal(true)}>
                   Contact Now
                 </button>
               </div>
@@ -477,17 +472,8 @@ export default function ArtistProfilePage({ params }) {
           <ArtistAvailabilityModal
             isInPage={true}
             artist={artist}
-            onSelectDate={(selectedDate) => {
-              const aName = formatArtistDisplayName(artist?.name, artist?.stage_name || artist?.alias);
-              window.dispatchEvent(
-                new CustomEvent('open-contact-modal', {
-                  detail: {
-                    type: 'booking',
-                    artist: { name: aName, category: artist?.category },
-                    preferredDate: selectedDate,
-                  },
-                })
-              );
+            onSelectDate={() => {
+              setShowBookingModal(true);
             }}
           />
         </section>
@@ -551,19 +537,21 @@ export default function ArtistProfilePage({ params }) {
         isOpen={showAvailabilityModal}
         onClose={() => setShowAvailabilityModal(false)}
         artist={artist}
-        onSelectDate={(selectedDate) => {
-          const aName = formatArtistDisplayName(artist?.name, artist?.stage_name || artist?.alias);
-          window.dispatchEvent(
-            new CustomEvent('open-contact-modal', {
-              detail: {
-                type: 'booking',
-                artist: { name: aName, category: artist?.category },
-                preferredDate: selectedDate,
-              },
-            })
-          );
+        onSelectDate={() => {
+          setShowAvailabilityModal(false);
+          setShowBookingModal(true);
         }}
       />
+
+      {/* Direct Artist Booking & Availability Check Quick Modal */}
+      {showBookingModal && (
+        <ArtistBookingQuickModal
+          isOpen={showBookingModal}
+          onClose={() => setShowBookingModal(false)}
+          artist={artist}
+          cityName={artist?.city || 'Your City'}
+        />
+      )}
     </main>
   );
 }

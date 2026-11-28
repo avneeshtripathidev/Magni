@@ -1,0 +1,593 @@
+/* ==========================================================================
+   Artist Booking Quick Modal — Magnevents High-Conversion Artist Lead Form
+   Palette:
+   - Charcoal (#1F1E20 / #29272A)
+   - Ivory (#FAF7F2 / #F5F0E9)
+   - Coral CTA (#E45F60)
+   - Marigold (#E8B943)
+   - Rose Stone (#D8C4B7)
+   - Wine Red (#7E3044)
+   ========================================================================== */
+
+.abm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 8, 12, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: abmFadeIn 0.22s ease-out;
+}
+
+@keyframes abmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.abm-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  background-color: #211F23;
+  border: 1px solid rgba(216, 196, 183, 0.22);
+  border-top: 3.5px solid var(--color-marigold, #E8B943);
+  border-radius: 20px;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 30px rgba(232, 185, 67, 0.08);
+  color: #FAF7F2;
+  overflow-y: auto;
+  overflow-x: hidden;
+  animation: abmSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes abmSlideUp {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.abm-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(216, 196, 183, 0.2);
+  color: #FAF7F2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.18s ease;
+}
+
+.abm-close-btn:hover {
+  background: rgba(228, 95, 96, 0.2);
+  border-color: var(--color-coral, #E45F60);
+  color: var(--color-coral, #E45F60);
+  transform: rotate(90deg);
+}
+
+/* ── Top Status Pill ── */
+.abm-top-pill-row {
+  display: flex;
+  align-items: center;
+  padding: 18px 22px 0;
+}
+
+.abm-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(126, 48, 68, 0.28);
+  border: 1px solid rgba(126, 48, 68, 0.5);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #FAF7F2;
+  text-transform: uppercase;
+}
+
+.abm-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #10B981;
+  box-shadow: 0 0 6px #10B981;
+}
+
+/* ── Artist Snapshot Header ── */
+.abm-artist-card {
+  padding: 14px 22px 16px;
+  background: linear-gradient(180deg, rgba(38, 26, 32, 0.6) 0%, rgba(33, 31, 35, 0) 100%);
+  border-bottom: 1px solid rgba(216, 196, 183, 0.14);
+}
+
+.abm-artist-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.abm-artist-avatar-wrap {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--color-marigold, #E8B943);
+  box-shadow: 0 4px 14px rgba(232, 185, 67, 0.25);
+  flex-shrink: 0;
+  background-color: #161418;
+}
+
+.abm-range-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.abm-range-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--color-rose-stone, #D8C4B7);
+  text-transform: uppercase;
+}
+
+.abm-range-val {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(126, 48, 68, 0.45);
+  border: 1px solid rgba(228, 95, 96, 0.45);
+  color: #FAF7F2;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.abm-range-sub {
+  font-size: 10px;
+  font-weight: 600;
+  color: #10B981;
+}
+
+/* ── 3 Value Cards ── */
+.abm-feature-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.abm-feature-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(216, 196, 183, 0.16);
+  border-radius: 10px;
+  text-align: center;
+  gap: 2px;
+}
+
+.abm-feat-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--color-rose-stone, #D8C4B7);
+  text-transform: uppercase;
+}
+
+.abm-feat-val {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #FAF7F2;
+  white-space: nowrap;
+}
+
+.abm-artist-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.abm-artist-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.abm-kicker-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(232, 185, 67, 0.14);
+  color: var(--color-marigold, #E8B943);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 3px;
+}
+
+.abm-artist-name {
+  font-family: var(--font-display, 'Playfair Display', Georgia, serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.abm-verified-icon {
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.abm-artist-sub {
+  font-size: 12.5px;
+  color: rgba(245, 240, 233, 0.72);
+  margin: 2px 0 0;
+}
+
+.abm-price-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-marigold, #E8B943);
+  margin-top: 4px;
+}
+
+.abm-profile-link-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(216, 196, 183, 0.2);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.abm-profile-link {
+  color: var(--color-rose-stone, #D8C4B7);
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.18s ease;
+}
+
+.abm-profile-link:hover {
+  color: var(--color-coral, #E45F60);
+  text-decoration: underline;
+}
+
+/* ── Form Section ── */
+.abm-body {
+  padding: 20px 22px 24px;
+}
+
+.abm-form-head {
+  margin-bottom: 16px;
+}
+
+.abm-form-head h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 4px;
+}
+
+.abm-form-head p {
+  font-size: 12.5px;
+  color: rgba(245, 240, 233, 0.68);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.abm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.abm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.abm-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-rose-stone, #D8C4B7);
+}
+
+.abm-req {
+  color: var(--color-coral, #E45F60);
+}
+
+.abm-phone-wrap {
+  display: flex;
+  align-items: center;
+  background-color: #18171A;
+  border: 1px solid rgba(216, 196, 183, 0.3);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.abm-phone-wrap:focus-within {
+  border-color: var(--color-marigold, #E8B943);
+  box-shadow: 0 0 0 2px rgba(232, 185, 67, 0.22);
+}
+
+.abm-phone-wrap.has-error {
+  border-color: #EF4444;
+}
+
+.abm-flag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-right: 1px solid rgba(216, 196, 183, 0.2);
+  color: #FAF7F2;
+  font-size: 13px;
+  font-weight: 700;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.abm-phone-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #FAF7F2;
+  font-size: 14.5px;
+  padding: 10px 12px;
+  font-family: inherit;
+  outline: none;
+  min-width: 0;
+}
+
+.abm-phone-input::placeholder {
+  color: rgba(245, 240, 233, 0.4);
+}
+
+.abm-error-msg {
+  font-size: 11.5px;
+  color: #F87171;
+  font-weight: 500;
+}
+
+.abm-grid-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.abm-input,
+.abm-select {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #18171A;
+  border: 1px solid rgba(216, 196, 183, 0.28);
+  border-radius: 10px;
+  color: #FAF7F2;
+  font-size: 13.5px;
+  padding: 10px 12px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.18s ease;
+}
+
+.abm-input::placeholder {
+  color: rgba(245, 240, 233, 0.4);
+}
+
+.abm-input:focus,
+.abm-select:focus {
+  border-color: var(--color-marigold, #E8B943);
+}
+
+.abm-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23D8C4B7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+
+.abm-select option {
+  background-color: #211F23;
+  color: #FAF7F2;
+}
+
+.abm-date-input::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+  cursor: pointer;
+}
+
+/* Submit CTA */
+.abm-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 10px;
+  border: none;
+  background-color: var(--color-coral, #E45F60);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(228, 95, 96, 0.35);
+  transition: all 0.18s ease;
+  margin-top: 4px;
+}
+
+.abm-submit-btn:hover:not(:disabled) {
+  filter: brightness(0.92);
+  transform: translateY(-1px);
+}
+
+.abm-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Trust Bar */
+.abm-trust-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: rgba(245, 240, 233, 0.65);
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.abm-trust-icon {
+  color: #10B981;
+}
+
+.abm-trust-dot {
+  color: rgba(216, 196, 183, 0.4);
+}
+
+/* ── Confirmation Screen ── */
+.abm-success-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 12px;
+  gap: 12px;
+}
+
+.abm-success-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #10B981;
+}
+
+.abm-success-box h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.abm-ref-pill {
+  display: inline-block;
+  background: rgba(232, 185, 67, 0.14);
+  border: 1px solid rgba(232, 185, 67, 0.35);
+  color: var(--color-marigold, #E8B943);
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.abm-success-desc {
+  font-size: 13px;
+  color: rgba(245, 240, 233, 0.78);
+  line-height: 1.55;
+  margin: 0;
+  max-width: 380px;
+}
+
+.abm-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 10px;
+  background-color: #25D366;
+  color: #0F381E;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.28);
+  transition: filter 0.18s ease;
+  margin-top: 6px;
+}
+
+.abm-wa-btn:hover {
+  filter: brightness(0.94);
+}
+
+.abm-profile-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 18px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid rgba(216, 196, 183, 0.3);
+  color: #FAF7F2;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.abm-profile-btn-secondary:hover {
+  border-color: var(--color-marigold, #E8B943);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+@media (max-width: 480px) {
+  .abm-dialog {
+    max-height: 94vh;
+    border-radius: 16px;
+  }
+  .abm-grid-row {
+    grid-template-columns: 1fr;
+  }
+}

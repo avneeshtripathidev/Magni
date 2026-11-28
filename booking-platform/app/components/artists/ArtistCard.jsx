@@ -7,6 +7,7 @@ import TiltCard from '@/app/components/common/TiltCard'
 import Stars from '@/app/components/common/Stars'
 import ImageWithLoader from '@/app/components/common/ImageWithLoader'
 import ArtistAvailabilityModal from '@/app/components/artists/ArtistAvailabilityModal'
+import ArtistBookingQuickModal from '@/app/components/artists/ArtistBookingQuickModal'
 import { formatArtistDisplayName } from '@/app/utils/nameFormatter'
 import '@/app/styles/pages/Artists.css'
 
@@ -26,9 +27,10 @@ function parseJsonArray(val, fallbackStr) {
   return [];
 }
 
-const ArtistCard = forwardRef(({ artist }, ref) => {
+const ArtistCard = forwardRef(({ artist, cityName = '' }, ref) => {
   const [imageError, setImageError] = useState(false)
   const [showAvailability, setShowAvailability] = useState(false)
+  const [showBookingModal, setShowBookingModal] = useState(false)
   const [isDesktop, setIsDesktop] = useState(false)
 
   useEffect(() => {
@@ -74,15 +76,34 @@ const ArtistCard = forwardRef(({ artist }, ref) => {
       animate={{ opacity: 1, scale: 1 }}
       whileHover={{ scale: 1.02 }}
       transition={{ duration: 0.3 }}
-      style={{ display: 'flex', width: '100%', height: '100%' }}
+      style={{ display: 'flex', width: '100%', height: '100%', position: 'relative' }}
     >
-      <Link 
-        href={`/artist/${artistSlug}`} 
-        target={isDesktop ? "_blank" : undefined}
-        rel={isDesktop ? "noopener noreferrer" : undefined}
-        style={{ textDecoration: 'none', display: 'flex', width: '100%', height: '100%' }}
+      <div 
+        onClick={() => setShowBookingModal(true)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setShowBookingModal(true);
+          }
+        }}
+        style={{ textDecoration: 'none', display: 'flex', width: '100%', height: '100%', cursor: 'pointer', textAlign: 'left' }}
+        aria-label={`Check availability and rates for ${displayName}`}
       >
         <TiltCard className="modern-artist-card">
+          {/* Quick Profile Direct Link Badge */}
+          <Link
+            href={`/artist/${artistSlug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="modern-profile-shortcut"
+            title={`View ${displayName}'s full profile & showreels`}
+          >
+            <span>Profile ↗</span>
+          </Link>
+
           <div className="modern-img-wrap relative">
             <ImageWithLoader
               src={typeof imgSrc === "object" ? imgSrc?.src : imgSrc}
@@ -119,7 +140,7 @@ const ArtistCard = forwardRef(({ artist }, ref) => {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  setShowAvailability(true);
+                  setShowBookingModal(true);
                 }}
                 className="modern-calendar-quick-btn"
                 style={{
@@ -135,7 +156,7 @@ const ArtistCard = forwardRef(({ artist }, ref) => {
                   alignItems: 'center',
                   gap: '4px',
                 }}
-                title="Check live free and booked dates"
+                title="Check live free dates and quotes"
               >
                 <span>📅 Free Dates</span>
               </button>
@@ -152,7 +173,17 @@ const ArtistCard = forwardRef(({ artist }, ref) => {
             )}
           </div>
         </TiltCard>
-      </Link>
+      </div>
+
+      {/* Unique Mobile & WhatsApp Booking Inquiry Modal */}
+      {showBookingModal && (
+        <ArtistBookingQuickModal
+          isOpen={showBookingModal}
+          onClose={() => setShowBookingModal(false)}
+          artist={artist}
+          cityName={cityName}
+        />
+      )}
 
       {/* Read-Only Availability Calendar Modal */}
       {showAvailability && (
@@ -160,16 +191,9 @@ const ArtistCard = forwardRef(({ artist }, ref) => {
           isOpen={showAvailability}
           onClose={() => setShowAvailability(false)}
           artist={artist}
-          onSelectDate={(selectedDate) => {
-            window.dispatchEvent(
-              new CustomEvent('open-contact-modal', {
-                detail: {
-                  type: 'booking',
-                  artist: { name: artist.alias || artist.name, category: artist.category },
-                  preferredDate: selectedDate,
-                },
-              })
-            );
+          onSelectDate={() => {
+            setShowAvailability(false);
+            setShowBookingModal(true);
           }}
         />
       )}

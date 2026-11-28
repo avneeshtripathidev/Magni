@@ -1301,3 +1301,31 @@ body.modal-open .booking-bottom-nav-spacer {
   border-radius: 100px;
   cursor: pointer;
 }
+
+/* Card Profile Quick Shortcut */
+.modern-profile-shortcut {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 100px;
+  background: rgba(10, 8, 12, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FAF7F2;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.modern-profile-shortcut:hover {
+  background: var(--color-coral, #E45F60);
+  border-color: var(--color-coral, #E45F60);
+  color: #FFFFFF;
+  transform: scale(1.05);
+}
