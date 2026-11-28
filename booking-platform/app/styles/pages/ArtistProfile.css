@@ -42,31 +42,37 @@
 }
 
 .hero-bg-image {
+  position: relative;
   width: 100%;
-  height: 600px;
+  height: clamp(340px, 86vw, 480px);
   background-size: cover;
-  background-position: center top;
-  position: absolute;
-  top: 0;
-  left: 0;
+  background-position: center 20%;
+  order: 1;
   z-index: 1;
 }
 
 .hero-gradient-overlay {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(15,17,23,0) 0%, rgba(15,17,23,0.6) 40%, #0F1117 100%);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 110px;
+  background: linear-gradient(180deg, rgba(15,17,23,0) 0%, rgba(15,17,23,0.85) 65%, #0F1117 100%);
+  pointer-events: none;
   z-index: 2;
 }
 
 .hero-content {
   position: relative;
   z-index: 3;
-  padding: 300px 60px 50px 60px;
+  order: 2;
+  width: 100%;
+  background: #0F1117;
+  padding: 24px 24px 32px 24px;
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 40px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
 }
 
 @media (min-width: 901px) {
@@ -96,6 +102,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
+    gap: 32px;
   }
 }
 
@@ -127,13 +134,32 @@
 
 .artist-name {
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(42px, 5vw, 76px);
+  font-size: clamp(38px, 4.5vw, 68px);
   font-weight: 900;
   color: #fff;
   margin: 0 0 12px 0;
   letter-spacing: -0.02em;
   text-shadow: 0 4px 20px rgba(0,0,0,0.5);
   line-height: 1.1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.artist-verified-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #38bdf8;
+  color: #030305;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.4);
+  flex-shrink: 0;
 }
 
 .artist-genres {
@@ -585,34 +611,87 @@
     padding-bottom: 140px; /* Increased to clear WhatsApp icon and BottomNav */
   }
 
+  .artist-container {
+    width: 100%;
+    padding: 0 14px;
+  }
+
+  .artist-hero-card {
+    margin-top: 10px;
+    border-radius: 20px;
+  }
+
   .hero-bg-image {
-    height: 90vw; /* Reduced from 120vw to make card more compact */
-    background-position: center 15%; /* Focus more on the face/upper body */
+    width: 100%;
+    height: clamp(340px, 88vw, 440px);
+    background-position: center 20%;
+    position: relative;
+    order: 1;
   }
 
   .hero-content {
-    padding: calc(90vw - 200px) 20px 30px 20px; /* Reduced from 120vw to pull content up */
+    position: relative;
+    order: 2;
+    padding: 20px 18px 26px 18px;
+    gap: 16px;
+    background: #0F1117;
   }
   
   .artist-name {
-    font-size: 34px; /* Reduced from 40px */
+    font-size: clamp(26px, 7vw, 34px);
+    margin: 0 0 8px 0;
+    text-shadow: none;
+  }
+
+  .artist-verified-check {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  .artist-genres {
+    margin: 0 0 18px 0;
+    gap: 6px;
   }
   
   .hero-stats {
     width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
     justify-content: space-around;
+    box-sizing: border-box;
+  }
+
+  .stat-value {
+    font-size: 36px;
   }
 
   .hero-actions {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     width: 100%;
-    gap: 12px;
+    gap: 10px;
   }
 
   .btn-primary-elegant, .btn-secondary-elegant {
     width: 100%;
     text-align: center;
-    padding: 14px 20px;
+    padding: 13px 12px;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 380px) {
+    .hero-actions {
+      grid-template-columns: 1fr;
+    }
   }
 
   .genre-pill {

@@ -306,7 +306,18 @@ export default function ArtistProfilePage({ params }) {
   }
 
   const name = formatArtistDisplayName(artist.name, artist.stage_name || artist.alias);
-  const categories = [artist.category, artist.sub_category, artist.genre, artist.genres, artist.tags].filter(Boolean).join(', ');
+  const rawCategories = [
+    artist.category,
+    artist.sub_category,
+    artist.genre,
+    ...(Array.isArray(artist.genres) ? artist.genres : String(artist.genres || '').split(',')),
+    ...(Array.isArray(artist.tags) ? artist.tags : String(artist.tags || '').split(','))
+  ]
+    .filter(Boolean)
+    .map(c => String(c).trim())
+    .filter(c => c.length > 0 && c.toLowerCase() !== 'all');
+
+  const uniqueCategories = Array.from(new Set(rawCategories)).slice(0, 4);
   const coverImage = artist.cover_image_url || artist.profile_image_url || (artist.artist_images && artist.artist_images.length > 0 
     ? artist.artist_images[0].image_url 
     : 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=2070&auto=format&fit=crop'); 
@@ -321,16 +332,14 @@ export default function ArtistProfilePage({ params }) {
           
           <div className="hero-content">
             <div className="hero-text-area">
-              <div className="artist-badges">
-                <span className="badge-item glass-badge">★ Premium Artist</span>
-                {artist.category && <span className="badge-item glass-badge">{artist.category}</span>}
-              </div>
-              
-              <h1 className="artist-name">{name}</h1>
+              <h1 className="artist-name">
+                <span>{name}</span>
+                <span className="artist-verified-check" title="Verified Magnevents Artist">✓</span>
+              </h1>
               
               <div className="artist-genres">
-                {categories ? categories.split(',').filter(cat => cat.trim() !== '').map((cat, i) => (
-                  <span key={i} className="genre-pill">{cat.trim()}</span>
+                {uniqueCategories.length > 0 ? uniqueCategories.map((cat, i) => (
+                  <span key={i} className="genre-pill">{cat}</span>
                 )) : (
                   <span className="genre-pill">Live Performer</span>
                 )}
@@ -347,9 +356,6 @@ export default function ArtistProfilePage({ params }) {
                   onClick={() => setShowBookingModal(true)}
                 >
                   📅 Check Free Dates
-                </button>
-                <button className="btn-secondary-elegant" onClick={() => setShowBookingModal(true)}>
-                  Contact Now
                 </button>
               </div>
             </div>
