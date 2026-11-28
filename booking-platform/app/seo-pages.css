@@ -373,6 +373,328 @@
   background-color: rgba(245, 240, 233, 0.06);
 }
 
+/* ── 3b. Interactive City Hero Booking Form Panel ── */
+.city-hero-form-panel {
+  background-color: var(--color-charcoal, #29272A);
+  border: 1px solid rgba(216, 196, 183, 0.22);
+  border-top: 3px solid var(--color-marigold, #E8B943);
+  border-radius: 18px;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--color-ivory, #F5F0E9);
+  box-shadow: 0 20px 48px -12px rgba(41, 39, 42, 0.38);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.city-form-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.city-form-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: rgba(228, 95, 96, 0.18);
+  border: 1px solid rgba(228, 95, 96, 0.35);
+  color: var(--color-coral, #E45F60);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.city-kicker-icon {
+  color: var(--color-marigold, #E8B943);
+}
+
+.city-form-head h2 {
+  font-family: var(--font-display, 'Playfair Display', Georgia, serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.city-form-head p {
+  font-size: 13px;
+  color: rgba(245, 240, 233, 0.72) !important;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.city-hero-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.city-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.city-form-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-rose-stone, #D8C4B7);
+  letter-spacing: 0.01em;
+}
+
+.city-form-req {
+  color: var(--color-coral, #E45F60);
+}
+
+.city-form-input,
+.city-form-select {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #1F1E20;
+  border: 1px solid rgba(216, 196, 183, 0.28);
+  border-radius: 10px;
+  color: #FAF7F2;
+  font-size: 13.5px;
+  padding: 10px 12px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.city-form-input::placeholder {
+  color: rgba(245, 240, 233, 0.42);
+}
+
+.city-form-input:focus,
+.city-form-select:focus,
+.city-form-phone-wrap:focus-within {
+  border-color: var(--color-marigold, #E8B943);
+  box-shadow: 0 0 0 2px rgba(232, 185, 67, 0.2);
+}
+
+.city-form-phone-wrap {
+  display: flex;
+  align-items: center;
+  background-color: #1F1E20;
+  border: 1px solid rgba(216, 196, 183, 0.28);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.city-form-phone-wrap.has-error {
+  border-color: #EF4444;
+}
+
+.city-form-flag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-right: 1px solid rgba(216, 196, 183, 0.2);
+  color: #FAF7F2;
+  font-size: 13px;
+  font-weight: 600;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.city-form-phone-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #FAF7F2;
+  font-size: 13.5px;
+  padding: 10px 12px;
+  font-family: inherit;
+  outline: none;
+  min-width: 0;
+}
+
+.city-form-phone-input::placeholder {
+  color: rgba(245, 240, 233, 0.42);
+}
+
+.city-form-error {
+  font-size: 11.5px;
+  color: #F87171;
+  font-weight: 500;
+}
+
+.city-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.city-form-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23D8C4B7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+
+.city-form-select option {
+  background-color: #29272A;
+  color: #FAF7F2;
+}
+
+.city-date-input::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+  cursor: pointer;
+}
+
+.city-form-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 10px;
+  border: none;
+  background-color: var(--color-coral, #E45F60);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(228, 95, 96, 0.32);
+  transition: filter 0.18s ease, transform 0.15s ease;
+  margin-top: 4px;
+}
+
+.city-form-submit-btn:hover:not(:disabled) {
+  filter: brightness(0.92);
+  transform: translateY(-1px);
+}
+
+.city-form-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.city-form-trust {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: rgba(245, 240, 233, 0.65);
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.city-trust-icon {
+  color: #10B981;
+  vertical-align: middle;
+}
+
+.city-trust-dot {
+  color: rgba(216, 196, 183, 0.4);
+}
+
+/* Success screen */
+.city-form-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px 8px;
+  gap: 12px;
+}
+
+.city-success-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  margin-bottom: 4px;
+}
+
+.city-form-success h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.city-success-ref {
+  display: inline-block;
+  background: rgba(232, 185, 67, 0.12);
+  border: 1px solid rgba(232, 185, 67, 0.35);
+  color: var(--color-marigold, #E8B943);
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.city-success-desc {
+  font-size: 13px;
+  color: rgba(245, 240, 233, 0.78);
+  line-height: 1.55;
+  margin: 0;
+  max-width: 320px;
+}
+
+.city-success-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background-color: #25D366;
+  color: #0F381E;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.25);
+  transition: filter 0.18s ease;
+  margin-top: 6px;
+}
+
+.city-success-wa-btn:hover {
+  filter: brightness(0.94);
+}
+
+.city-success-reset-btn {
+  background: transparent;
+  border: none;
+  color: rgba(245, 240, 233, 0.6);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 4px;
+}
+
+.city-success-reset-btn:hover {
+  color: #FAF7F2;
+}
+
 /* ── 4. Full-Bleed Soft Charcoal Band for Artists Showcase ── */
 .city-artists-band {
   background-color: var(--color-charcoal, #29272A);
@@ -639,6 +961,94 @@
   color: var(--color-wine, #7E3044);
   font-size: 13px;
   font-weight: 600;
+}
+
+/* ── 8b. Popular Categories Pills on Warm Ivory ── */
+.city-categories-section {
+  margin: 40px 0;
+}
+
+.city-categories-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.city-category-pill {
+  padding: 9px 18px;
+  border-radius: 100px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--color-rose-stone, #D8C4B7);
+  color: var(--color-charcoal, #29272A);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(41, 39, 42, 0.04);
+  transition: all 0.18s ease;
+}
+
+.city-category-pill:hover {
+  border-color: var(--color-wine, #7E3044);
+  background-color: rgba(126, 48, 68, 0.04);
+  color: var(--color-wine, #7E3044);
+  transform: translateY(-1px);
+}
+
+.city-category-arrow {
+  color: var(--color-wine, #7E3044);
+  font-weight: 700;
+  transition: transform 0.18s ease;
+}
+
+.city-category-pill:hover .city-category-arrow {
+  transform: translateX(3px);
+  color: var(--color-coral, #E45F60);
+}
+
+/* ── 8c. City FAQs with High Contrast on Warm Ivory ── */
+.city-faqs-section {
+  margin: 48px 0;
+}
+
+.city-faqs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.city-faq-card {
+  padding: 22px 24px;
+  border-radius: 14px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--color-rose-stone, #D8C4B7);
+  box-shadow: 0 4px 16px -4px rgba(41, 39, 42, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.city-faq-card:hover {
+  border-color: rgba(126, 48, 68, 0.35);
+  box-shadow: 0 6px 20px -4px rgba(41, 39, 42, 0.1);
+}
+
+.city-faq-question {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-charcoal, #29272A);
+  margin: 0 0 10px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.city-faq-answer {
+  font-size: 14px;
+  color: rgba(41, 39, 42, 0.82) !important;
+  line-height: 1.68;
+  margin: 0;
 }
 
 /* ── 9. Other Cities Directory (Subtle Rose Stone & White Tiles) ── */

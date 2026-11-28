@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import SEOArtistsGrid from '@/app/components/common/SEOArtistsGrid';
 import { CityQuickSearch, CitySpecialistButton } from '@/app/components/city/CityQuickSearch';
+import CityHeroBookingForm from '@/app/components/city/CityHeroBookingForm';
 import { MAJOR_CITIES, getCityBySlug } from '@/app/utils/seoUrlParser';
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
 import '../../seo-pages.css';
@@ -324,39 +325,7 @@ export default async function CityLandingPage({ params }) {
               <CityQuickSearch cityName={city.name} citySlug={city.slug} />
             </div>
 
-            <aside className="city-summary-panel" aria-label="Booking overview">
-              <div className="city-summary-head">
-                <span className="city-summary-kicker">0% Commission · Verified Roster</span>
-                <h2>Direct booking in {city.name}</h2>
-                <p>No agency middlemen. Transparent quotes before you pay.</p>
-              </div>
-
-              <dl className="city-summary-list">
-                <div className="city-summary-row">
-                  <dt>Starting fee</dt>
-                  <dd className="city-summary-price">₹5,999 onwards</dd>
-                </div>
-                <div className="city-summary-row">
-                  <dt>Booking fee</dt>
-                  <dd>0% agency markup</dd>
-                </div>
-                <div className="city-summary-row">
-                  <dt>Reliability</dt>
-                  <dd>100% arrival guarantee</dd>
-                </div>
-                <div className="city-summary-row">
-                  <dt>Coordination</dt>
-                  <dd>Sound &amp; rider support included</dd>
-                </div>
-              </dl>
-
-              <div className="city-summary-actions">
-                <Link href="/artists" className="city-summary-primary-btn">
-                  Browse all artists
-                </Link>
-                <CitySpecialistButton cityName={city.name} />
-              </div>
-            </aside>
+            <CityHeroBookingForm cityName={city.name} citySlug={city.slug} />
           </div>
         </header>
 
@@ -439,7 +408,7 @@ export default async function CityLandingPage({ params }) {
           )}
 
           {/* Popular Categories in this City */}
-          <section className="city-categories-section" style={{ margin: '40px 0' }}>
+          <section className="city-categories-section">
             <div className="city-section-heading">
               <div>
                 <h2>Popular artist categories in {city.name}</h2>
@@ -448,39 +417,22 @@ export default async function CityLandingPage({ params }) {
                 </p>
               </div>
             </div>
-            <div style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '10px',
-              marginTop: '16px'
-            }}>
+            <div className="city-categories-grid">
               {cityCategoryLinks.map((cat, idx) => (
                 <Link
                   key={idx}
                   href={cat.href}
-                  style={{
-                    padding: '8px 16px',
-                    borderRadius: '100px',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: '#FAF7F2',
-                    fontSize: '13px',
-                    fontWeight: '600',
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px'
-                  }}
+                  className="city-category-pill"
                 >
                   <span>{cat.label}</span>
-                  <span style={{ color: '#E8B943' }}>→</span>
+                  <span className="city-category-arrow">→</span>
                 </Link>
               ))}
             </div>
           </section>
 
           {/* City FAQs with rich question & answer layout */}
-          <section className="city-faqs-section" style={{ margin: '48px 0' }}>
+          <section className="city-faqs-section">
             <div className="city-section-heading">
               <div>
                 <h2>Frequently asked questions about booking in {city.name}</h2>
@@ -489,21 +441,13 @@ export default async function CityLandingPage({ params }) {
                 </p>
               </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '20px' }}>
+            <div className="city-faqs-list">
               {cityFaqs.map((faq, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    padding: '18px 20px',
-                    borderRadius: '12px',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)'
-                  }}
-                >
-                  <h3 style={{ fontSize: '15px', fontWeight: '700', color: '#FAF7F2', margin: '0 0 8px' }}>
+                <div key={idx} className="city-faq-card">
+                  <h3 className="city-faq-question">
                     {faq.q}
                   </h3>
-                  <p style={{ fontSize: '13.5px', color: 'rgba(245, 240, 233, 0.72)', lineHeight: 1.5, margin: 0 }}>
+                  <p className="city-faq-answer">
                     {faq.a}
                   </p>
                 </div>
