@@ -27,7 +27,8 @@ function parseJsonArray(val, fallbackStr) {
   return [];
 }
 
-const ArtistCard = forwardRef(({ artist, cityName = '' }, ref) => {
+const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref) => {
+  if (!artist || typeof artist !== 'object') return null;
   const [imageError, setImageError] = useState(false)
   const [showAvailability, setShowAvailability] = useState(false)
   const [showBookingModal, setShowBookingModal] = useState(false)
