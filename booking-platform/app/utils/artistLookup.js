@@ -31,6 +31,41 @@ export async function findArtistBySlugOrId(customSupabase, rawId, selectFields =
     if (data) return data;
   }
 
+  // 2. Direct artist_no or numbered endpoint lookup (e.g. "31", "artist1", "artist2", "artist-31", "abhishek-live-31")
+  // Guarantees zero-collision disambiguation when multiple artists share the same name or alias
+  const pureNumberMatch = decodedId.match(/^(\d+)$/);
+  const artistPrefixMatch = decodedId.match(/^artist[-_]?(\d+)$/i);
+  const trailingNumberMatch = decodedId.match(/[-_](\d+)$/);
+
+  const candidateArtistNo = pureNumberMatch
+    ? parseInt(pureNumberMatch[1], 10)
+    : artistPrefixMatch
+      ? parseInt(artistPrefixMatch[1], 10)
+      : trailingNumberMatch
+        ? parseInt(trailingNumberMatch[1], 10)
+        : null;
+
+  if (candidateArtistNo && candidateArtistNo > 0) {
+    const { data: noData } = await client
+      .from('artists')
+      .select(selectFields)
+      .eq('artist_no', candidateArtistNo)
+      .limit(1)
+      .maybeSingle();
+    if (noData) return noData;
+  }
+
+  // Backward compatibility alias for legacy bookmark /artist/bollywood -> Abhishek Singh (#31)
+  if (decodedId.toLowerCase() === 'bollywood') {
+    const { data: legacyBollywood } = await client
+      .from('artists')
+      .select(selectFields)
+      .eq('artist_no', 31)
+      .limit(1)
+      .maybeSingle();
+    if (legacyBollywood) return legacyBollywood;
+  }
+
   // 2. Prepare normalized target slugs and search strings
   const targetSlug = decodedId.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
   const suffixPattern = /-(live|band|singer|artist|dj|performer|official|musician)$/i;

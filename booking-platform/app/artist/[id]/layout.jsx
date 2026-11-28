@@ -1,5 +1,6 @@
 import { supabase } from '@database/connection/supabase';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
+import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
 import { redirect } from 'next/navigation';
 
 export async function generateMetadata({ params }) {
@@ -33,12 +34,13 @@ export async function generateMetadata({ params }) {
       }
     }
 
-    const name = data?.alias || data?.name || 'Live Artist';
+    const name = formatArtistDisplayName(data?.name, data?.alias) || 'Live Artist';
     const description = data?.bio ? data.bio.substring(0, 160) : `Book ${name} for your next event. Hire premium live entertainment and musicians for weddings, corporate events, and private parties via Magnevents.`;
     const image = data?.artist_images?.[0]?.image_url || '/icon-512.png';
-    const primarySlug = (data?.alias || data?.name) 
-      ? (data.alias || data.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
-      : (id || '').toLowerCase();
+    const rawBase = (data?.slug || data?.alias || data?.name || id || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+    const primarySlug = (data?.artist_no && !rawBase.endsWith(String(data.artist_no)))
+      ? `${rawBase}-${data.artist_no}`
+      : rawBase;
 
     return {
       title: `${name} | Book Live Singer & Performer | Magnevents`,
@@ -100,7 +102,7 @@ export default async function ArtistLayout({ children, params }) {
     }
   }
 
-  const name = data?.alias || data?.name || 'Live Artist';
+  const name = formatArtistDisplayName(data?.name, data?.alias) || 'Live Artist';
   const image = data?.artist_images?.[0]?.image_url || '/icon-512.png';
   const bio = data?.bio || `Hire ${name}, a professional ${data?.category || 'artist'} from ${data?.city || 'India'} for your next event.`;
 
@@ -111,9 +113,10 @@ export default async function ArtistLayout({ children, params }) {
   const reviewCount = Number(data?.successful_bookings) || 10;
   const hasReviews = (data?.successful_bookings && Number(data.successful_bookings) > 0) || (data?.rating && Number(data.rating) > 0);
 
-  const primarySlug = (data?.alias || data?.name) 
-    ? (data.alias || data.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
-    : (id || '').toLowerCase();
+  const rawBase = (data?.slug || data?.alias || data?.name || id || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  const primarySlug = (data?.artist_no && !rawBase.endsWith(String(data.artist_no)))
+    ? `${rawBase}-${data.artist_no}`
+    : rawBase;
 
   const artistUrl = `https://www.magnevents.in/artist/${primarySlug || id}`;
   const priceMin = (data?.price_min && Number(data.price_min) > 0) ? String(data.price_min) : "5999";

@@ -272,7 +272,10 @@ function FeaturedArtistsSection() {
                 }}
               >
                 <Link
-                  href={`/artist/${encodeURIComponent((artist.alias || artist.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''))}`}
+                  href={`/artist/${(() => {
+                    const raw = (artist.slug || artist.alias || artist.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+                    return encodeURIComponent(artist.artist_no && !raw.endsWith(String(artist.artist_no)) ? `${raw}-${artist.artist_no}` : raw);
+                  })()}`}
                   target={isDesktop ? "_blank" : undefined}
                   rel={isDesktop ? "noopener noreferrer" : undefined}
                   style={{

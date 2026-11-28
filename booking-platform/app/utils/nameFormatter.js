@@ -1,3 +1,11 @@
+const FORBIDDEN_GENERIC_ALIASES = new Set([
+  'bollywood', 'bollywood night', 'bollywood retro', 'singer', 'solo singer',
+  'live band', 'band', 'dj', 'musician', 'instrumentalist', 'anchor', 'comedian',
+  'dancer', 'magician', 'performer', 'artist', 'live artist', 'rock', 'sufi',
+  'ghazal', 'acoustic', 'unplugged', 'classical', 'retro', 'punjabi', 'western pop',
+  'edm', 'hip-hop', 'commercial', 'hindi', 'english', 'music', 'live music'
+]);
+
 /**
  * Formats and protects artist stage names to prevent client disintermediation / privacy breaches.
  * Ensures that full personal names/surnames are masked to safe single first names or moniker + suffix
@@ -10,7 +18,13 @@
  * @returns {string} - Safe display name (e.g., "Vishall Live", "Rajvi", "DJ Chinna")
  */
 export function formatArtistDisplayName(rawName, rawAlias) {
-  let candidate = (rawAlias && rawAlias.trim()) || (rawName && rawName.trim()) || 'Performer';
+  // Reject forbidden generic genre/category terms mistakenly entered as stage names/aliases
+  let safeAlias = rawAlias && rawAlias.trim();
+  if (safeAlias && FORBIDDEN_GENERIC_ALIASES.has(safeAlias.toLowerCase())) {
+    safeAlias = null;
+  }
+
+  let candidate = safeAlias || (rawName && rawName.trim()) || 'Performer';
   
   // Collapse whitespace
   candidate = candidate.replace(/\s+/g, ' ').trim();
