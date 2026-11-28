@@ -236,7 +236,7 @@ export async function getTopArtistsForSEO({ category = 'All', subCategory = '', 
       }
     }
 
-    // 3. Match category nationwide from pool (Travel-ready performers)
+    // 3. Match category nationwide from pool (Verified performers)
     if (filterTerm && matchedArtists.length < limit) {
       for (const a of pool) {
         if (matchedArtists.length >= limit) break;

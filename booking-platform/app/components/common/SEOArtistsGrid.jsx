@@ -51,7 +51,7 @@ export default function SEOArtistsGrid({ category = 'All', city = 'All Cities', 
     <div className="artists-page" style={{ padding: '2rem 0', background: 'transparent' }}>
       <div className="lux-container">
         <div className="hp-section-head" style={{ marginBottom: '2rem' }}>
-          <h2>Available {category !== 'All' ? (category.toLowerCase().includes('dj') ? 'DJs' : (category.endsWith('s') ? category : `${category}s`)) : 'Artists'} {isShowingFallback ? `for ${city} Events` : `in ${city}`}</h2>
+          <h2>Available {category !== 'All' ? (category.toLowerCase().includes('dj') ? 'DJs' : (category.endsWith('s') ? category : `${category}s`)) : 'Artists'} in {city}</h2>
         </div>
 
         <div className={`artists-grid ${!loading && displayArtists.length <= 2 ? 'artists-grid--few' : ''}`}>
@@ -86,25 +86,6 @@ export default function SEOArtistsGrid({ category = 'All', city = 'All Cities', 
             </>
           ) : (
             <AnimatePresence mode='popLayout'>
-              {isShowingFallback && (
-                <div style={{
-                  gridColumn: '1 / -1',
-                  textAlign: 'center',
-                  marginBottom: '10px',
-                  padding: '18px 24px',
-                  background: 'rgba(232, 185, 67,  0.08)',
-                  borderRadius: '16px',
-                  border: '1px solid rgba(232, 185, 67,  0.25)'
-                }}>
-                  <p style={{ margin: 0, color: '#E8B943', fontWeight: '700', fontSize: '15px' }}>
-                    ✈️ Top Verified {category !== 'All' ? (category.toLowerCase().includes('dj') ? 'DJs' : `${category}s`) : 'Performers'} Ready to Travel to {city}
-                  </p>
-                  <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', marginTop: '4px', display: 'block' }}>
-                    Magnevents manages all artist travel, accommodation, technical riders, and venue sound coordination end-to-end.
-                  </span>
-                </div>
-              )}
-
               {displayArtists.length > 0 ? (
                 displayArtists.map((artist) => (
                   <ArtistCard key={artist.id} artist={artist} onBook={handleBook} />

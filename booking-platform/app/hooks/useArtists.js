@@ -50,15 +50,6 @@ function formatArtistRecord(artist, selectedCity, isTravelFallback = false) {
   const isCitySelected = selectedCity && selectedCity !== 'All Cities';
   const artistCity = artist.city || '';
   const isExactLocal = isCitySelected && (artistCity.toLowerCase().includes(selectedCity.toLowerCase()) || selectedCity.toLowerCase().includes(artistCity.toLowerCase()));
-  const isNearby = isCitySelected && !isExactLocal && isNearbyLocation(selectedCity, artistCity);
-  const isTravelReady = isCitySelected && (isTravelFallback || (!isExactLocal && !isNearby));
-
-  let travelNotice = null;
-  if (isTravelReady) {
-    travelNotice = `Available for ${selectedCity} (Travels from ${artistCity || 'India'})`;
-  } else if (isNearby) {
-    travelNotice = `Nearby Performer (~100km radius)`;
-  }
 
   return {
     id: artist.id,
@@ -78,9 +69,9 @@ function formatArtistRecord(artist, selectedCity, isTravelFallback = false) {
     successful_bookings: artist.successful_bookings,
     rating: artist.rating,
     isLocal: isExactLocal,
-    isNearby: isNearby,
-    isTravelReady: isTravelReady,
-    travelNotice: travelNotice,
+    isNearby: false,
+    isTravelReady: false,
+    travelNotice: null,
     img: artist.cover_image_url || artist.profile_image_url || artist.artist_images?.[0]?.image_url || null,
     galleryImages: [
       ...(artist.cover_image_url ? [artist.cover_image_url] : []),
@@ -148,7 +139,7 @@ export const useArtists = (itemsPerPage = 15) => {
 
       let activeNotice = null;
 
-      // --- TIER 2: If 0 artists found in selected city & 100km radius, fallback to nationwide travel-ready performers ---
+      // --- TIER 2: If 0 artists found in selected city & 100km radius, fallback to nationwide performers ---
       if ((!data || data.length === 0) && city !== 'All Cities') {
         let fallbackQuery = supabase
           .from('artists')
@@ -168,22 +159,19 @@ export const useArtists = (itemsPerPage = 15) => {
         if (!fallbackRes.error && fallbackRes.data && fallbackRes.data.length > 0) {
           data = fallbackRes.data;
           count = fallbackRes.count;
-          const displayCat = category === 'All' ? 'artists' : category;
-          activeNotice = `No local ${displayCat} registered in ${city} yet. Showing top verified ${displayCat} available to travel for ${city} events.`;
         }
       }
 
       if (data) {
-        const isTravelFallback = Boolean(activeNotice);
-        const formattedArtists = data.map(artist => formatArtistRecord(artist, city, isTravelFallback));
+        const formattedArtists = data.map(artist => formatArtistRecord(artist, city, false));
         setArtists(formattedArtists);
-        setFallbackNotice(activeNotice);
+        setFallbackNotice(null);
         const total = Math.ceil((count || 0) / itemsPerPage);
         setTotalPages(total || 1);
         clientArtistsCache.set(cacheKey, { 
           artists: formattedArtists, 
           totalPages: total || 1, 
-          fallbackNotice: activeNotice, 
+          fallbackNotice: null, 
           timestamp: Date.now() 
         });
       }
