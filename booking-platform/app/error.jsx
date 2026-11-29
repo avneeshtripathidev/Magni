@@ -1,14 +1,30 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { RefreshCw, Home } from 'lucide-react';
+import { Sparkles, ArrowRight, RefreshCw, Mic2, Music, Headphones } from 'lucide-react';
 
 export default function ErrorBoundary({ error, reset }) {
+  const router = useRouter();
+
   useEffect(() => {
-    // Log error to monitoring / console without crashing SSR
+    // Log error to console without breaking SSR
     console.error('Unhandled Application Error:', error);
-  }, [error]);
+    
+    // Smooth universal recovery: redirect to universal verified artists directory
+    const timer = setTimeout(() => {
+      try {
+        if (typeof window !== 'undefined') {
+          window.location.replace('/artists');
+        }
+      } catch (e) {
+        router.replace('/artists');
+      }
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [error, router]);
 
   return (
     <div style={{
@@ -23,68 +39,105 @@ export default function ErrorBoundary({ error, reset }) {
     }}>
       <div style={{ maxWidth: '560px', width: '100%' }}>
         <div style={{
-          display: 'inline-block',
-          background: 'rgba(239, 68, 68, 0.12)',
-          color: '#ef4444',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '8px',
+          background: 'rgba(251, 191, 36, 0.12)',
+          color: '#fbbf24',
           padding: '6px 18px',
           borderRadius: '20px',
           fontSize: '13px',
           fontWeight: 700,
           letterSpacing: '1px',
           marginBottom: '20px',
-          border: '1px solid rgba(239, 68, 68, 0.25)'
+          border: '1px solid rgba(251, 191, 36, 0.25)'
         }}>
-          TEMPORARY SERVER NOTICE
+          <Sparkles size={14} /> LIVE ARTIST BOOKING
         </div>
 
         <h1 style={{
-          fontSize: 'clamp(32px, 5vw, 48px)',
+          fontSize: 'clamp(28px, 5vw, 42px)',
           fontWeight: 900,
           color: '#ffffff',
           lineHeight: 1.2,
           marginBottom: '16px'
         }}>
-          Something went wrong
+          Redirecting to Verified Artists...
         </h1>
 
         <p style={{
           color: '#94a3b8',
           fontSize: '15px',
           lineHeight: 1.6,
-          marginBottom: '32px',
-          maxWidth: '440px',
-          margin: '0 auto 32px auto'
+          marginBottom: '28px',
+          maxWidth: '460px',
+          margin: '0 auto 28px auto'
         }}>
-          We encountered an unexpected issue while loading this page. Our engineering team has been notified.
+          Taking you to our verified live performers directory where you can explore top singers, DJs, and live bands across India with zero middleman markup.
         </p>
 
+        {/* Quick Category Chips */}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '28px' }}>
+          <Link
+            href="/artists?category=Singer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '8px 16px',
+              borderRadius: '20px',
+              background: 'rgba(255,255,255,0.06)',
+              color: '#f8fafc',
+              fontSize: '13px',
+              textDecoration: 'none',
+              border: '1px solid rgba(255,255,255,0.1)'
+            }}
+          >
+            <Mic2 size={14} color="#fbbf24" /> Singers
+          </Link>
+          <Link
+            href="/artists?category=Live%20band"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '8px 16px',
+              borderRadius: '20px',
+              background: 'rgba(255,255,255,0.06)',
+              color: '#f8fafc',
+              fontSize: '13px',
+              textDecoration: 'none',
+              border: '1px solid rgba(255,255,255,0.1)'
+            }}
+          >
+            <Music size={14} color="#fbbf24" /> Live Bands
+          </Link>
+          <Link
+            href="/artists?category=Djs"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '8px 16px',
+              borderRadius: '20px',
+              background: 'rgba(255,255,255,0.06)',
+              color: '#f8fafc',
+              fontSize: '13px',
+              textDecoration: 'none',
+              border: '1px solid rgba(255,255,255,0.1)'
+            }}
+          >
+            <Headphones size={14} color="#fbbf24" /> DJs
+          </Link>
+        </div>
+
         <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
-          <button
-            onClick={() => reset()}
+          <Link
+            href="/artists"
             style={{
               backgroundColor: '#fbbf24',
               color: '#0f172a',
-              padding: '12px 24px',
-              borderRadius: '12px',
-              fontWeight: 700,
-              fontSize: '14px',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              boxShadow: '0 8px 20px -4px rgba(251, 191, 36, 0.4)'
-            }}
-          >
-            <RefreshCw size={16} /> Try Again
-          </button>
-
-          <Link
-            href="/"
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
-              color: '#ffffff',
-              padding: '12px 24px',
+              padding: '12px 28px',
               borderRadius: '12px',
               fontWeight: 700,
               fontSize: '14px',
@@ -92,14 +145,32 @@ export default function ErrorBoundary({ error, reset }) {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
-              border: '1px solid rgba(255, 255, 255, 0.15)'
+              boxShadow: '0 8px 20px -4px rgba(251, 191, 36, 0.4)'
             }}
           >
-            <Home size={16} /> Back to Home
+            Browse All Artists <ArrowRight size={16} />
           </Link>
+
+          <button
+            onClick={() => reset()}
+            style={{
+              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              color: '#ffffff',
+              padding: '12px 22px',
+              borderRadius: '12px',
+              fontWeight: 600,
+              fontSize: '14px',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+          >
+            <RefreshCw size={15} /> Reload
+          </button>
         </div>
       </div>
     </div>
   );
 }
-

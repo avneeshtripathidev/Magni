@@ -1,6 +1,6 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect, notFound } from 'next/navigation';
 import SEOLandingPage from '@/app/components/common/SEOLandingPage';
-import { generateOverview, generateServices, generateFAQs, generateRelatedLinks } from '@/app/utils/seoTemplates';
+import { generateOverview, generateServices, generateFAQs, generateRelatedLinks, getCityRegionalData } from '@/app/utils/seoTemplates';
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
 import { parseLocationSlug, MAJOR_CITIES } from '@/app/utils/seoUrlParser';
 
@@ -55,15 +55,26 @@ export async function generateMetadata({ params }) {
     canonicalSlug = canonicalSlug.replace('hire-singer-in-', 'singer-in-');
   }
 
-  const citySuffix = parsed.parsedCity !== 'All Cities' ? ` in ${parsed.parsedCity}` : ' in India';
-  const displayTitle = `Book ${parsed.formattedTitle}${citySuffix.includes(parsed.parsedCity) ? '' : citySuffix} | Magnevents`;
-  const metaDescription = `Book verified ${parsed.formattedTitle.toLowerCase()} starting from ₹5,999. Direct artist booking with 0% agency fees and 100% Artist Arrival Guarantee across ${parsed.parsedCity === 'All Cities' ? 'India' : parsed.parsedCity}.`;
+  const reg = getCityRegionalData(parsed.parsedCity);
+  const displayTitle = `Book ${parsed.formattedTitle} | ${reg.stateName !== 'India' ? reg.stateName : 'India'} | Magnevents`;
+  const metaDescription = `Book verified ${parsed.formattedTitle.toLowerCase()} starting from ₹5,999. Direct artist booking with 0% middleman fees and 100% Artist Arrival Guarantee across ${reg.cityName}, ${reg.stateName}.`;
 
   return {
     title: displayTitle.length > 65 ? `${parsed.formattedTitle} | Magnevents` : displayTitle,
     description: metaDescription,
     alternates: {
       canonical: `https://www.magnevents.in/${canonicalSlug}`,
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
     },
     openGraph: {
       title: displayTitle,
@@ -85,10 +96,10 @@ export default async function LocationServicePage({ params }) {
   const parsed = parseLocationSlug(rawSlug);
 
   if (MAJOR_CITIES.includes(parsed.slug)) {
-    redirect(`/city/${parsed.slug}`);
+    permanentRedirect(`/city/${parsed.slug}`);
   }
 
-  // Canonical consolidation for prefix variants
+  // Canonical consolidation for prefix variants (301 Permanent Redirect)
   let canonicalSlug = parsed.slug;
   if (canonicalSlug.startsWith('book-singer-in-')) {
     canonicalSlug = canonicalSlug.replace('book-singer-in-', 'singer-in-');
@@ -103,11 +114,11 @@ export default async function LocationServicePage({ params }) {
   }
 
   if (rawSlug !== canonicalSlug) {
-    redirect(`/${canonicalSlug}`);
+    permanentRedirect(`/${canonicalSlug}`);
   }
 
   if (!parsed.isValidKeyword) {
-    redirect('/artists');
+    notFound();
   }
 
   // Fetch top 5 curated artists from the database for this category & city
@@ -118,6 +129,7 @@ export default async function LocationServicePage({ params }) {
     limit: 5
   });
 
+  const reg = getCityRegionalData(parsed.parsedCity);
   const overviewHtml = generateOverview(parsed.parsedCategory, parsed.parsedCity);
   const services = generateServices(parsed.parsedCategory, parsed.parsedCity);
   const faqs = generateFAQs(parsed.parsedCategory, parsed.parsedCity);
@@ -137,19 +149,14 @@ export default async function LocationServicePage({ params }) {
       "priceRange": "₹4,999 - ₹1,50,000+",
       "address": {
         "@type": "PostalAddress",
-        "addressLocality": "New Delhi",
-        "addressRegion": "Delhi",
+        "addressLocality": reg.cityName,
+        "addressRegion": reg.stateName,
         "addressCountry": "IN"
       },
       "areaServed": [
-        "Delhi NCR",
-        "New Delhi",
-        "Noida",
-        "Gurugram",
-        "Faridabad",
-        "Ghaziabad",
-        "Mumbai",
-        "Bengaluru",
+        reg.cityName,
+        reg.stateName,
+        ...reg.hubs,
         "India"
       ],
       "sameAs": [
@@ -159,8 +166,8 @@ export default async function LocationServicePage({ params }) {
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      "name": `Best ${parsed.formattedTitle}`,
-      "description": `Book verified ${parsed.formattedTitle} directly with 0% agency fees and 100% Artist Arrival Guarantee across ${parsed.parsedCity}.`,
+      "name": `Best ${parsed.formattedTitle} in ${reg.cityName}`,
+      "description": `Book verified ${parsed.formattedTitle} directly with 0% agency fees and 100% Artist Arrival Guarantee across ${reg.cityName}, ${reg.stateName}.`,
       "url": `https://www.magnevents.in/${parsed.slug}`
     },
     {
@@ -168,14 +175,14 @@ export default async function LocationServicePage({ params }) {
       "@type": "Service",
       "name": `Book ${parsed.formattedTitle}`,
       "serviceType": parsed.parsedCategory,
-      "description": `Direct artist booking marketplace for verified ${parsed.formattedTitle.toLowerCase()} with 0% middleman fees and guaranteed on-time performance.`,
+      "description": `Direct artist booking marketplace for verified ${parsed.formattedTitle.toLowerCase()} with 0% middleman fees and guaranteed on-time performance in ${reg.cityName}.`,
       "provider": {
         "@type": "EntertainmentBusiness",
         "name": "Magnevents",
         "url": "https://www.magnevents.in",
         "telephone": "+91 80765 15257"
       },
-      "areaServed": parsed.parsedCity === 'All Cities' ? 'India' : parsed.parsedCity,
+      "areaServed": `${reg.cityName}, ${reg.stateName}`,
       "offers": {
         "@type": "AggregateOffer",
         "priceCurrency": "INR",
@@ -210,15 +217,13 @@ export default async function LocationServicePage({ params }) {
         {
           "@type": "ListItem",
           "position": 2,
-          "name": parsed.parsedCity === 'All Cities' ? 'Artists' : parsed.parsedCity,
-          "item": parsed.parsedCity === 'All Cities' 
-            ? "https://www.magnevents.in/artists"
-            : `https://www.magnevents.in/city/${parsed.parsedCity.toLowerCase().replace(/ /g, '-')}`
+          "name": reg.cityName,
+          "item": `https://www.magnevents.in/city/${parsed.parsedCity.toLowerCase().replace(/[\s_]+/g, '-')}`
         },
         {
           "@type": "ListItem",
           "position": 3,
-          "name": `Book ${parsed.parsedCategory} in ${parsed.parsedCity}`,
+          "name": `Book ${parsed.parsedCategory} in ${reg.cityName}`,
           "item": `https://www.magnevents.in/${parsed.slug}`
         }
       ]

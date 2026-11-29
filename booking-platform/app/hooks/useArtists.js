@@ -5,6 +5,9 @@ import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
 
 const CLOUDFLARE_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_BASE_URL || 'https://customer-placeholder.cloudflarestream.com/';
 
+// Safe public column whitelist - STRICTLY EXCLUDES phone_no, phone_no_alt, contact_person, email, address, locality, KYC documents
+export const SAFE_ARTIST_PUBLIC_COLUMNS = 'id, artist_no, name, stage_name, alias, slug, category, sub_category, city, state, performing_language, languages, price_min, price_max, original_price, exclusive_price, successful_bookings, rating, bio, cover_image_url, profile_image_url, cloudflare_video_url, video_url, is_featured, is_trending, created_at, artist_images(image_url)';
+
 const clientArtistsCache = new Map();
 const featuredCache = new Map();
 const CACHE_TTL_MS = 30 * 1000; // 30s TTL so newly approved and live artists appear quickly
@@ -113,7 +116,7 @@ export const useArtists = (itemsPerPage = 15) => {
       // --- TIER 1: Exact city + 100km nearby locations ---
       let query = supabase
         .from('artists')
-        .select('*, artist_images(image_url)', { count: 'exact' })
+        .select(SAFE_ARTIST_PUBLIC_COLUMNS, { count: 'exact' })
         .eq('is_live', true);
 
       if (catOr) {
@@ -143,7 +146,7 @@ export const useArtists = (itemsPerPage = 15) => {
       if ((!data || data.length === 0) && city !== 'All Cities') {
         let fallbackQuery = supabase
           .from('artists')
-          .select('*, artist_images(image_url)', { count: 'exact' })
+          .select(SAFE_ARTIST_PUBLIC_COLUMNS, { count: 'exact' })
           .eq('is_live', true);
 
         if (catOr) {
@@ -205,7 +208,7 @@ export const useFeaturedArtists = (limit = 6) => {
     try {
       const { data, error } = await supabase
         .from('artists')
-        .select('*, artist_images(image_url)')
+        .select(SAFE_ARTIST_PUBLIC_COLUMNS)
         .eq('is_featured', true)
         .eq('is_live', true)
         .limit(limit);
@@ -239,7 +242,7 @@ export const useFeaturedArtists = (limit = 6) => {
       } else {
         const { data: anyData } = await supabase
           .from('artists')
-          .select('*, artist_images(image_url)')
+          .select(SAFE_ARTIST_PUBLIC_COLUMNS)
           .eq('is_live', true)
           .limit(limit);
           

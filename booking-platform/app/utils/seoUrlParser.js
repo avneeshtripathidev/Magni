@@ -14,11 +14,23 @@ export const VALID_KEYWORDS = [
   'rapper', 'rappers', 'hip-hop', 'hiphop', 'rap',
   'standup', 'qawwali', 'bhajan', 'music', 'musician', 'musicians', 'artist', 'artists', 
   'performer', 'performers', 'instrumentalist', 'instrumentalists',
-  'ghazal', 'gazal', 'sufi', 'gig', 'entertainment', 'packages', 'sangeet', 
-  'mehndi', 'mehendi', 'haldi', 'acoustic', 'corporate', 'wedding', 'shaadi', 'party', 'parties', 
-  'function', 'reception', 'engagement', 'anniversary', 'birthday', 'house-party', 'chowki',
-  'cocktail', 'college', 'fest', 'rock', 'bachelor', 'terrace', 'group',
-  'bollywood', 'punjabi', 'retro', 'classical',
+  'ghazal', 'gazal', 'sufi', 'gig', 'entertainment', 'packages',
+  // Indian Wedding Ritual Matrix
+  'wedding', 'shaadi', 'roka', 'sagai', 'haldi', 'mehendi', 'mehndi', 'sangeet', 
+  'cocktail', 'bachelor', 'bachelorette', 'baraat', 'varmala', 'jaimala', 'pheras', 
+  'mandap', 'reception', 'sufi-night', 'qawwali-night',
+  // Private Parties & Gatherings
+  'house-party', 'terrace', 'terrace-party', 'farmhouse', 'farmhouse-party', 'pool-party', 
+  'birthday', '1st-birthday', '18th-birthday', '50th-birthday', 'anniversary', 'baby-shower', 
+  'godh-bharai', 'kitty-party', 'reunion', 'family-reunion', 'get-together',
+  // Year-End & Seasonal Festivals
+  'christmas', 'nye', 'new-year', 'lohri', 'makar-sankranti', 'sankranti', 'uttarayan', 
+  'valentines', 'valentine', 'holi', 'dhuleti', 'baisakhi', 'janmashtami', 'ganesh-chaturthi', 
+  'visarjan', 'navratri', 'garba', 'dandiya', 'durga-puja', 'durga', 'karwa-chauth', 'diwali', 'taash',
+  // Corporate & Campus
+  'corporate', 'annual-day', 'gala', 'product-launch', 'dealer-meet', 'college-fest', 'fest', 'sundowner',
+  // Genres & Modifiers
+  'acoustic', 'rock', 'bollywood', 'punjabi', 'retro', 'classical',
   'best-wishes', 'book', 'hire', 'live'
 ];
 

@@ -8,7 +8,7 @@ import Image from 'next/image';
 import '@/app/styles/pages/ArtistProfile.css';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
 import ArtistAvailabilityModal from '@/app/components/artists/ArtistAvailabilityModal';
-import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
+import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 
 const CLOUDFLARE_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_BASE_URL || 'https://customer-placeholder.cloudflarestream.com/';
 
@@ -175,7 +175,8 @@ export default function ArtistProfilePage({ params }) {
     const fetchArtist = async () => {
       setLoading(true);
       try {
-        const data = await findArtistBySlugOrId(supabase, rawId, '*, artist_images(image_url)');
+        const SAFE_PUBLIC_PROFILE_COLUMNS = 'id, artist_no, name, stage_name, alias, slug, category, sub_category, genres, city, state, country, performing_language, languages, price_min, price_max, original_price, exclusive_price, rating, successful_bookings, bio, cover_image_url, profile_image_url, cloudflare_video_url, video_url, is_featured, is_trending, artist_images(image_url)';
+        const data = await findArtistBySlugOrId(supabase, rawId, SAFE_PUBLIC_PROFILE_COLUMNS);
 
         if (data) {
           setArtist(data);
@@ -242,10 +243,13 @@ export default function ArtistProfilePage({ params }) {
   }, [artist]);
 
   useEffect(() => {
-    if (!loading && !artist) {
-      router.replace('/artists');
+    if (artist && typeof window !== 'undefined') {
+      const canonicalSlug = getCanonicalArtistSlug(artist);
+      if (canonicalSlug && window.location.pathname !== `/artist/${canonicalSlug}`) {
+        window.history.replaceState(null, '', `/artist/${canonicalSlug}${window.location.search}`);
+      }
     }
-  }, [loading, artist, router]);
+  }, [artist]);
 
   if (loading) {
     return (
@@ -300,7 +304,19 @@ export default function ArtistProfilePage({ params }) {
   }
 
   if (!artist) {
-    return null;
+    return (
+      <main className="artist-profile-wrapper" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '80px 20px' }}>
+        <div>
+          <h1 style={{ fontSize: '2.2rem', marginBottom: '16px', color: '#fff', fontFamily: 'var(--font-display)' }}>Artist Not Found</h1>
+          <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '24px', maxWidth: '480px', margin: '0 auto 24px' }}>
+            The artist you are looking for is no longer active or the URL has changed. Discover verified live singers, bands, and DJs available for booking.
+          </p>
+          <a href="/artists" className="btn-primary-elegant" style={{ display: 'inline-block', padding: '12px 28px', textDecoration: 'none' }}>
+            Browse All Verified Artists →
+          </a>
+        </div>
+      </main>
+    );
   }
 
   const name = formatArtistDisplayName(artist.name, artist.stage_name || artist.alias);

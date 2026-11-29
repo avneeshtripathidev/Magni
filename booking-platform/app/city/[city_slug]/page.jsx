@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { supabase } from '@database/connection/supabase';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
@@ -82,7 +82,7 @@ export async function generateMetadata({ params }) {
   const isKnownCity = Boolean(city || MAJOR_CITIES.includes(normalizedCitySlug));
   if (!isKnownCity) {
     return {
-      title: 'Browse Live Artists | Magnevents',
+      title: 'City Not Found | Magnevents',
       robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
     };
   }
@@ -150,7 +150,7 @@ export default async function CityLandingPage({ params }) {
 
   const isKnownCity = Boolean(city || MAJOR_CITIES.includes(normalizedCitySlug));
   if (!isKnownCity) {
-    redirect('/artists');
+    notFound();
   }
 
   // 1b. Fallback if city not in database

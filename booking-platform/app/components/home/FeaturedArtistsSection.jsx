@@ -11,6 +11,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Stars from "@/app/components/common/Stars";
 import { useFeaturedArtists } from "@/app/hooks/useArtists";
+import { getCanonicalArtistSlug } from "@/app/utils/nameFormatter";
 
 const parseCategory = (artist) => {
   const cat = artist.subCategory || artist.category || "Performer";
@@ -272,10 +273,7 @@ function FeaturedArtistsSection() {
                 }}
               >
                 <Link
-                  href={`/artist/${(() => {
-                    const raw = (artist.slug || artist.alias || artist.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-                    return encodeURIComponent(artist.artist_no && !raw.endsWith(String(artist.artist_no)) ? `${raw}-${artist.artist_no}` : raw);
-                  })()}`}
+                  href={`/artist/${getCanonicalArtistSlug(artist)}`}
                   target={isDesktop ? "_blank" : undefined}
                   rel={isDesktop ? "noopener noreferrer" : undefined}
                   style={{

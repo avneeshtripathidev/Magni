@@ -7,7 +7,7 @@ import TiltCard from '@/app/components/common/TiltCard'
 import Stars from '@/app/components/common/Stars'
 import ImageWithLoader from '@/app/components/common/ImageWithLoader'
 import ArtistAvailabilityModal from '@/app/components/artists/ArtistAvailabilityModal'
-import { formatArtistDisplayName } from '@/app/utils/nameFormatter'
+import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter'
 import '@/app/styles/pages/Artists.css'
 
 function parseJsonArray(val, fallbackStr) {
@@ -57,15 +57,7 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
     ? 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp'
     : artist.img
 
-  const rawBase = (artist.slug || artist.stage_name || artist.alias || artist.name || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)+/g, '');
-  const artistSlug = encodeURIComponent(
-    artist.artist_no && !rawBase.endsWith(String(artist.artist_no))
-      ? `${rawBase}-${artist.artist_no}`
-      : rawBase
-  );
+  const artistSlug = getCanonicalArtistSlug(artist);
 
   return (
     <motion.div

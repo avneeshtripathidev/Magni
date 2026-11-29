@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import AllCitiesSection, { ALL_CITIES_DIRECTORY } from '@/app/components/common/AllCitiesSection';
+import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import '@/app/styles/pages/AISearch.css';
 
 const FEATURED_SLIDER_ARTISTS = [
@@ -462,7 +463,7 @@ function AISearchContent() {
                         <span>⚡ Book Artist</span>
                       </button>
                       <Link
-                        href={`/artist/${artist.slug || artist.id}`}
+                        href={`/artist/${getCanonicalArtistSlug(artist) || artist.slug || artist.id}`}
                         className="lux-ai-slider-btn-view"
                         aria-label={`View details of ${artist.name}`}
                       >

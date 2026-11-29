@@ -1,15 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>https://www.magnevents.in/sitemaps/all-1063-cities-sitemap.xml</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://www.magnevents.in/sitemaps/sitemap-core.xml</loc>
+    <lastmod>2026-11-29</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://www.magnevents.in/sitemaps/events-sitemap.xml</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://www.magnevents.in/sitemaps/sitemap-artists.xml</loc>
+    <lastmod>2026-11-29</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://www.magnevents.in/sitemaps/artists-categories-sitemap.xml</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://www.magnevents.in/sitemaps/sitemap-seasonal-festivals.xml</loc>
+    <lastmod>2026-11-29</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.magnevents.in/sitemaps/sitemap-weddings-tier1.xml</loc>
+    <lastmod>2026-11-29</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.magnevents.in/sitemaps/sitemap-weddings-tier2.xml</loc>
+    <lastmod>2026-11-29</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.magnevents.in/sitemaps/sitemap-private-parties-tier1.xml</loc>
+    <lastmod>2026-11-29</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.magnevents.in/sitemaps/sitemap-private-parties-tier2.xml</loc>
+    <lastmod>2026-11-29</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.magnevents.in/sitemaps/sitemap-cities-general.xml</loc>
+    <lastmod>2026-11-29</lastmod>
   </sitemap>
 </sitemapindex>

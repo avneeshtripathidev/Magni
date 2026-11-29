@@ -6,7 +6,7 @@ import FadeSection from '@/app/components/common/FadeSection';
 import Stars from '@/app/components/common/Stars';
 import { formatINR } from '@helpers/formatters';
 import { supabase } from '@database/connection/supabase';
-import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
+import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 
 // Module-level in-memory cache for instant re-render across navigations
 let cachedArtistOfMonth = null;
@@ -34,9 +34,10 @@ function TopPerformerSection() {
 
     const fetchArtistOfMonth = async () => {
       try {
+        const SAFE_TOP_COLUMNS = 'id, artist_no, name, stage_name, alias, slug, category, sub_category, sub_categories, city, state, performing_language, rating, successful_bookings, price_min, exclusive_price, cover_image_url, profile_image_url, cloudflare_video_url, video_url, artist_images(image_url)';
         const { data, error } = await supabase
           .from('artists')
-          .select('*, artist_images(image_url)')
+          .select(SAFE_TOP_COLUMNS)
           .eq('is_artist_of_month', true)
           .eq('is_live', true)
           .limit(1)
@@ -47,7 +48,7 @@ function TopPerformerSection() {
         if (error || !data) {
           const { data: fallbackData } = await supabase
             .from('artists')
-            .select('*, artist_images(image_url)')
+            .select(SAFE_TOP_COLUMNS)
             .eq('is_live', true)
             .limit(1)
             .single();
@@ -179,10 +180,7 @@ function TopPerformerSection() {
                 >
                   Book Now
                 </button>
-                <Link href={`/artist/${(() => {
-                  const raw = (artist.slug || artist.alias || artist.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-                  return encodeURIComponent(artist.artist_no && !raw.endsWith(String(artist.artist_no)) ? `${raw}-${artist.artist_no}` : raw);
-                })()}`} target={isDesktop ? "_blank" : undefined} rel={isDesktop ? "noopener noreferrer" : undefined} style={{ flex: 1, textDecoration: 'none', display: 'flex' }}>
+                <Link href={`/artist/${getCanonicalArtistSlug(artist)}`} target={isDesktop ? "_blank" : undefined} rel={isDesktop ? "noopener noreferrer" : undefined} style={{ flex: 1, textDecoration: 'none', display: 'flex' }}>
                   <button
                     className="hp-btn hp-aom-profile-btn"
                     style={{ 

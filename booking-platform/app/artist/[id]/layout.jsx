@@ -1,58 +1,60 @@
 import { supabase } from '@database/connection/supabase';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
-import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
-import { redirect } from 'next/navigation';
+import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
+import { permanentRedirect, notFound } from 'next/navigation';
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;
-  const { id } = awaitedParams;
+  const rawId = awaitedParams?.id || '';
+  const decodedId = decodeURIComponent(rawId).trim();
   
   try {
-    const data = await findArtistBySlugOrId(supabase, id, 'name, alias, bio, artist_images(image_url)');
+    const data = await findArtistBySlugOrId(supabase, decodedId, 'name, alias, bio, artist_images(image_url), artist_no, category, city');
 
     if (!data) {
-      // Check if service video exists as fallback
-      const decodedId = decodeURIComponent(id || '').trim();
-      const { data: svData } = await supabase
-        .from('service_videos')
-        .select('userName, artistBio')
-        .or(`userName.ilike.%${decodedId}%,artistName.ilike.%${decodedId}%`)
-        .limit(1);
-
-      if (!svData || svData.length === 0) {
-        return {
-          title: 'Artist Not Found | Magnevents',
-          robots: {
+      return {
+        title: 'Artist Not Found | Magnevents',
+        robots: {
+          index: false,
+          follow: false,
+          googleBot: {
             index: false,
             follow: false,
-            googleBot: {
-              index: false,
-              follow: false,
-            },
           },
-        };
-      }
+        },
+      };
     }
 
     const name = formatArtistDisplayName(data?.name, data?.alias) || 'Live Artist';
-    const description = data?.bio ? data.bio.substring(0, 160) : `Book ${name} for your next event. Hire premium live entertainment and musicians for weddings, corporate events, and private parties via Magnevents.`;
+    const description = data?.bio 
+      ? data.bio.substring(0, 160) 
+      : `Book ${name} (${data?.category || 'Live Performer'}) for your next event in ${data?.city || 'India'}. Direct artist booking with 0% middleman fees via Magnevents.`;
     const image = data?.artist_images?.[0]?.image_url || '/icon-512.png';
-    const rawBase = (data?.slug || data?.alias || data?.name || id || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-    const primarySlug = (data?.artist_no && !rawBase.endsWith(String(data.artist_no)))
-      ? `${rawBase}-${data.artist_no}`
-      : rawBase;
+    const canonicalSlug = getCanonicalArtistSlug(data) || decodedId;
 
     return {
       title: `${name} | Book Live Singer & Performer | Magnevents`,
       description,
       alternates: {
-        canonical: `https://www.magnevents.in/artist/${primarySlug || id}`,
+        canonical: `https://www.magnevents.in/artist/${canonicalSlug}`,
+      },
+      robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          'max-video-preview': -1,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+        },
       },
       openGraph: {
         title: `${name} | Book Live Singer & Performer | Magnevents`,
         description,
         images: [image],
-        url: `https://www.magnevents.in/artist/${primarySlug || id}`,
+        url: `https://www.magnevents.in/artist/${canonicalSlug}`,
+        type: 'profile'
       },
       twitter: {
         card: 'summary_large_image',
@@ -72,34 +74,26 @@ export async function generateMetadata({ params }) {
 
 export default async function ArtistLayout({ children, params }) {
   const awaitedParams = await params;
-  const { id } = awaitedParams;
+  const rawId = awaitedParams?.id || '';
+  const decodedId = decodeURIComponent(rawId).trim();
   
   let data = null;
   try {
-    data = await findArtistBySlugOrId(supabase, id, 'name, alias, bio, artist_images(image_url), category, city, rating, successful_bookings');
+    data = await findArtistBySlugOrId(supabase, decodedId, 'id, name, alias, bio, artist_images(image_url), category, city, rating, successful_bookings, price_min, artist_no, is_live');
   } catch (err) {
     console.error('Error in ArtistLayout findArtistBySlugOrId:', err);
   }
 
-  // If artist does not exist, check fallback service_videos; if still not found, redirect to /artists
+  // True HTTP 404 if artist does not exist (Eliminates Soft 404s and redirect chains)
   if (!data) {
-    let hasFallbackVideo = false;
-    try {
-      const decodedId = decodeURIComponent(id || '').trim();
-      const { data: svData } = await supabase
-        .from('service_videos')
-        .select('userName, category, artistType, artistBio')
-        .or(`userName.ilike.%${decodedId}%,artistName.ilike.%${decodedId}%`)
-        .limit(1);
+    notFound();
+  }
 
-      hasFallbackVideo = Boolean(svData && svData.length > 0);
-    } catch (e) {
-      hasFallbackVideo = false;
-    }
-
-    if (!hasFallbackVideo) {
-      redirect('/artists');
-    }
+  // Enforce single canonical lowercase-kebab-case URL format: /artist/{canonicalSlug}
+  // Automatically 301 redirects UUIDs, spaced aliases, uppercase variants, and unnormalized slugs
+  const canonicalSlug = getCanonicalArtistSlug(data);
+  if (canonicalSlug && decodedId !== canonicalSlug && rawId !== canonicalSlug) {
+    permanentRedirect(`/artist/${canonicalSlug}`);
   }
 
   const name = formatArtistDisplayName(data?.name, data?.alias) || 'Live Artist';
@@ -113,12 +107,7 @@ export default async function ArtistLayout({ children, params }) {
   const reviewCount = Number(data?.successful_bookings) || 10;
   const hasReviews = (data?.successful_bookings && Number(data.successful_bookings) > 0) || (data?.rating && Number(data.rating) > 0);
 
-  const rawBase = (data?.slug || data?.alias || data?.name || id || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-  const primarySlug = (data?.artist_no && !rawBase.endsWith(String(data.artist_no)))
-    ? `${rawBase}-${data.artist_no}`
-    : rawBase;
-
-  const artistUrl = `https://www.magnevents.in/artist/${primarySlug || id}`;
+  const artistUrl = `https://www.magnevents.in/artist/${canonicalSlug || decodedId}`;
   const priceMin = (data?.price_min && Number(data.price_min) > 0) ? String(data.price_min) : "5999";
 
   const schemas = [
@@ -198,3 +187,4 @@ export default async function ArtistLayout({ children, params }) {
     </>
   );
 }
+

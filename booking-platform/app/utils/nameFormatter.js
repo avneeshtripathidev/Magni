@@ -92,3 +92,27 @@ export function formatArtistDisplayName(rawName, rawAlias) {
   }
   return firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
 }
+
+/**
+ * Generates the strictly normalized lowercase kebab-case canonical slug for any artist.
+ * Ensures a single deterministic URL format across internal links, sitemaps, and redirects:
+ * https://www.magnevents.in/artist/{slug}
+ *
+ * @param {object} artist - Artist data object with slug, alias, stage_name, name, artist_no
+ * @returns {string} - Clean canonical kebab-case slug (e.g. "rdm-live-21", "aaa-live-9")
+ */
+export function getCanonicalArtistSlug(artist) {
+  if (!artist || typeof artist !== 'object') return '';
+  const rawCandidate = artist.slug || artist.stage_name || artist.alias || artist.name || '';
+  const rawBase = String(rawCandidate)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+  if (!rawBase) return '';
+  const artistNo = artist.artist_no ? String(artist.artist_no) : null;
+  if (artistNo && !rawBase.endsWith(`-${artistNo}`) && rawBase !== artistNo) {
+    return `${rawBase}-${artistNo}`;
+  }
+  return rawBase;
+}
+

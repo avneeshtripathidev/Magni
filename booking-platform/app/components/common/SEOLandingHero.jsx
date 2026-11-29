@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { bookingService } from '@/app/services/bookingService';
 import VideoGridSection from '@/app/components/home/VideoGridSection';
 import { VERIFIED_FALLBACK_ARTISTS } from '@/app/utils/fetchTopArtists';
+import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import '@/app/styles/components/SEOLandingHero.css';
 import '@/app/styles/components/DiwaliOfferBookingForm.css';
 
@@ -1283,7 +1284,7 @@ export default function SEOLandingHero({
                         </button>
 
                         <Link
-                          href={`/artist/${artist.slug}`}
+                          href={`/artist/${getCanonicalArtistSlug(artist) || artist.slug}`}
                           target={typeof window !== 'undefined' && window.innerWidth > 768 ? "_blank" : undefined}
                           rel={typeof window !== 'undefined' && window.innerWidth > 768 ? "noopener noreferrer" : undefined}
                           className="seo-card-btn-profile"
