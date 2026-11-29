@@ -4,7 +4,6 @@ import SEODynamicContent from '@/app/components/common/SEODynamicContent';
 import SEOLandingHero from '@/app/components/common/SEOLandingHero';
 import ContactSection from '@/app/components/home/ContactSection';
 import SectionDivider from '@/app/components/common/SectionDivider';
-import CrawlerDiscoveryHubs from '@/app/components/common/CrawlerDiscoveryHubs';
 import '@/app/styles/pages/HomePage.css';
 
 export default function SEOLandingPage({ 
@@ -58,13 +57,6 @@ export default function SEOLandingPage({
             <SectionDivider />
           </>
         ) : null}
-
-        <SectionDivider />
-
-        <CrawlerDiscoveryHubs 
-          currentCity={city}
-          currentCategory={category}
-        />
 
         <ContactSection />
       </div>
