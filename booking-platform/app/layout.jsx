@@ -19,6 +19,7 @@ const DiwaliOfferBookingForm = dynamic(() => import('@/app/components/campaign/D
 const FloatingWhatsApp = dynamic(() => import('@/app/components/common/FloatingWhatsApp'), { ssr: false })
 const AIAssistantModal = dynamic(() => import('@/app/components/common/AIAssistantModal'), { ssr: false })
 const Tracker = dynamic(() => import('@/app/components/common/Tracker'), { ssr: false })
+const InspectGuard = dynamic(() => import('@/app/components/common/InspectGuard'), { ssr: false })
 export const viewport = {
   themeColor: '#0a0a0a',
   width: 'device-width',
@@ -348,6 +349,7 @@ export default function RootLayout({ children }) {
           <FloatingWhatsApp />
           <AIAssistantModal />
           <Tracker />
+          <InspectGuard />
         </Providers>
       </body>
     </html>
