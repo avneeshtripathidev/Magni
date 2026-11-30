@@ -34,7 +34,7 @@ function TopPerformerSection() {
 
     const fetchArtistOfMonth = async () => {
       try {
-        const SAFE_TOP_COLUMNS = 'id, artist_no, name, stage_name, alias, slug, category, sub_category, sub_categories, city, state, performing_language, rating, successful_bookings, price_min, exclusive_price, cover_image_url, profile_image_url, cloudflare_video_url, video_url, artist_images(image_url)';
+        const SAFE_TOP_COLUMNS = 'id, artist_no, name, alias, category, sub_category, sub_categories, city, state, performing_language, rating, successful_bookings, price_min, exclusive_price, cover_image_url, cloudflare_video_url, video_url, artist_images(image_url)';
         const { data, error } = await supabase
           .from('artists')
           .select(SAFE_TOP_COLUMNS)

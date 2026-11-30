@@ -6,7 +6,7 @@ import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
 const CLOUDFLARE_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_BASE_URL || 'https://customer-placeholder.cloudflarestream.com/';
 
 // Safe public column whitelist - STRICTLY EXCLUDES phone_no, phone_no_alt, contact_person, email, address, locality, KYC documents
-export const SAFE_ARTIST_PUBLIC_COLUMNS = 'id, artist_no, name, stage_name, alias, slug, category, sub_category, city, state, performing_language, languages, price_min, price_max, original_price, exclusive_price, successful_bookings, rating, bio, cover_image_url, profile_image_url, cloudflare_video_url, video_url, is_featured, is_trending, created_at, artist_images(image_url)';
+export const SAFE_ARTIST_PUBLIC_COLUMNS = 'id, artist_no, name, alias, category, sub_category, city, state, performing_language, languages, price_min, price_max, original_price, exclusive_price, successful_bookings, rating, bio, cover_image_url, cloudflare_video_url, video_url, is_featured, is_trending, created_at, artist_images(image_url)';
 
 const clientArtistsCache = new Map();
 const featuredCache = new Map();

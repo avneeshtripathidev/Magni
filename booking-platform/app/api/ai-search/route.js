@@ -120,7 +120,7 @@ export async function POST(req) {
     try {
       const { data: artistsData, error: dbError } = await supabase
         .from('artists')
-        .select('id, artist_no, name, alias, stage_name, slug, category, sub_category, city, state, price_min, price_max, rating, successful_bookings, bio, cover_image_url, profile_image_url, artist_images(image_url)')
+        .select('id, artist_no, name, alias, category, sub_category, city, state, price_min, price_max, rating, successful_bookings, bio, cover_image_url, artist_images(image_url)')
         .eq('is_live', true)
         .order('rating', { ascending: false })
         .limit(30);

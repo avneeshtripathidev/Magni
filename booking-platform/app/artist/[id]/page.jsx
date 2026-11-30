@@ -175,7 +175,7 @@ export default function ArtistProfilePage({ params }) {
     const fetchArtist = async () => {
       setLoading(true);
       try {
-        const SAFE_PUBLIC_PROFILE_COLUMNS = 'id, artist_no, name, stage_name, alias, slug, category, sub_category, genres, city, state, country, performing_language, languages, price_min, price_max, original_price, exclusive_price, rating, successful_bookings, bio, cover_image_url, profile_image_url, cloudflare_video_url, video_url, is_featured, is_trending, artist_images(image_url)';
+        const SAFE_PUBLIC_PROFILE_COLUMNS = 'id, artist_no, name, alias, category, sub_category, sub_categories, city, state, performing_language, languages, price_min, price_max, original_price, exclusive_price, rating, successful_bookings, bio, cover_image_url, cloudflare_video_url, video_url, is_featured, is_trending, artist_images(image_url)';
         const data = await findArtistBySlugOrId(supabase, rawId, SAFE_PUBLIC_PROFILE_COLUMNS);
 
         if (data) {
