@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Form | Magnevents',
+  title: 'Custom Inquiry Form | Magnevents',
   robots: {
     index: false,
     follow: false,
@@ -10,7 +10,6 @@ export const metadata = {
   },
 };
 
-export default function FormLayout({ children }) {
+export default function CustomFormLayout({ children }) {
   return <>{children}</>;
 }
-

@@ -1,33 +1,16 @@
 export default function robots() {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in').replace(/\/+$/, '');
   
+  // Only disallow private backend and internal admin routes.
+  // DO NOT disallow public URLs (/artists, /ai-search, /thank-you, etc.) or JS/CSS assets (/_next/*) in robots.txt.
+  // Disallowing a linked URL in robots.txt prevents Googlebot from reading its "noindex" or "canonical" tag,
+  // directly causing GSC errors: "Indexed, though blocked by robots.txt" and "Blocked by robots.txt validation failed".
   const disallowList = [
-    '/api',
     '/api/',
-    '/api/*',
-    '/admin',
     '/admin/',
-    '/admin/*',
-    '/dashboard',
     '/dashboard/',
-    '/dashboard/*',
-    '/private',
     '/private/',
-    '/private/*',
-    '/preview',
     '/preview/',
-    '/preview/*',
-    '/thank-you',
-    '/thank-you/',
-    '/thank-you/*',
-    '/f/*',
-    '/_next/static/chunks/*',
-    // Block crawl loops and duplicate parameter URLs for search crawlers
-    '/ai-search?*',
-    '/artists?*',
-    '/*?*q=*',
-    '/*?*category=*',
-    '/*?*city=*',
   ];
 
   return {
@@ -83,9 +66,12 @@ export default function robots() {
       `${baseUrl}/sitemaps/sitemap-index.xml`,
       `${baseUrl}/sitemaps/sitemap-core.xml`,
       `${baseUrl}/sitemaps/sitemap-artists.xml`,
-      `${baseUrl}/sitemaps/all-1063-cities-sitemap.xml`,
-      `${baseUrl}/sitemaps/events-sitemap.xml`,
-      `${baseUrl}/sitemaps/artists-categories-sitemap.xml`,
+      `${baseUrl}/sitemaps/sitemap-seasonal-festivals.xml`,
+      `${baseUrl}/sitemaps/sitemap-weddings-tier1.xml`,
+      `${baseUrl}/sitemaps/sitemap-weddings-tier2.xml`,
+      `${baseUrl}/sitemaps/sitemap-private-parties-tier1.xml`,
+      `${baseUrl}/sitemaps/sitemap-private-parties-tier2.xml`,
+      `${baseUrl}/sitemaps/sitemap-cities-general.xml`,
       `${baseUrl}/llms.txt`,
       `${baseUrl}/llms-full.txt`,
     ],
