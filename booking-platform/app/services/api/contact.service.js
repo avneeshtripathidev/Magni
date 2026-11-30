@@ -58,18 +58,17 @@ export function resolveLeadClassification(data = {}) {
   const formType = (data.formType || '').toLowerCase();
   const notes = (data.notes || data.internalNotes || data.message || '').toLowerCase();
   const ref = (data.referenceCode || '').toLowerCase();
+  const referrer = (data.referrer || '').toLowerCase();
 
-  // 1. Google Ads Checks:
-  // - Valid Google click identifier (gclid, gbraid, wbraid)
-  // - UTM source = google with paid medium (cpc, ppc, paid, ad, google_ad, or campaign)
-  // - Type or form explicitly marked as google_ads_lead
-  // - Presence of Google campaign IDs or notes
+  // 1. STRICT GOOGLE ADS IDENTIFICATION:
+  // Must have a real Google ad click ID (gclid, gbraid, wbraid)
+  // OR utm_source includes 'google' WITH an explicit paid ad medium (cpc, ppc, paid, ad, google_ad, paidsearch)
+  // If utm_medium is 'organic', it is STRICTLY NOT Google Ads!
   const hasAdClickId = !!(data.gclid || data.gbraid || data.wbraid);
-  const isGooglePaidUtm = utmSource.includes('google') && (/cpc|ppc|paid|ad|google_ad|paidsearch/i.test(utmMedium) || !!utmCampaign);
-  const isGoogleAdsForm = formName.includes('google') || formType === 'google_ads' || formType === 'google_ads_lead' || data.type === 'google_ads_lead';
-  const isGoogleAd = hasAdClickId || isGooglePaidUtm || isGoogleAdsForm || !!data.campaignId || notes.includes('google ads');
+  const isPaidMedium = /^(cpc|ppc|paid|google_ad|paidsearch|ad)$/i.test(utmMedium);
+  const isPaidGoogleAd = (hasAdClickId || (utmSource.includes('google') && isPaidMedium)) && utmMedium !== 'organic';
 
-  if (isGoogleAd) {
+  if (isPaidGoogleAd) {
     const clickId = data.gclid || data.gbraid || data.wbraid || '';
     return {
       channel: 'GOOGLE_ADS',
@@ -84,8 +83,32 @@ export function resolveLeadClassification(data = {}) {
       badgeBorder: 'rgba(251, 191, 36, 0.4)',
       cardBg: 'linear-gradient(135deg, rgba(120, 53, 15, 0.4) 0%, rgba(30, 27, 75, 0.3) 100%)',
       cardBorder: 'rgba(251, 191, 36, 0.35)',
-      channelHeading: 'High-Value Google Ads Campaign Lead',
-      channelDescription: `Visitor converted from Google Paid Search Ads.${clickId ? ` [Ad Click ID: ${clickId.slice(0, 16)}...]` : ''}${data.campaignName ? ` Campaign: "${data.campaignName}"` : ''} Immediate follow-up recommended to maximize ROI.`
+      channelHeading: 'Verified Google Ads Paid Campaign Lead',
+      channelDescription: `Visitor arrived via Google Paid Search Ads (PPC).${clickId ? ` [Ad Click ID: ${clickId}]` : ''}${data.campaignName ? ` Campaign: "${data.campaignName}"` : ''} Immediate follow-up recommended to maximize ROI.`
+    };
+  }
+
+  // 2. ORGANIC SEARCH ENGINE DISCOVERY:
+  // Visitor searched on Google / Bing / Yahoo organically (free search result)
+  const isOrganicSearch = utmMedium === 'organic' || referrer.includes('google.') || referrer.includes('bing.') || referrer.includes('yahoo.');
+
+  if (isOrganicSearch) {
+    const searchEngine = referrer.includes('bing.') ? 'Bing' : (referrer.includes('yahoo.') ? 'Yahoo' : 'Google');
+    return {
+      channel: 'ORGANIC_SEARCH',
+      code: 'SEO',
+      icon: '🌐',
+      tag: '[ORGANIC SEARCH]',
+      prefix: '🌐 [ORGANIC SEARCH]',
+      fromName: '🌐 ORGANIC SEARCH - Magnevents',
+      badgeTitle: `🌐 ORGANIC SEARCH LEAD (${searchEngine.toUpperCase()})`,
+      badgeColor: '#34d399',
+      badgeBg: 'rgba(52, 211, 153, 0.15)',
+      badgeBorder: 'rgba(52, 211, 153, 0.4)',
+      cardBg: 'linear-gradient(135deg, rgba(6, 78, 59, 0.4) 0%, rgba(15, 23, 42, 0.4) 100%)',
+      cardBorder: 'rgba(52, 211, 153, 0.35)',
+      channelHeading: `${searchEngine} Organic Search Discovery (0 Ad Spend)`,
+      channelDescription: `Visitor found Magnevents organically via ${searchEngine} Search and landed on ${data.pagePath || data.pageUrl || 'the website'}.${data.formName ? ` Converted via: ${data.formName}.` : ''} 100% free organic traffic.`
     };
   }
 

@@ -4,6 +4,7 @@ import nodemailer from 'nodemailer';
 import { buildEmailTemplate, row, buildSection, parseDevice, resolveLeadClassification } from '@/app/services/api/contact.service.js';
 import { sendAdminWhatsAppNotification } from '@/app/services/api/whatsapp.service.js';
 import { extractClientIp, extractLocality } from '@/app/utils/visitorExtractor.js';
+import { parseLocationSlug } from '@/app/utils/seoUrlParser.js';
 export const dynamic = 'force-dynamic';
 
 function getSupabaseAdmin() {
@@ -496,18 +497,35 @@ export async function POST(req) {
 
     // Build informative requirement snippet for email subject
     let requirementSnippet = '';
-    const evCityShort = city || data.city || data.location || (detectedLocation !== 'Unknown' ? detectedLocation : '');
+    
+    // Extract page category and city if landing page was an SEO city page (e.g. /singer-in-kolkata)
+    let pageCategory = '';
+    let pageCity = '';
+    const pageUrlOrPath = data.pagePath || data.pageUrl || '';
+    if (pageUrlOrPath && pageUrlOrPath.includes('-in-')) {
+      try {
+        const slugMatch = pageUrlOrPath.match(/\/([a-z0-9-]+-in-[a-z0-9-]+)/i);
+        if (slugMatch) {
+          const parsed = parseLocationSlug(slugMatch[1]);
+          if (parsed?.parsedCategory) pageCategory = parsed.parsedCategory;
+          if (parsed?.parsedCity && parsed.parsedCity !== 'All Cities') pageCity = parsed.parsedCity;
+        }
+      } catch (pErr) {}
+    }
 
-    if (data.category && evCityShort) {
-      requirementSnippet = `${data.category} in ${evCityShort}`;
+    const effectiveCategory = data.category || pageCategory || '';
+    const effectiveCity = pageCity || city || data.city || data.location || (detectedLocation !== 'Unknown' ? detectedLocation : '');
+
+    if (effectiveCategory && effectiveCity) {
+      requirementSnippet = `${effectiveCategory} in ${effectiveCity}`;
     } else if (data.service) {
       requirementSnippet = data.service;
     } else if (artistName) {
-      requirementSnippet = `${artistName}${evCityShort ? ` in ${evCityShort}` : ''}`;
-    } else if (data.category) {
-      requirementSnippet = data.category;
+      requirementSnippet = `${artistName}${effectiveCity ? ` in ${effectiveCity}` : ''}`;
+    } else if (effectiveCategory) {
+      requirementSnippet = effectiveCategory;
     } else if (data.eventType) {
-      requirementSnippet = `${data.eventType}${evCityShort ? ` in ${evCityShort}` : ''}`;
+      requirementSnippet = `${data.eventType}${effectiveCity ? ` in ${effectiveCity}` : ''}`;
     } else {
       requirementSnippet = 'Live Entertainment';
     }
@@ -520,6 +538,8 @@ export async function POST(req) {
     } else {
       if (leadClassification.channel === 'GOOGLE_ADS') {
         clientNameInSubject = 'Google Ad Visitor';
+      } else if (leadClassification.channel === 'ORGANIC_SEARCH') {
+        clientNameInSubject = 'Organic Visitor';
       } else if (leadClassification.channel === 'QUICK_AD') {
         clientNameInSubject = 'Quick Lead';
       } else {

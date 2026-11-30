@@ -55,13 +55,13 @@
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://www.magnevents.in/artist/dj-chinna-26</loc>
+    <loc>https://www.magnevents.in/artist/akum-25</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://www.magnevents.in/artist/akum-25</loc>
+    <loc>https://www.magnevents.in/artist/dj-chinna-26</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -81,6 +81,12 @@
   <url>
     <loc>https://www.magnevents.in/artist/aar-live-1</loc>
     <lastmod>2026-06-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://www.magnevents.in/artist/ustad-30</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -109,12 +115,6 @@
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://www.magnevents.in/artist/ustad-30</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
     <loc>https://www.magnevents.in/artist/sumantra-37</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
@@ -127,7 +127,7 @@
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://www.magnevents.in/artist/aishh-41</loc>
+    <loc>https://www.magnevents.in/artist/balaji-live-34</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -139,19 +139,25 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://www.magnevents.in/artist/aishh-41</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://www.magnevents.in/artist/karan-live-42</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://www.magnevents.in/artist/ii-38</loc>
+    <loc>https://www.magnevents.in/artist/abhishek-live-31</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://www.magnevents.in/artist/abhishek-live-31</loc>
+    <loc>https://www.magnevents.in/artist/ii-38</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -169,19 +175,13 @@
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://www.magnevents.in/artist/balaji-live-34</loc>
+    <loc>https://www.magnevents.in/artist/dj-ark-36</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://www.magnevents.in/artist/alrufian-43</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://www.magnevents.in/artist/dj-ark-36</loc>
     <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>

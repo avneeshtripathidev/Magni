@@ -41,19 +41,12 @@ const getLeadSourceBadge = (r: any) => {
   const notes = (r.notes || '').toLowerCase();
   const ref = (r.reference_code || '').toLowerCase();
   const utm = (r.utm_source || '').toLowerCase();
+  const utmMedium = (r.utm_medium || '').toLowerCase();
 
-  const isGoogleAd = !!(
-    r.gclid ||
-    r.gbraid ||
-    r.wbraid ||
-    r.campaign_id ||
-    srcForm.includes('[google ads]') ||
-    srcForm.includes('google') ||
-    bSrc.includes('google') ||
-    utm.includes('google') ||
-    notes.includes('google ads') ||
-    notes.includes('gclid')
-  );
+  // STRICT GOOGLE ADS: Real click ID or paid medium. If organic medium, it is NOT Google Ads!
+  const hasAdClickId = !!(r.gclid || r.gbraid || r.wbraid);
+  const isPaidMedium = /^(cpc|ppc|paid|google_ad|paidsearch|ad)$/i.test(utmMedium);
+  const isGoogleAd = (hasAdClickId || (utm.includes('google') && isPaidMedium)) && utmMedium !== 'organic';
 
   if (isGoogleAd) {
     return {
@@ -61,6 +54,17 @@ const getLeadSourceBadge = (r: any) => {
       bg: 'bg-amber-50',
       text: 'text-amber-800',
       border: 'border-amber-200'
+    };
+  }
+
+  // ORGANIC SEARCH: Free search from Google / Bing
+  const isOrganic = utmMedium === 'organic' || srcForm.includes('[organic search]') || (r.referrer && r.referrer.includes('google.'));
+  if (isOrganic) {
+    return {
+      label: '🌐 Organic Search',
+      bg: 'bg-emerald-50',
+      text: 'text-emerald-700',
+      border: 'border-emerald-200'
     };
   }
 
