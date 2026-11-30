@@ -15,10 +15,23 @@ export const VALID_KEYWORDS = [
   'standup', 'qawwali', 'bhajan', 'music', 'musician', 'musicians', 'artist', 'artists', 
   'performer', 'performers', 'instrumentalist', 'instrumentalists',
   'ghazal', 'gazal', 'sufi', 'gig', 'entertainment', 'packages',
-  // Indian Wedding Ritual Matrix
+  // Comprehensive Indian Wedding Ritual Matrix & All Wedding Types
   'wedding', 'shaadi', 'roka', 'sagai', 'haldi', 'mehendi', 'mehndi', 'sangeet', 
   'cocktail', 'bachelor', 'bachelorette', 'baraat', 'varmala', 'jaimala', 'pheras', 
   'mandap', 'reception', 'sufi-night', 'qawwali-night',
+  'ring-ceremony', 'tilak', 'tilak-sagai', 'mayra', 'mamera', 'bhaat',
+  'jaggo', 'jaggo-night', 'garba', 'garba-night', 'dandiya', 'sanedo',
+  'anand-karaj', 'lavan', 'shabad-kirtan', 'raagi',
+  'south-indian-wedding', 'muhurtham', 'nadaswaram', 'thavil', 'oonjal',
+  'bengali-wedding', 'biye', 'shubho-drishti', 'rabindra-sangeet',
+  'marathi-wedding', 'lagna', 'sakharpuda', 'sanai-chaughada', 'tutari', 'dhol-tasha',
+  'christian-wedding', 'nuptials', 'choir',
+  'nikah', 'walima', 'nikah-walima',
+  'welcome-dinner', 'wedding-pool-party', 'mata-ki-chowki-wedding',
+  'milni', 'milni-ceremony', 'vidaai', 'vidaai-ceremony', 'doli',
+  'wedding-after-party', 'after-party', 'silent-disco',
+  'destination-wedding', 'palace-wedding', 'royal-wedding',
+  'intimate-wedding', 'farmhouse-wedding',
   // Private Parties & Gatherings
   'house-party', 'terrace', 'terrace-party', 'farmhouse', 'farmhouse-party', 'pool-party', 
   'birthday', '1st-birthday', '18th-birthday', '50th-birthday', 'anniversary', 'baby-shower', 
@@ -111,22 +124,32 @@ export function parseLocationSlug(rawSlug) {
   let parsedSubCategory = '';
   let parsedCity = 'All Cities';
 
-  if (cleanSlug.includes('band') || cleanSlug.includes('qawwali')) parsedCategory = 'Live band';
-  else if (cleanSlug.includes('musician') || cleanSlug.includes('music') || cleanSlug.includes('guitarist') || cleanSlug.includes('violinist') || cleanSlug.includes('saxophonist') || cleanSlug.includes('flutist') || cleanSlug.includes('pianist') || cleanSlug.includes('dhol')) parsedCategory = 'Musician';
-  else if (cleanSlug.includes('dj')) parsedCategory = 'Dj';
+  if (cleanSlug.includes('band') || cleanSlug.includes('qawwali') || cleanSlug.includes('orchestra') || cleanSlug.includes('ensemble') || cleanSlug.includes('symphony')) parsedCategory = 'Live band';
+  else if (cleanSlug.includes('musician') || cleanSlug.includes('music') || cleanSlug.includes('guitarist') || cleanSlug.includes('violinist') || cleanSlug.includes('saxophonist') || cleanSlug.includes('flutist') || cleanSlug.includes('pianist') || cleanSlug.includes('dhol') || cleanSlug.includes('sitarist') || cleanSlug.includes('nadaswaram') || cleanSlug.includes('percussionist') || cleanSlug.includes('instrumentalist')) parsedCategory = 'Musician';
+  else if (cleanSlug.includes('dj') || cleanSlug.includes('after-party') || cleanSlug.includes('silent-disco')) parsedCategory = 'Dj';
   else if (cleanSlug.includes('comedian') || cleanSlug.includes('standup')) parsedCategory = 'Comedian';
   else if (cleanSlug.includes('magician')) parsedCategory = 'Magician';
   else if (cleanSlug.includes('dancer')) parsedCategory = 'Dancer';
-  else if (cleanSlug.includes('anchor') || cleanSlug.includes('emcee')) parsedCategory = 'Anchor';
+  else if (cleanSlug.includes('anchor') || cleanSlug.includes('emcee') || cleanSlug.includes('mc')) parsedCategory = 'Anchor';
   else if (cleanSlug.includes('singer') || cleanSlug.includes('artist') || cleanSlug.includes('ghazal') || cleanSlug.includes('gazal') || cleanSlug.includes('sufi') || cleanSlug.includes('bhajan') || cleanSlug.includes('gig')) parsedCategory = 'Singer';
 
   if (cleanSlug.includes('ghazal') || cleanSlug.includes('gazal')) parsedSubCategory = 'Gazals';
   else if (cleanSlug.includes('sufi') || cleanSlug.includes('qawwali')) parsedSubCategory = 'Sufi';
-  else if (cleanSlug.includes('sangeet')) parsedSubCategory = 'Sangeet';
+  else if (cleanSlug.includes('sangeet') || cleanSlug.includes('jaggo') || cleanSlug.includes('garba') || cleanSlug.includes('dandiya')) parsedSubCategory = 'Sangeet';
   else if (cleanSlug.includes('mehndi') || cleanSlug.includes('mehendi') || cleanSlug.includes('haldi')) parsedSubCategory = 'Mehndi';
   else if (cleanSlug.includes('corporate') || cleanSlug.includes('office') || cleanSlug.includes('gala') || cleanSlug.includes('function')) parsedSubCategory = 'Corporate';
   else if (cleanSlug.includes('acoustic')) parsedSubCategory = 'Acoustic';
-  else if (cleanSlug.includes('wedding') || cleanSlug.includes('reception') || cleanSlug.includes('engagement') || cleanSlug.includes('shaadi') || cleanSlug.includes('cocktail') || cleanSlug.includes('anniversary')) parsedSubCategory = 'Wedding';
+  else if (
+    cleanSlug.includes('wedding') || cleanSlug.includes('reception') || cleanSlug.includes('engagement') || 
+    cleanSlug.includes('shaadi') || cleanSlug.includes('cocktail') || cleanSlug.includes('anniversary') ||
+    cleanSlug.includes('roka') || cleanSlug.includes('sagai') || cleanSlug.includes('ring-ceremony') ||
+    cleanSlug.includes('tilak') || cleanSlug.includes('mayra') || cleanSlug.includes('mamera') ||
+    cleanSlug.includes('anand-karaj') || cleanSlug.includes('muhurtham') || cleanSlug.includes('bengali-wedding') ||
+    cleanSlug.includes('marathi-wedding') || cleanSlug.includes('christian-wedding') || cleanSlug.includes('nikah') ||
+    cleanSlug.includes('walima') || cleanSlug.includes('welcome-dinner') || cleanSlug.includes('baraat') ||
+    cleanSlug.includes('varmala') || cleanSlug.includes('pheras') || cleanSlug.includes('milni') ||
+    cleanSlug.includes('vidaai') || cleanSlug.includes('destination-wedding') || cleanSlug.includes('intimate-wedding')
+  ) parsedSubCategory = 'Wedding';
   else if (cleanSlug.includes('retro')) parsedSubCategory = 'Retro';
   else if (cleanSlug.includes('punjabi')) parsedSubCategory = 'Punjabi';
   else if (cleanSlug.includes('bollywood')) parsedSubCategory = 'Bollywood';

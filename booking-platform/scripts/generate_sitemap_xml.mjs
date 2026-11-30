@@ -282,26 +282,64 @@ async function run() {
   const tier1CitiesList = INDIAN_CITIES_1063.filter(c => TIER_1_SLUGS.has(c.slug));
   const tier2CitiesList = INDIAN_CITIES_1063.filter(c => !TIER_1_SLUGS.has(c.slug));
 
-  // Build Tier 1 Weddings
+  // Build Tier 1 Weddings (All 30 wedding types across Tier 1 Metros & Destination Cities)
   for (const occ of weddingOccasions) {
+    const hasDJ = occ.idealPerformers.some(p => p.toLowerCase().includes('dj'));
+    const hasDhol = occ.idealPerformers.some(p => p.toLowerCase().includes('dhol'));
+    const hasMusician = occ.idealPerformers.some(p => /violinist|flutist|sitar|nadaswaram|santoor|veena/i.test(p));
+
     for (const city of tier1CitiesList) {
+      // 1. Primary Singer / Vocalist
       const u1 = `${baseUrl}/${occ.slug}-singer-in-${city.slug}`;
       if (!seenWedding.has(u1)) {
         seenWedding.add(u1);
         shard4WeddingTier1.push({ url: u1, lastModified: now, changeFrequency: 'weekly', priority: 0.90 });
       }
+
+      // 2. Live Band / Ensemble
       const u2 = `${baseUrl}/${occ.slug}-live-band-in-${city.slug}`;
       if (!seenWedding.has(u2)) {
         seenWedding.add(u2);
         shard4WeddingTier1.push({ url: u2, lastModified: now, changeFrequency: 'weekly', priority: 0.89 });
+      }
+
+      // 3. Wedding DJ (for dance, cocktail, pool party, after party, sangeet)
+      if (hasDJ) {
+        const u3 = `${baseUrl}/${occ.slug}-dj-in-${city.slug}`;
+        if (!seenWedding.has(u3)) {
+          seenWedding.add(u3);
+          shard4WeddingTier1.push({ url: u3, lastModified: now, changeFrequency: 'weekly', priority: 0.89 });
+        }
+      }
+
+      // 4. Live Dhol (for Baraat, Jaggo, Milni, Haldi)
+      if (hasDhol) {
+        const u4 = `${baseUrl}/${occ.slug}-dhol-in-${city.slug}`;
+        if (!seenWedding.has(u4)) {
+          seenWedding.add(u4);
+          shard4WeddingTier1.push({ url: u4, lastModified: now, changeFrequency: 'weekly', priority: 0.88 });
+        }
+      }
+
+      // 5. Classical Musician / Instrumentalist (for Varmala, Pheras, Muhurtham, Vidaai)
+      if (hasMusician) {
+        const u5 = `${baseUrl}/${occ.slug}-musician-in-${city.slug}`;
+        if (!seenWedding.has(u5)) {
+          seenWedding.add(u5);
+          shard4WeddingTier1.push({ url: u5, lastModified: now, changeFrequency: 'weekly', priority: 0.88 });
+        }
       }
     }
   }
   fs.writeFileSync(path.join(outDir, 'sitemap-weddings-tier1.xml'), buildSitemapXml(shard4WeddingTier1), 'utf-8');
   console.log(`  -> Shard 4 (Weddings Tier 1): ${shard4WeddingTier1.length} URLs`);
 
-  // Build Tier 2/3 Weddings (Top wedding occasions across all other cities)
-  const coreWeddingRituals = weddingOccasions.filter(o => ['sangeet', 'haldi', 'mehendi', 'wedding-reception', 'roka'].includes(o.slug));
+  // Build Tier 2/3 Weddings (Top 13 essential wedding occasions across all Tier 2/3 Indian cities)
+  const coreWeddingRituals = weddingOccasions.filter(o => [
+    'sangeet', 'haldi', 'mehendi', 'wedding-reception', 'roka', 'baraat',
+    'ring-ceremony', 'garba-night', 'jaggo-night', 'anand-karaj',
+    'destination-wedding', 'varmala', 'pheras'
+  ].includes(o.slug));
   for (const occ of coreWeddingRituals) {
     for (const city of tier2CitiesList) {
       const u = `${baseUrl}/${occ.slug}-singer-in-${city.slug}`;
