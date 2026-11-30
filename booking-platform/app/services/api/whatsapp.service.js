@@ -8,6 +8,8 @@
  * 4. Twilio WhatsApp API
  */
 
+import { resolveLeadClassification } from './contact.service.js';
+
 export const formatWhatsAppNotification = ({
   data = {},
   bookingId = null,
@@ -17,6 +19,7 @@ export const formatWhatsAppNotification = ({
   dbArtistInfo = null
 }) => {
   const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://admin.magnevents.in';
+  const leadClassification = resolveLeadClassification(data);
   const name = data.name || 'Anonymous User';
   const phone = data.phone || 'N/A';
   const email = data.email || 'N/A';
@@ -63,10 +66,9 @@ export const formatWhatsAppNotification = ({
     artistRequested = data.category;
   }
 
-  let title = '🌟 *NEW BOOKING INQUIRY - MAGNEVENTS*';
-  if (isRegister) title = '🎤 *NEW ARTIST REGISTRATION*';
-  else if (isCallRequest) title = '📞 *NEW CALL REQUEST ALERT*';
-  else if (isOffer) title = '🔥 *DISCOUNT PROMO INQUIRY*';
+  let title = `${leadClassification.icon} *${leadClassification.tag} INQUIRY - MAGNEVENTS*`;
+  if (isRegister) title = '🎤 *[ARTIST REGISTRATION] - MAGNEVENTS*';
+  else if (isCallRequest) title = '📞 *[CALL REQUEST] - MAGNEVENTS*';
 
   const cleanClientPhone = phone.replace(/[^0-9]/g, '');
   const encodedName = encodeURIComponent(name);
@@ -82,6 +84,7 @@ export const formatWhatsAppNotification = ({
   const lines = [
     title,
     '━━━━━━━━━━━━━━━━━━━━',
+    `🏷️ *Channel:* ${leadClassification.tag} (${leadClassification.channel})`,
     `👤 *Client / Name:* ${name}`,
     `📱 *Phone:* ${phone}`,
     `📧 *Email:* ${email}`,
@@ -107,11 +110,13 @@ export const formatWhatsAppNotification = ({
     lines.push(`📝 *Message:* "${message.substring(0, 300)}"`);
   }
 
-  if (data.pageUrl || data.pagePath || data.formName || data.formLink || data.device || data.deviceInfo) {
+  if (data.pageUrl || data.pagePath || data.formName || data.formLink || data.device || data.deviceInfo || data.gclid || data.campaignName) {
     lines.push('━━━━━━━━━━━━━━━━━━━━');
+    if (data.gclid) lines.push(`🎯 *Google Click ID (GCLID):* ${data.gclid.substring(0, 18)}...`);
+    if (data.campaignName) lines.push(`📢 *Ad Campaign:* ${data.campaignName}`);
     if (data.pageUrl || data.pagePath || data.formName || data.formLink) {
       const source = data.formName || data.formLink || data.pageUrl || data.pagePath || 'Direct Web Form';
-      lines.push(`📋 *Source:* ${source}`);
+      lines.push(`📋 *Source Form:* ${source}`);
     }
     if (data.device || data.deviceInfo) {
       lines.push(`🖥️ *Device:* ${data.device || data.deviceInfo}`);

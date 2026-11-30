@@ -1,5 +1,161 @@
 // Contact Service to handle DB operations and Email building
 
+/**
+ * Universal Lead Channel Bifurcation Engine
+ * Categorizes leads into 5 clean, distinct channels:
+ * 1. GOOGLE_ADS (Paid Search: gclid, gbraid, wbraid, utm_source=google, google_ads forms)
+ * 2. QUICK_AD (Fast/Instant booking components: Hero Booking Card, Discount/Diwali popup, Quick availability modal)
+ * 3. MAIN_SITE (Main Organic Site: /{category}-in-{city} SEO city pages, /book, artist profiles, directory)
+ * 4. ARTIST_REGISTRATION (Performer onboardings via Artist Portal)
+ * 5. CALL_REQUEST (Direct callback requests)
+ */
+export function resolveLeadClassification(data = {}) {
+  const isRegister = data.type === 'register' || data.formType === 'register' || data.type === 'artist_registration';
+  const isCallRequest = data.type === 'call_request';
+
+  if (isRegister) {
+    return {
+      channel: 'ARTIST_REGISTRATION',
+      code: 'REG',
+      icon: '🎤',
+      tag: '[ARTIST REGISTRATION]',
+      prefix: '🎤 [ARTIST REGISTRATION]',
+      fromName: '🎤 ARTIST REGISTRATION - Magnevents',
+      badgeTitle: '🎤 ARTIST REGISTRATION APPLICATION',
+      badgeColor: '#c084fc',
+      badgeBg: 'rgba(168, 85, 247, 0.15)',
+      badgeBorder: 'rgba(168, 85, 247, 0.4)',
+      cardBg: 'linear-gradient(135deg, rgba(88, 28, 135, 0.4) 0%, rgba(30, 27, 75, 0.4) 100%)',
+      cardBorder: 'rgba(168, 85, 247, 0.3)',
+      channelHeading: 'New Performer Profile Submission',
+      channelDescription: 'Direct application submitted through Magnevents Artist Portal. Review live clips, portfolio, and fee.'
+    };
+  }
+
+  if (isCallRequest) {
+    return {
+      channel: 'CALL_REQUEST',
+      code: 'CALL',
+      icon: '📞',
+      tag: '[CALL REQUEST]',
+      prefix: '📞 [CALL REQUEST]',
+      fromName: '📞 CALL REQUEST - Magnevents',
+      badgeTitle: '📞 PRIORITY CALL REQUEST',
+      badgeColor: '#38bdf8',
+      badgeBg: 'rgba(56, 189, 248, 0.15)',
+      badgeBorder: 'rgba(56, 189, 248, 0.4)',
+      cardBg: 'linear-gradient(135deg, rgba(12, 74, 110, 0.4) 0%, rgba(15, 23, 42, 0.4) 100%)',
+      cardBorder: 'rgba(56, 189, 248, 0.3)',
+      channelHeading: 'Client Requested an Instant Callback',
+      channelDescription: 'User requested a direct phone call from the artist management desk.'
+    };
+  }
+
+  const utmSource = (data.utm_source || '').toLowerCase();
+  const utmMedium = (data.utm_medium || '').toLowerCase();
+  const utmCampaign = (data.utm_campaign || '').toLowerCase();
+  const formName = (data.formName || '').toLowerCase();
+  const formType = (data.formType || '').toLowerCase();
+  const notes = (data.notes || data.internalNotes || data.message || '').toLowerCase();
+  const ref = (data.referenceCode || '').toLowerCase();
+
+  // 1. Google Ads Checks:
+  // - Valid Google click identifier (gclid, gbraid, wbraid)
+  // - UTM source = google with paid medium (cpc, ppc, paid, ad, google_ad, or campaign)
+  // - Type or form explicitly marked as google_ads_lead
+  // - Presence of Google campaign IDs or notes
+  const hasAdClickId = !!(data.gclid || data.gbraid || data.wbraid);
+  const isGooglePaidUtm = utmSource.includes('google') && (/cpc|ppc|paid|ad|google_ad|paidsearch/i.test(utmMedium) || !!utmCampaign);
+  const isGoogleAdsForm = formName.includes('google') || formType === 'google_ads' || formType === 'google_ads_lead' || data.type === 'google_ads_lead';
+  const isGoogleAd = hasAdClickId || isGooglePaidUtm || isGoogleAdsForm || !!data.campaignId || notes.includes('google ads');
+
+  if (isGoogleAd) {
+    const clickId = data.gclid || data.gbraid || data.wbraid || '';
+    return {
+      channel: 'GOOGLE_ADS',
+      code: 'GADS',
+      icon: '🎯',
+      tag: '[GOOGLE ADS]',
+      prefix: '🎯 [GOOGLE ADS]',
+      fromName: '🎯 GOOGLE ADS - Magnevents',
+      badgeTitle: '🎯 GOOGLE ADS (PAID CAMPAIGN LEAD)',
+      badgeColor: '#fbbf24',
+      badgeBg: 'rgba(251, 191, 36, 0.15)',
+      badgeBorder: 'rgba(251, 191, 36, 0.4)',
+      cardBg: 'linear-gradient(135deg, rgba(120, 53, 15, 0.4) 0%, rgba(30, 27, 75, 0.3) 100%)',
+      cardBorder: 'rgba(251, 191, 36, 0.35)',
+      channelHeading: 'High-Value Google Ads Campaign Lead',
+      channelDescription: `Visitor converted from Google Paid Search Ads.${clickId ? ` [Ad Click ID: ${clickId.slice(0, 16)}...]` : ''}${data.campaignName ? ` Campaign: "${data.campaignName}"` : ''} Immediate follow-up recommended to maximize ROI.`
+    };
+  }
+
+  // 2. Quick Ad / Fast Form Checks:
+  // - Hero booking widgets (e.g. Hero Booking Card, City Hero Booking Form)
+  // - Instant quote / Availability modal
+  // - Promotional / Diwali / Welcome offer popup
+  // - Fast 10-second request forms
+  const isQuickAd = (
+    formName.includes('hero') ||
+    formName.includes('offer') ||
+    formName.includes('instant') ||
+    formName.includes('quick') ||
+    formName.includes('diwali') ||
+    formName.includes('promo') ||
+    formName.includes('card') ||
+    formType === 'offer' ||
+    formType === 'quick' ||
+    formType === 'quick_ad' ||
+    formType === 'hero_form' ||
+    formType === 'instant_lead' ||
+    notes.includes('hero lead') ||
+    notes.includes('hero booking') ||
+    notes.includes('direct hero') ||
+    ref.includes('diw') ||
+    ref.startsWith('mgn-bk-')
+  );
+
+  if (isQuickAd) {
+    return {
+      channel: 'QUICK_AD',
+      code: 'QUICK',
+      icon: '⚡',
+      tag: '[QUICK AD]',
+      prefix: '⚡ [QUICK AD]',
+      fromName: '⚡ QUICK AD - Magnevents',
+      badgeTitle: '⚡ QUICK AD (FAST CONVERSION FORM)',
+      badgeColor: '#38bdf8',
+      badgeBg: 'rgba(56, 189, 248, 0.15)',
+      badgeBorder: 'rgba(56, 189, 248, 0.4)',
+      cardBg: 'linear-gradient(135deg, rgba(8, 51, 68, 0.4) 0%, rgba(15, 23, 42, 0.4) 100%)',
+      cardBorder: 'rgba(56, 189, 248, 0.35)',
+      channelHeading: 'Fast 10-Second Quick Form Lead',
+      channelDescription: `Captured via top page Hero / Instant Quote Card (${data.formName || 'Quick Hero Widget'}). High intent user who submitted fast availability request.`
+    };
+  }
+
+  // 3. Main Site / Organic SEO Lead (Default)
+  // - Programmatic SEO landing pages (e.g. /{category}-in-{city})
+  // - Dedicated /book booking page
+  // - Artist profile booking
+  // - Main navigation / Contact form
+  return {
+    channel: 'MAIN_SITE',
+    code: 'MAIN',
+    icon: '🌐',
+    tag: '[MAIN SITE]',
+    prefix: '🌐 [MAIN SITE]',
+    fromName: '🌐 MAIN SITE - Magnevents',
+    badgeTitle: '🌐 MAIN SITE (ORGANIC / DIRECT LEAD)',
+    badgeColor: '#34d399',
+    badgeBg: 'rgba(52, 211, 153, 0.15)',
+    badgeBorder: 'rgba(52, 211, 153, 0.4)',
+    cardBg: 'linear-gradient(135deg, rgba(6, 78, 59, 0.4) 0%, rgba(15, 23, 42, 0.4) 100%)',
+    cardBorder: 'rgba(52, 211, 153, 0.35)',
+    channelHeading: 'Main Website & Organic Search Discovery',
+    channelDescription: `Organic visitor browsing Magnevents website & city landing pages.${data.pagePath ? ` Landing URL: ${data.pagePath}` : ''}`
+  };
+}
+
 export const row = (label, value, isLink = false, href = '') => {
   if (!value || value === 'N/A') return '';
   const displayValue = isLink ? `<a href="${href}" style="color: #fbbf24; text-decoration: none; font-weight: 600; word-break: break-word;">${value}</a>` : `<span style="color: #f8fafc; font-weight: 500; word-break: break-word; font-size: 15px;">${value}</span>`;
@@ -93,8 +249,30 @@ export const parseDevice = (uaString = '', clientDeviceType = '') => {
 
 export const buildEmailTemplate = (data, isRegister, isCallRequest, dbArtistInfo, coverPhotoHtml) => {
   let contentSections = '';
+  const leadClassification = resolveLeadClassification(data);
   const deviceDisplay = data.device || data.deviceInfo || parseDevice(data.userAgent, data.deviceType);
   
+  // High-visibility Lead Channel Badge Banner at top of email body
+  const channelBadgeHtml = `
+    <div style="margin-bottom: 24px; padding: 18px 20px; border-radius: 14px; background: ${leadClassification.cardBg}; border: 1px solid ${leadClassification.cardBorder}; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+        <span style="font-size: 11px; font-weight: 800; color: ${leadClassification.badgeColor}; text-transform: uppercase; letter-spacing: 1.5px;">
+          ${leadClassification.icon} Lead Channel Bifurcation
+        </span>
+        <span style="display: inline-block; background: ${leadClassification.badgeBg}; color: ${leadClassification.badgeColor}; border: 1px solid ${leadClassification.badgeBorder}; padding: 4px 12px; border-radius: 20px; font-weight: 800; font-size: 11px; letter-spacing: 0.5px;">
+          ${leadClassification.tag}
+        </span>
+      </div>
+      <div style="font-size: 17px; font-weight: 800; color: #ffffff; margin-bottom: 6px;">
+        ${leadClassification.channelHeading}
+      </div>
+      <div style="font-size: 13px; color: #cbd5e1; line-height: 1.5;">
+        ${leadClassification.channelDescription}
+      </div>
+    </div>
+  `;
+  contentSections += channelBadgeHtml;
+
   if (isRegister) {
     contentSections += buildSection('🎤 Artist Details', 
       row('Artist Name', data.name) +
@@ -142,8 +320,32 @@ export const buildEmailTemplate = (data, isRegister, isCallRequest, dbArtistInfo
       row('Budget', data.budget)
     );
 
-    // 🌐 User Endpoint & Search Context
+    // 🌐 Lead Attribution & Search Context
     let contextHtml = '';
+    const channelTagHtml = `<span style="display: inline-block; background: ${leadClassification.badgeBg}; color: ${leadClassification.badgeColor}; border: 1px solid ${leadClassification.badgeBorder}; padding: 4px 12px; border-radius: 16px; font-weight: 800; font-size: 12px; letter-spacing: 0.5px;">${leadClassification.tag} ${leadClassification.channel}</span>`;
+    contextHtml += `<tr>
+      <td style="padding: 16px 0; width: 35%; max-width: 140px; color: #94a3b8; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,0.05);">Channel Classification</td>
+      <td style="padding: 16px 0; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,0.05);">${channelTagHtml}</td>
+    </tr>`;
+
+    if (data.formName || data.formType) {
+      contextHtml += row('Source Form', data.formName || data.formType);
+    }
+    if (data.gclid) {
+      contextHtml += row('Google Click ID (GCLID)', data.gclid);
+    }
+    if (data.gbraid) {
+      contextHtml += row('Google GBRAID (iOS)', data.gbraid);
+    }
+    if (data.wbraid) {
+      contextHtml += row('Google WBRAID (Web)', data.wbraid);
+    }
+    if (data.campaignName || data.campaignId) {
+      contextHtml += row('Ad Campaign', `${data.campaignName || ''}${data.campaignId ? ` (ID: ${data.campaignId})` : ''}`);
+    }
+    if (data.utm_source || data.utm_medium) {
+      contextHtml += row('UTM Attribution', `${data.utm_source || 'direct'} / ${data.utm_medium || 'none'}${data.utm_campaign ? ` [Campaign: ${data.utm_campaign}]` : ''}`);
+    }
     if (data.pageUrl) {
       contextHtml += row('Page URL / Endpoint', data.pageUrl, true, data.pageUrl);
     } else if (data.pagePath) {
@@ -160,7 +362,7 @@ export const buildEmailTemplate = (data, isRegister, isCallRequest, dbArtistInfo
       contextHtml += row('Traffic Source', data.referrer);
     }
     if (contextHtml) {
-      contentSections += buildSection('🌐 User Endpoint & Search Context', contextHtml);
+      contentSections += buildSection('🌐 Lead Channel & Attribution Context', contextHtml);
     }
 
     // 📍 User Location & Geolocation (Silent IP-Based, No Permission Prompt)

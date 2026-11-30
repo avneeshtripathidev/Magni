@@ -33,6 +33,70 @@ const getStatusBadge = (status: string) => {
   }
 };
 
+const getLeadSourceBadge = (r: any) => {
+  if (!r) return { label: '🌐 Main Site', bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' };
+
+  const srcForm = (r.source_form || '').toLowerCase();
+  const bSrc = (r.booking_source || '').toLowerCase();
+  const notes = (r.notes || '').toLowerCase();
+  const ref = (r.reference_code || '').toLowerCase();
+  const utm = (r.utm_source || '').toLowerCase();
+
+  const isGoogleAd = !!(
+    r.gclid ||
+    r.gbraid ||
+    r.wbraid ||
+    r.campaign_id ||
+    srcForm.includes('[google ads]') ||
+    srcForm.includes('google') ||
+    bSrc.includes('google') ||
+    utm.includes('google') ||
+    notes.includes('google ads') ||
+    notes.includes('gclid')
+  );
+
+  if (isGoogleAd) {
+    return {
+      label: '🎯 Google Ads',
+      bg: 'bg-amber-50',
+      text: 'text-amber-800',
+      border: 'border-amber-200'
+    };
+  }
+
+  const isQuickAd = (
+    srcForm.includes('[quick ad]') ||
+    srcForm.includes('hero') ||
+    srcForm.includes('offer') ||
+    srcForm.includes('instant') ||
+    srcForm.includes('quick') ||
+    srcForm.includes('diwali') ||
+    bSrc.includes('hero') ||
+    bSrc.includes('instant') ||
+    bSrc.includes('offer') ||
+    notes.includes('hero booking') ||
+    notes.includes('direct hero') ||
+    ref.includes('diw') ||
+    ref.startsWith('mgn-bk-')
+  );
+
+  if (isQuickAd) {
+    return {
+      label: '⚡ Quick Ad',
+      bg: 'bg-sky-50',
+      text: 'text-sky-700',
+      border: 'border-sky-200'
+    };
+  }
+
+  return {
+    label: '🌐 Main Site',
+    bg: 'bg-emerald-50',
+    text: 'text-emerald-700',
+    border: 'border-emerald-200'
+  };
+};
+
 export default function ClientRequestsPage() {
   return (
     <Suspense fallback={<div className="p-8 flex items-center justify-center"><Loader2 className="animate-spin text-sky-500" /></div>}>
@@ -658,13 +722,21 @@ function ClientRequestsContent() {
                           </p>
                         </div>
 
-                        {((request.latitude && request.longitude) || (request.detected_location && request.detected_location !== 'N/A')) && (
-                          <div className="hidden lg:block shrink-0">
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
-                              📍 Geo Tracked
+                        <div className="hidden md:flex items-center gap-1.5 shrink-0">
+                          {(() => {
+                            const channel = getLeadSourceBadge(request);
+                            return (
+                              <span className={cn("px-2 py-0.5 rounded-full text-[9px] font-extrabold border inline-flex items-center gap-1 shadow-sm", channel.bg, channel.text, channel.border)}>
+                                {channel.label}
+                              </span>
+                            );
+                          })()}
+                          {((request.latitude && request.longitude) || (request.detected_location && request.detected_location !== 'N/A')) && (
+                            <span className="hidden xl:inline-flex px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-50 text-slate-600 border border-slate-200 items-center gap-1">
+                              📍 Geo
                             </span>
-                          </div>
-                        )}
+                          )}
+                        </div>
 
                        <div className="hidden sm:block min-w-[100px] text-right">
                          <p className="text-xs font-bold text-slate-900 tracking-tight">₹{request.budget ? Number(request.budget).toLocaleString('en-IN') : '0'}</p>
@@ -806,8 +878,21 @@ function ClientRequestsContent() {
                           <p className="text-sm font-extrabold text-emerald-600">₹{selectedRequest.budget ? Number(selectedRequest.budget).toLocaleString('en-IN') : 'N/A'}</p>
                        </div>
                        <div>
+                          <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Lead Channel</p>
+                          {(() => {
+                             const channel = getLeadSourceBadge(selectedRequest);
+                             return (
+                               <span className={cn("px-2.5 py-1 rounded-md text-[11px] font-extrabold border inline-flex items-center gap-1 shadow-sm", channel.bg, channel.text, channel.border)}>
+                                 {channel.label}
+                               </span>
+                             );
+                          })()}
+                       </div>
+                       <div>
                           <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Source Form</p>
-                          <p className="text-xs font-bold text-slate-600 uppercase">{selectedRequest.booking_source || 'Client Direct'}</p>
+                          <p className="text-xs font-bold text-slate-700 uppercase truncate max-w-[200px]" title={selectedRequest.source_form || selectedRequest.booking_source || 'Client Direct'}>
+                            {selectedRequest.source_form || selectedRequest.booking_source || 'Client Direct'}
+                          </p>
                        </div>
                         <div className="col-span-2">
                            <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Venue</p>

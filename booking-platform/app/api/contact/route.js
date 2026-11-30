@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import nodemailer from 'nodemailer';
-import { buildEmailTemplate, row, buildSection, parseDevice } from '@/app/services/api/contact.service.js';
+import { buildEmailTemplate, row, buildSection, parseDevice, resolveLeadClassification } from '@/app/services/api/contact.service.js';
 import { sendAdminWhatsAppNotification } from '@/app/services/api/whatsapp.service.js';
 import { extractClientIp, extractLocality } from '@/app/utils/visitorExtractor.js';
 export const dynamic = 'force-dynamic';
@@ -75,11 +75,9 @@ export async function POST(req) {
 
     const supabase = getSupabaseAdmin();
 
-    // 3. Subject prefix determination
-    let subjectPrefix = "🌟 Client Inquiry";
-    if (isRegister) subjectPrefix = "🎤 Artist Registration";
-    else if (isCallRequest) subjectPrefix = "📞 Call Request";
-    else if (isOffer) subjectPrefix = "🔥 DISCOUNT PROMO USER";
+    // 3. Lead Source Classification (Bifurcation between Google Ads, Quick Ad, Main Site, Artist Portal)
+    const leadClassification = resolveLeadClassification(data);
+    let subjectPrefix = leadClassification.prefix;
 
     // 4. Calculate numeric budget
     let numericBudget = 0;
@@ -235,12 +233,12 @@ export async function POST(req) {
       budget: numericBudget,
       notes: extraNotes,
       status: 'pending',
-      booking_source: isRegister ? 'artist_portal' : (data.formName || data.formType || 'client'),
+      booking_source: isRegister ? 'artist_portal' : 'client',
       latitude: latitude,
       longitude: longitude,
       detected_location: detectedLocation || null,
       ip_address: clientIp || 'unknown',
-      source_form: data.formName || data.formType || 'Website Form',
+      source_form: `${leadClassification.tag} ${data.formName || data.formType || 'Website Form'}`,
       utm_source: data.utm_source || null,
       utm_medium: data.utm_medium || null,
       utm_campaign: data.utm_campaign || null,
@@ -496,8 +494,62 @@ export async function POST(req) {
       `;
     }
 
-    const emailSubject = `${subjectPrefix} - ${clientName}`;
-    const plainTextBody = `${subjectPrefix} from ${clientName}\nPhone: ${rawPhone}\nEmail: ${clientEmail}\nEvent: ${evType}`;
+    // Build informative requirement snippet for email subject
+    let requirementSnippet = '';
+    const evCityShort = city || data.city || data.location || (detectedLocation !== 'Unknown' ? detectedLocation : '');
+
+    if (data.category && evCityShort) {
+      requirementSnippet = `${data.category} in ${evCityShort}`;
+    } else if (data.service) {
+      requirementSnippet = data.service;
+    } else if (artistName) {
+      requirementSnippet = `${artistName}${evCityShort ? ` in ${evCityShort}` : ''}`;
+    } else if (data.category) {
+      requirementSnippet = data.category;
+    } else if (data.eventType) {
+      requirementSnippet = `${data.eventType}${evCityShort ? ` in ${evCityShort}` : ''}`;
+    } else {
+      requirementSnippet = 'Live Entertainment';
+    }
+
+    // Client Name or smart descriptor for subject line
+    let clientNameInSubject = '';
+    const hasCustomName = rawName && !/^(event host|direct client|anonymous user|client)$/i.test(rawName.trim());
+    if (hasCustomName) {
+      clientNameInSubject = rawName.trim();
+    } else {
+      if (leadClassification.channel === 'GOOGLE_ADS') {
+        clientNameInSubject = 'Google Ad Visitor';
+      } else if (leadClassification.channel === 'QUICK_AD') {
+        clientNameInSubject = 'Quick Lead';
+      } else {
+        clientNameInSubject = 'Direct Client';
+      }
+    }
+
+    // Budget snippet for subject line
+    let budgetSnippet = '';
+    if (numericBudget > 0) {
+      budgetSnippet = `₹${numericBudget.toLocaleString('en-IN')}`;
+    } else if (fullSelectedBudget) {
+      budgetSnippet = String(fullSelectedBudget).replace(/From\s*/i, '').trim();
+    } else if (data.price) {
+      budgetSnippet = `₹${data.price}`;
+    }
+
+    let emailSubject = '';
+    if (isRegister) {
+      const regCat = data.category || (Array.isArray(data.artistType) ? data.artistType.join(', ') : data.artistType) || 'Performer';
+      const regCity = evCityShort || 'Pan-India';
+      emailSubject = `🎤 [ARTIST REGISTRATION] ${regCat} - ${clientName} (${regCity})`;
+    } else if (isCallRequest) {
+      emailSubject = `📞 [CALL REQUEST] ${requirementSnippet} - ${clientName} (${cleanPhone})`;
+    } else {
+      const budgetPart = budgetSnippet ? ` | ${budgetSnippet}` : '';
+      emailSubject = `${leadClassification.prefix} ${requirementSnippet} - ${clientNameInSubject}${budgetPart}`;
+    }
+
+    const plainTextBody = `${leadClassification.prefix} from ${clientName}\nPhone: ${rawPhone}\nEmail: ${clientEmail}\nEvent: ${evType}\nSource: ${leadClassification.channelHeading}`;
 
     const htmlBody = `
       <!DOCTYPE html>
@@ -512,9 +564,13 @@ export async function POST(req) {
             <td align="center">
               <div style="width: 100%; max-width: 600px; margin: 0 auto; background-color: #0f172a; border-radius: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; overflow: hidden; text-align: left;">
                 
-                <div style="background: url('https://www.transparenttextures.com/patterns/stardust.png'), linear-gradient(135deg, #020617 0%, #0f172a 100%); padding: 50px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05);">
-                  <h1 style="color: #ffffff; font-size: 32px; font-weight: 900; margin: 0; letter-spacing: 2px;">MAGNEVENTS</h1>
-                  <p style="color: #fbbf24; font-size: 12px; margin: 16px 0 0 0; font-weight: 700; letter-spacing: 4px; text-transform: uppercase;">${subjectPrefix}</p>
+                <div style="background: url('https://www.transparenttextures.com/patterns/stardust.png'), linear-gradient(135deg, #020617 0%, #0f172a 100%); padding: 45px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                  <h1 style="color: #ffffff; font-size: 30px; font-weight: 900; margin: 0; letter-spacing: 2px;">MAGNEVENTS</h1>
+                  <div style="margin-top: 14px;">
+                    <span style="display: inline-block; background: ${leadClassification.badgeBg}; color: ${leadClassification.badgeColor}; border: 1px solid ${leadClassification.badgeBorder}; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;">
+                      ${leadClassification.badgeTitle}
+                    </span>
+                  </div>
                 </div>
 
                 <div style="padding: 40px 24px; background-color: #0f172a;">
@@ -563,7 +619,7 @@ export async function POST(req) {
         });
 
         await transporter.sendMail({
-          from: `"${subjectPrefix} - Magnevents" <${adminEmail}>`,
+          from: `"${leadClassification.fromName}" <${adminEmail}>`,
           to: adminEmail,
           subject: emailSubject,
           text: plainTextBody,
