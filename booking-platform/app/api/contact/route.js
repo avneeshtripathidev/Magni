@@ -391,8 +391,71 @@ export async function POST(req) {
     // Action button links
     const premiumBtnBase = "display: block; width: 100%; box-sizing: border-box; color: #ffffff; padding: 14px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 15px; margin-bottom: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.1);";
     let rawPhoneDigits = (data.phone || '').replace(/[^0-9]/g, '');
+    if (rawPhoneDigits.startsWith('0') && rawPhoneDigits.length === 11) {
+      rawPhoneDigits = rawPhoneDigits.slice(1);
+    }
     if (rawPhoneDigits.length === 10) rawPhoneDigits = '91' + rawPhoneDigits;
-    const whatsappLink = rawPhoneDigits ? `https://api.whatsapp.com/send?phone=${rawPhoneDigits}` : '#';
+
+    // Construct personalized, data-rich WhatsApp message containing client details, event, date, and budget
+    const clientNameDisplay = clientName && clientName !== 'Event Host' && clientName !== 'Anonymous User'
+      ? clientName
+      : (data.name ? data.name.trim() : 'Event Host');
+
+    const budgetDisplay = fullSelectedBudget 
+      ? fullSelectedBudget 
+      : (numericBudget > 0 
+          ? `₹${numericBudget.toLocaleString('en-IN')}` 
+          : (data.budget || (data.price ? `₹${data.price}` : 'To be discussed')));
+
+    const eventDateDisplay = data.date || data.eventDate || data.event_date || 'To be decided';
+    const cityDisplay = data.city || data.location || (data.detectedLocation && data.detectedLocation !== 'Unknown' ? data.detectedLocation : '');
+    const categoryDisplay = data.category || (artistName ? `Artist (${artistName})` : (data.artistType ? (Array.isArray(data.artistType) ? data.artistType.join(', ') : data.artistType) : 'Live Performer'));
+    const refCodeDisplay = data.referenceCode || bId || 'MGN-INQ';
+
+    let wpMessage = '';
+    if (isRegister) {
+      const artName = data.name || clientNameDisplay || 'Artist';
+      const artCat = data.category || (Array.isArray(data.artistType) ? data.artistType.join(', ') : data.artistType) || 'Performer';
+      const artCity = data.city || 'India';
+      wpMessage = [
+        `Hello ${artName}! 👋`,
+        ``,
+        `Thank you for registering on *Magnevents Artist Portal*.`,
+        ``,
+        `📋 *YOUR APPLICATION DETAILS:*`,
+        `━━━━━━━━━━━━━━━━━━━━`,
+        `🎤 *Artist / Name:* ${artName}`,
+        `🎭 *Category:* ${artCat}`,
+        `📍 *Base City:* ${artCity}`,
+        ...(data.experience ? [`⭐ *Experience:* ${data.experience}`] : []),
+        ...(data.fee ? [`💰 *Starting Fee:* ₹${data.fee}`] : []),
+        `━━━━━━━━━━━━━━━━━━━━`,
+        `Our talent curation team is reviewing your profile. Could you please share 2-3 unedited live stage performance video clips or your Instagram handle to complete your verification?`
+      ].join('\n');
+    } else {
+      wpMessage = [
+        `Hello ${clientNameDisplay}! 👋`,
+        ``,
+        `Thank you for contacting *Magnevents*! We received your live artist booking inquiry:`,
+        ``,
+        `📋 *EVENT & BOOKING DETAILS:*`,
+        `━━━━━━━━━━━━━━━━━━━━`,
+        `🎭 *Requirement:* ${categoryDisplay}${cityDisplay ? ` in ${cityDisplay}` : ''}`,
+        `🎪 *Event Type:* ${evType}`,
+        `📅 *Event Date:* ${eventDateDisplay}`,
+        ...(cityDisplay ? [`📍 *Location / City:* ${cityDisplay}`] : []),
+        `💰 *Client Budget:* ${budgetDisplay}`,
+        ...(artistName ? [`🎤 *Requested Artist:* ${artistName}`] : []),
+        ...(refCodeDisplay ? [`🔖 *Booking Reference:* ${refCodeDisplay}`] : []),
+        ...(data.message && !data.message.startsWith('[₹99') && !data.message.startsWith('PAID') ? [`📝 *Client Note:* "${data.message.length > 120 ? data.message.slice(0, 120) + '...' : data.message}"`] : []),
+        `━━━━━━━━━━━━━━━━━━━━`,
+        `We have verified top available performers matching your exact budget and date. Would you like us to share their live video clips and finalized quotes on WhatsApp?`
+      ].join('\n');
+    }
+
+    const whatsappLink = rawPhoneDigits 
+      ? `https://api.whatsapp.com/send?phone=${rawPhoneDigits}&text=${encodeURIComponent(wpMessage)}` 
+      : '#';
 
     let buttonsHtml = '';
     if (isRegister) {

@@ -340,14 +340,30 @@ export default function SEOLandingHero({
     };
   }, [budgetTiers]);
 
-  // WhatsApp click handler
+  // WhatsApp click handler with rich client details, date, and budget
   const handleWhatsAppQuote = () => {
-    const artistText = selectedArtist ? ` Preferred Performer: ${selectedArtist.name} (Fee: ~₹${selectedArtist.price_min?.toLocaleString('en-IN')}).` : '';
-    const text = `Hi Magnevents! I want to check availability & get a price list for a ${category} in ${city}.${artistText} Event Type: ${selectedEventType}, Tentative Date: ${eventDate}, Budget: ${selectedBudget}. Please share available profiles and performance clips.`;
-    window.open(`https://wa.me/918076515257?text=${encodeURIComponent(text)}`, '_blank');
+    const lines = [
+      `Hi Magnevents! I want to check live artist availability and quotes.`,
+      ``,
+      `📋 *MY EVENT INQUIRY DETAILS:*`,
+      `━━━━━━━━━━━━━━━━━━━━`,
+      `🎭 *Category:* ${category} in ${city}`,
+      `🎪 *Event Type:* ${selectedEventType}`,
+      `📅 *Tentative Date:* ${eventDate}`,
+      `📍 *Location / City:* ${city}`,
+      `💰 *Budget Range:* ${selectedBudget || 'From ₹6,9xx'}`,
+      ...(name ? [`👤 *My Name:* ${name}`] : []),
+      ...(phone ? [`📱 *My WhatsApp:* ${phone}`] : []),
+      ...(refCode ? [`🔖 *Ref ID:* ${refCode}`] : []),
+      ...(selectedArtist ? [`🎤 *Preferred Artist:* ${selectedArtist.name}`] : []),
+      `━━━━━━━━━━━━━━━━━━━━`,
+      `Please share available verified artist profiles, live showreels, and pricing options.`
+    ];
+    window.open(`https://wa.me/918076515257?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
   };
 
   const [refCode, setRefCode] = useState("");
+  const [submittedWaUrl, setSubmittedWaUrl] = useState("");
 
   // Direct 1-Step Form Submission
   const handleInlineSubmit = async (e) => {
@@ -492,6 +508,7 @@ export default function SEOLandingHero({
       });
 
       setRefCode(res?.referenceCode || randomRef);
+      if (res?.waUrl) setSubmittedWaUrl(res.waUrl);
       setIsSubmitted(true);
     } catch (err) {
       console.error('Error submitting hero booking:', err);
@@ -982,8 +999,24 @@ export default function SEOLandingHero({
                       </button>
 
                       <a
-                        href={`https://wa.me/918076515257?text=${encodeURIComponent(
-                          `Hi Magnevents, I requested a ${category} in ${city} (Pass ID: ${refCode}) starting from ₹6,9xx. Name: ${name || 'Host'}, Date: ${eventDate}. Please connect me with the artist coordinator!`
+                        href={submittedWaUrl || `https://wa.me/918076515257?text=${encodeURIComponent(
+                          [
+                            `Hi Magnevents! I requested a ${category} in ${city}.`,
+                            ``,
+                            `📋 *MY BOOKING REQUEST:*`,
+                            `━━━━━━━━━━━━━━━━━━━━`,
+                            `🔖 *Pass / Ref ID:* ${refCode}`,
+                            `🎭 *Requirement:* ${category} in ${city}`,
+                            `🎪 *Event Type:* ${selectedEventType}`,
+                            `📅 *Date:* ${eventDate}`,
+                            `📍 *City:* ${city}`,
+                            `💰 *Selected Budget:* ${selectedBudget || 'From ₹6,9xx'}`,
+                            ...(name ? [`👤 *Name:* ${name}`] : []),
+                            ...(phone ? [`📱 *Phone:* ${phone}`] : []),
+                            ...(selectedArtist ? [`🎤 *Target Artist:* ${selectedArtist.name}`] : []),
+                            `━━━━━━━━━━━━━━━━━━━━`,
+                            `Please connect me with the artist coordinator and share available performance clips!`
+                          ].join('\n')
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -1173,7 +1206,23 @@ export default function SEOLandingHero({
                 Our artist coordinator will send available <strong>{category}</strong> profiles to your WhatsApp at <strong>+91 {phone}</strong> within 5 minutes.
               </p>
               <a
-                href={`https://wa.me/918076515257?text=${encodeURIComponent(`Hi Magnevents, I just requested ${category} quotes in ${city} (Ref: ${refCode}). Please share available artist profiles!`)}`}
+                href={submittedWaUrl || `https://wa.me/918076515257?text=${encodeURIComponent(
+                  [
+                    `Hi Magnevents! I requested ${category} quotes in ${city}.`,
+                    ``,
+                    `📋 *MY EVENT DETAILS:*`,
+                    `━━━━━━━━━━━━━━━━━━━━`,
+                    `🔖 *Ref ID:* ${refCode}`,
+                    `🎭 *Requirement:* ${category} in ${city}`,
+                    `🎪 *Event Type:* ${selectedEventType}`,
+                    `📅 *Date:* ${eventDate}`,
+                    `📍 *City:* ${city}`,
+                    `💰 *Budget:* ${selectedBudget || 'From ₹6,9xx'}`,
+                    ...(name ? [`👤 *Name:* ${name}`] : []),
+                    `━━━━━━━━━━━━━━━━━━━━`,
+                    `Please share available verified artist profiles and live video clips!`
+                  ].join('\n')
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="seo-mob-btn-whatsapp"

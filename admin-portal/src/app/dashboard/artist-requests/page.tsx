@@ -907,7 +907,22 @@ function ArtistRequestsContent() {
                     <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                       {selectedRequest.client_phone && (
                         <a
-                          href={`https://wa.me/${String(selectedRequest.client_phone).replace(/[^0-9]/g, '')}`}
+                          href={`https://wa.me/${String(selectedRequest.client_phone).replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                            [
+                              `Hello ${selectedRequest.client_name || 'Artist'}! 👋`,
+                              ``,
+                              `Thank you for registering on *Magnevents Artist Portal*.`,
+                              ``,
+                              `📋 *YOUR APPLICATION DETAILS:*`,
+                              `━━━━━━━━━━━━━━━━━━━━`,
+                              `🎤 *Artist / Name:* ${selectedRequest.client_name || 'N/A'}`,
+                              `🎭 *Category:* ${selectedRequest.event_type || 'Performer'}`,
+                              ...(selectedRequest.venue ? [`📍 *City:* ${selectedRequest.venue}`] : []),
+                              ...(selectedRequest.budget ? [`💰 *Fee:* ${typeof selectedRequest.budget === 'number' ? `₹${selectedRequest.budget.toLocaleString('en-IN')}` : selectedRequest.budget}`] : []),
+                              `━━━━━━━━━━━━━━━━━━━━`,
+                              `Our artist onboarding team is reviewing your profile. Could you please share 2-3 unedited live stage performance video clips or your Instagram handle to complete your verification?`
+                            ].join('\n')
+                          )}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-6 h-11 rounded-xl bg-[#25D366] text-white font-bold text-xs uppercase tracking-widest hover:bg-[#20b858] transition-all flex items-center gap-2"
