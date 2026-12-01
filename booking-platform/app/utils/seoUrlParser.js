@@ -195,6 +195,16 @@ export function parseLocationSlug(rawSlug) {
   };
 }
 
+function normalizePrefixSlug(slug) {
+  if (!slug) return slug;
+  if (slug.startsWith('book-singer-in-')) return slug.replace('book-singer-in-', 'singer-in-');
+  if (slug.startsWith('live-singer-in-')) return slug.replace('live-singer-in-', 'singer-in-');
+  if (slug.startsWith('hire-singer-in-')) return slug.replace('hire-singer-in-', 'singer-in-');
+  if (slug.startsWith('book-dj-in-')) return slug.replace('book-dj-in-', 'dj-in-');
+  if (slug.startsWith('book-live-band-in-')) return slug.replace('book-live-band-in-', 'live-band-in-');
+  return slug;
+}
+
 /**
  * Resolves any user search query (e.g. "singer in gurgaon", "dj in delhi", "indore")
  * to the optimal dynamic destination route.
@@ -210,20 +220,32 @@ export function resolveSearchQueryToRoute(query) {
   const clean = query.trim().toLowerCase().replace(/[\s_]+/g, ' ');
   const cleanSlug = clean.replace(/\s+/g, '-');
 
-  // 1. Direct match: e.g. 'singer in gurgaon', 'guitarist in indore', 'wedding band in delhi'
-  const inMatch = clean.match(/^([a-z0-9\s-]+)\s+(?:in|at|for|near)\s+([a-z0-9\s-]+)$/);
+  // 1. Direct match using greedy prefix so "singer for house party in bangalore" splits at last "in"
+  const inMatch = clean.match(/^(.+)\s+(?:in|at|near)\s+([a-z0-9\s-]+)$/);
   if (inMatch) {
     const rawCategory = inMatch[1].trim().replace(/\s+/g, '-');
     const rawCity = inMatch[2].trim().replace(/\s+/g, '-');
-    const hasKeyword = VALID_KEYWORDS.some(kw => rawCategory.includes(kw));
-    const hasCity = MAJOR_CITIES.includes(rawCity) || !!getCityBySlug(rawCity);
+    const hasKeyword = VALID_KEYWORD_REGEX.test(rawCategory);
+    const hasCity = MAJOR_CITIES_SET.has(rawCity) || !!getCityBySlug(rawCity);
     if (hasKeyword && hasCity) {
-      return `/${rawCategory}-in-${rawCity}`;
+      return `/${normalizePrefixSlug(`${rawCategory}-in-${rawCity}`)}`;
+    }
+  }
+
+  // 1b. "for" match when no city-preposition matched above
+  const forMatch = clean.match(/^([a-z0-9\s-]+)\s+for\s+([a-z0-9\s-]+)$/);
+  if (forMatch) {
+    const rawCategory = forMatch[1].trim().replace(/\s+/g, '-');
+    const rawCity = forMatch[2].trim().replace(/\s+/g, '-');
+    const hasKeyword = VALID_KEYWORD_REGEX.test(rawCategory);
+    const hasCity = MAJOR_CITIES_SET.has(rawCity) || !!getCityBySlug(rawCity);
+    if (hasKeyword && hasCity) {
+      return `/${normalizePrefixSlug(`${rawCategory}-in-${rawCity}`)}`;
     }
   }
 
   // 2. City-only search: e.g. 'gurgaon', 'delhi', 'mumbai'
-  if (MAJOR_CITIES.includes(cleanSlug) || !!getCityBySlug(cleanSlug)) {
+  if (MAJOR_CITIES_SET.has(cleanSlug) || !!getCityBySlug(cleanSlug)) {
     return `/city/${cleanSlug}`;
   }
 
@@ -232,8 +254,8 @@ export function resolveSearchQueryToRoute(query) {
     const citySpace = city.replace(/-/g, ' ');
     if (clean.includes(citySpace)) {
       const remaining = clean.replace(citySpace, '').replace(/\b(in|at|for|near|best|top|hire|book)\b/g, '').trim().replace(/\s+/g, '-');
-      if (remaining && VALID_KEYWORDS.some(kw => remaining.includes(kw))) {
-        return `/${remaining}-in-${city}`;
+      if (remaining && VALID_KEYWORD_REGEX.test(remaining)) {
+        return `/${normalizePrefixSlug(`${remaining}-in-${city}`)}`;
       }
     }
   }
@@ -246,6 +268,23 @@ export function resolveSearchQueryToRoute(query) {
 
   // 5. Fallback to AI Search with query
   return `/ai-search?q=${encodeURIComponent(query.trim())}`;
+}
+
+/**
+ * Resolves a Google Ads `utm_term` / `keyword` strictly to a localized SEO city/category route
+ * when the keyword explicitly specifies a recognized city (e.g. "singer in gurgaon" -> "/singer-in-gurgaon").
+ * Returns null if no city match is found so the visitor stays on the ad's designated Final URL.
+ */
+export function resolveAdKeywordToRoute(utmTerm) {
+  if (!utmTerm || typeof utmTerm !== 'string') return null;
+  const trimmed = utmTerm.trim();
+  if (!trimmed || trimmed.includes('{')) return null;
+
+  const candidate = resolveSearchQueryToRoute(trimmed);
+  if (candidate && (candidate.includes('-in-') || candidate.startsWith('/city/'))) {
+    return candidate;
+  }
+  return null;
 }
 
 

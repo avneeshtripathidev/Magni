@@ -118,6 +118,36 @@ export default function SEOLandingHero({
   const [phoneError, setPhoneError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [adSearchKeyword, setAdSearchKeyword] = useState("");
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawKw = (params.get('utm_term') || params.get('keyword') || '').trim();
+      if (rawKw && !rawKw.includes('{') && rawKw.length <= 60) {
+        const formatted = rawKw
+          .replace(/[+_]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+        setAdSearchKeyword(formatted);
+
+        const lower = rawKw.toLowerCase();
+        if (lower.includes('house') || lower.includes('home') || lower.includes('birthday') || lower.includes('private')) {
+          setSelectedEventType((prev) => eventTypes.find((t) => t.toLowerCase().includes('house')) || prev);
+        } else if (lower.includes('corporate') || lower.includes('office') || lower.includes('gala')) {
+          setSelectedEventType((prev) => eventTypes.find((t) => t.toLowerCase().includes('corporate')) || prev);
+        } else if (lower.includes('sufi') || lower.includes('ghazal') || lower.includes('mehfil')) {
+          setSelectedEventType((prev) => eventTypes.find((t) => t.toLowerCase().includes('sufi') || t.toLowerCase().includes('ghazal')) || prev);
+        } else if (lower.includes('cocktail') || lower.includes('sangeet')) {
+          setSelectedEventType((prev) => eventTypes.find((t) => t.toLowerCase().includes('cocktail') || t.toLowerCase().includes('sangeet')) || prev);
+        } else if (lower.includes('wedding') || lower.includes('shaadi') || lower.includes('reception')) {
+          setSelectedEventType((prev) => eventTypes.find((t) => t.toLowerCase().includes('wedding')) || prev);
+        }
+      }
+    } catch (e) {}
+  }, [eventTypes]);
   const [imageErrors, setImageErrors] = useState({});
   const [mounted, setMounted] = useState(false);
 
@@ -740,6 +770,27 @@ export default function SEOLandingHero({
           <div className="seo-hero-split-wrap">
             {/* Left Column: Heading, Subtitle & Event Category Pills */}
             <div className="seo-hero-split-left">
+              {adSearchKeyword && (
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '6px 14px',
+                    marginBottom: '12px',
+                    borderRadius: '999px',
+                    background: 'rgba(232, 185, 67, 0.14)',
+                    border: '1px solid rgba(232, 185, 67, 0.42)',
+                    color: '#fde68a',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    letterSpacing: '0.3px',
+                  }}
+                >
+                  <span>✓</span>
+                  <span>Direct Match for &ldquo;{adSearchKeyword}&rdquo;</span>
+                </div>
+              )}
               <h1 className="seo-hero-title seo-hero-title-left seo-hero-gradient-text">
                 {heroTitle}
               </h1>

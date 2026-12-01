@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { resolveAdKeywordToRoute } from './app/utils/seoUrlParser.js';
 
 const BLOCKED_SCRAPER_UA_REGEX = /AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Bytespider|Amazonbot|DataForSeoBot|CCBot|Baiduspider|YandexBot|BLEXBot|Scrapy/i;
 const EXPLOIT_PROBE_REGEX = /(\.php|\.asp|\.aspx|\.jsp|\.cgi|\.env|\.sql|\.bak|\.git|\/wp-admin|\/wp-login|\/wp-content|\/wp-includes|\/xmlrpc|\/phpmyadmin)/i;
@@ -79,6 +80,51 @@ export function middleware(request) {
     const url = cloneUrl();
     url.pathname = pathname.slice(0, -1);
     return NextResponse.redirect(url, 301);
+  }
+
+  // 3b. Dynamic Google Ads Keyword Routing:
+  // If a Google Ads visitor clicks e.g. /singer-in-delhi?utm_term=singer+in+gurgaon&gclid=...
+  // automatically 302-route them to /singer-in-gurgaon preserving all gclid/gbraid/utm params (deduplicating duplicate UTMs).
+  const isPrefetch = request.headers.get('next-router-prefetch') === '1' || request.headers.get('purpose') === 'prefetch';
+  const isBotUA = /bot|crawler|spider|slurp|adsbot/i.test(userAgent);
+  const rawUtmTerm = searchParams.get('utm_term') || searchParams.get('keyword') || '';
+  const hasPaidSignal = Boolean(
+    searchParams.has('gclid') ||
+    searchParams.has('gbraid') ||
+    searchParams.has('wbraid') ||
+    searchParams.has('gad_source') ||
+    /^(cpc|ppc|paid|google_ad|paidsearch|ad)$/i.test(searchParams.get('utm_medium') || '')
+  );
+  const isRoutableLanding = (
+    pathname === '/' ||
+    pathname === '/artists' ||
+    pathname.startsWith('/city/') ||
+    pathname.includes('-in-')
+  );
+
+  if (rawUtmTerm && hasPaidSignal && isRoutableLanding && !isPrefetch && !isBotUA && !searchParams.has('_kw_routed')) {
+    const resolvedPath = resolveAdKeywordToRoute(rawUtmTerm);
+    if (resolvedPath && resolvedPath !== pathname) {
+      const targetUrl = cloneUrl();
+      targetUrl.pathname = resolvedPath;
+
+      // Deduplicate repeated UTM / tracking parameters while preserving all ad click IDs
+      const dedupedParams = new URLSearchParams();
+      const seenKeys = new Set();
+      for (const [key, value] of searchParams.entries()) {
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          dedupedParams.set(key, value);
+        }
+      }
+      dedupedParams.set('_kw_routed', '1');
+      targetUrl.search = dedupedParams.toString();
+
+      return NextResponse.redirect(targetUrl, {
+        status: 302,
+        headers: { 'Cache-Control': 'private, no-store' },
+      });
+    }
   }
 
   // 4. Consolidate legacy / prefix programmatic routes (301 Permanent Redirect)
