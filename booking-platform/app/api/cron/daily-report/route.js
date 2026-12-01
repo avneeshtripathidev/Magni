@@ -563,7 +563,7 @@ export async function GET(req) {
     // 8. Send Email via Nodemailer if enabled
     let emailSent = false;
     const smtpUser = (process.env.EMAIL_USER || '').replace(/['"]/g, '').trim();
-    const emailRecipient = process.env.ADMIN_ALERT_EMAIL || 'founder@magnevents.in';
+    const emailRecipient = process.env.ADMIN_ALERT_EMAIL || smtpUser;
     const cleanPass = (process.env.EMAIL_PASS || '').replace(/['"]/g, '').trim();
 
     if (sendEmail && smtpUser && cleanPass) {

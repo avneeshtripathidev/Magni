@@ -568,9 +568,11 @@ export async function POST(req) {
     `;
 
     // 8. DIRECT SMTP DISPATCH: Send email immediately
+    // Deliver admin lead alerts directly to ADMIN_ALERT_EMAIL or smtpUser so Gmail
+    // doesn't deduplicate messages looped back through @magnevents.in forwarding.
     const smtpUser = process.env.EMAIL_USER || '';
     const emailPass = process.env.EMAIL_PASS || '';
-    const adminRecipient = process.env.ADMIN_ALERT_EMAIL || (isRegister ? 'artists@magnevents.in' : 'bookings@magnevents.in');
+    const adminRecipient = process.env.ADMIN_ALERT_EMAIL || smtpUser;
 
     if (smtpUser && emailPass) {
       try {

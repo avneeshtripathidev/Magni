@@ -49,9 +49,13 @@ export async function POST(req: Request) {
 
       try {
         const isHtml = emailRecord.body && emailRecord.body.includes('<');
+        const targetRecipient =
+          emailRecord.recipient_email && !['bookings@magnevents.in', 'artists@magnevents.in', 'founder@magnevents.in'].includes(emailRecord.recipient_email)
+            ? emailRecord.recipient_email
+            : smtpUser;
         await transporter.sendMail({
           from: `"Magnevents Bookings" <${process.env.EMAIL_FROM || smtpUser}>`,
-          to: emailRecord.recipient_email || 'bookings@magnevents.in',
+          to: targetRecipient,
           replyTo: 'bookings@magnevents.in',
           subject: emailRecord.subject,
           ...(isHtml ? { html: emailRecord.body } : { text: emailRecord.body }),

@@ -51,7 +51,7 @@ export async function enqueueNotificationJobs({
   dbArtistInfo = null,
 }) {
   const jobs = [];
-  const adminEmail = process.env.ADMIN_ALERT_EMAIL || (isRegister ? 'artists@magnevents.in' : 'bookings@magnevents.in');
+  const adminEmail = process.env.ADMIN_ALERT_EMAIL || process.env.EMAIL_USER || (isRegister ? 'artists@magnevents.in' : 'bookings@magnevents.in');
 
   // 1. Admin Email Job
   jobs.push({
