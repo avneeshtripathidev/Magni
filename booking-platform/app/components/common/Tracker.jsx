@@ -2,7 +2,13 @@
 
 import { useEffect } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { captureAndPersistGoogleAdsAttribution } from '@/app/utils/googleAdsAttribution';
+import { captureAndPersistGoogleAdsAttribution, readAdContextCookie } from '@/app/utils/googleAdsAttribution';
+
+const TRACKING_QUERY_PARAMS = [
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
+  'gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid', 'ttclid', 'twclid',
+  'gad_source', 'gad_campaignid', '_kw_routed'
+];
 
 export default function Tracker() {
   const pathname = usePathname();
@@ -33,7 +39,29 @@ export default function Tracker() {
       return;
     }
 
-    captureAndPersistGoogleAdsAttribution();
+    const attribution = captureAndPersistGoogleAdsAttribution();
+
+    // Strip bulky Google Ads / UTM tracking IDs from the browser address bar once attribution is persisted,
+    // leaving only the clean main link (e.g. https://www.magnevents.in/singer-in-gurgaon)
+    try {
+      const currentUrl = new URL(window.location.href);
+      let hasTrackingParams = false;
+      for (const k of TRACKING_QUERY_PARAMS) {
+        if (currentUrl.searchParams.has(k)) {
+          hasTrackingParams = true;
+          currentUrl.searchParams.delete(k);
+        }
+      }
+      if (hasTrackingParams) {
+        const cleanSearch = currentUrl.searchParams.toString();
+        const cleanAddress = currentUrl.pathname + (cleanSearch ? `?${cleanSearch}` : '') + currentUrl.hash;
+        window.setTimeout(() => {
+          try {
+            window.history.replaceState(null, '', cleanAddress);
+          } catch (err) {}
+        }, 400);
+      }
+    } catch (e) {}
 
     const currentFullPath = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : '');
 
@@ -55,23 +83,22 @@ export default function Tracker() {
       sessionStorage.setItem('analytics_session_id', sessionId);
     }
 
-    // 2. Extract UTM & Ad parameters from current URL
+    // 2. Extract UTM & Ad parameters from current URL + persisted attribution / Edge cookie
     const currentParams = {};
-    if (searchParams) {
-      const keysToCheck = [
-        // UTM
-        'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
-        // Ad Click IDs
-        'gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid', 'ttclid', 'twclid',
-        // Custom campaign & ad IDs
-        'campaign_id', 'campaign', 'ad_id', 'adid', 'adset_id', 'src'
-      ];
+    const cookieCtx = readAdContextCookie();
+    const keysToCheck = [
+      // UTM
+      'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
+      // Ad Click IDs
+      'gclid', 'fbclid', 'wbraid', 'gbraid', 'msclkid', 'ttclid', 'twclid',
+      // Custom campaign & ad IDs
+      'campaign_id', 'campaign', 'ad_id', 'adid', 'adset_id', 'src'
+    ];
 
-      keysToCheck.forEach((key) => {
-        const val = searchParams.get(key);
-        if (val) currentParams[key] = val;
-      });
-    }
+    keysToCheck.forEach((key) => {
+      const val = searchParams?.get(key) || cookieCtx[key] || attribution?.[key];
+      if (val) currentParams[key] = val;
+    });
 
     // Check if current URL brought ad/campaign params
     const hasNewAdParams = Object.keys(currentParams).length > 0;

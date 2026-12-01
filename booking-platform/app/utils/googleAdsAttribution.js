@@ -10,6 +10,19 @@ const STORAGE_KEY_DISMISSED = 'magnevents_gads_offer_dismissed';
 const STORAGE_KEY_SUBMITTED = 'magnevents_gads_offer_submitted';
 const STORAGE_KEY_SESSION_ID = 'analytics_session_id';
 const STORAGE_KEY_GADS_VARIANT = 'magnevents_gads_form_variant';
+const AD_CTX_COOKIE_NAME = 'magnevents_ad_ctx';
+
+export function readAdContextCookie() {
+  if (typeof document === 'undefined') return {};
+  try {
+    const match = document.cookie.split('; ').find((c) => c.startsWith(`${AD_CTX_COOKIE_NAME}=`));
+    if (!match) return {};
+    const rawVal = match.slice(AD_CTX_COOKIE_NAME.length + 1);
+    return JSON.parse(decodeURIComponent(rawVal)) || {};
+  } catch (e) {
+    return {};
+  }
+}
 
 /**
  * Generates or retrieves an existing persistent session ID
@@ -45,12 +58,13 @@ export function isGoogleAdsTraffic() {
       return false;
     }
 
-    // 1. Check current URL search parameters
-    const gclid = params.get('gclid');
-    const gbraid = params.get('gbraid');
-    const wbraid = params.get('wbraid');
-    const utmSource = (params.get('utm_source') || '').toLowerCase();
-    const utmMedium = (params.get('utm_medium') || '').toLowerCase();
+    // 1. Check current URL search parameters + Edge redirect ad-context cookie
+    const cookieCtx = readAdContextCookie();
+    const gclid = params.get('gclid') || cookieCtx.gclid;
+    const gbraid = params.get('gbraid') || cookieCtx.gbraid;
+    const wbraid = params.get('wbraid') || cookieCtx.wbraid;
+    const utmSource = (params.get('utm_source') || cookieCtx.utm_source || '').toLowerCase();
+    const utmMedium = (params.get('utm_medium') || cookieCtx.utm_medium || '').toLowerCase();
 
     // If medium is organic, it is definitely NOT a paid ad
     if (utmMedium === 'organic') {
@@ -152,16 +166,17 @@ export function captureAndPersistGoogleAdsAttribution() {
 
   try {
     const params = new URLSearchParams(window.location.search);
+    const cookieCtx = readAdContextCookie();
     const sessionId = getOrCreateSessionId();
 
-    const gclid = params.get('gclid') || '';
-    const gbraid = params.get('gbraid') || '';
-    const wbraid = params.get('wbraid') || '';
-    const utmSource = params.get('utm_source') || '';
-    const utmMedium = params.get('utm_medium') || '';
-    const utmCampaign = params.get('utm_campaign') || params.get('campaign') || '';
-    const utmContent = params.get('utm_content') || '';
-    const utmTerm = params.get('utm_term') || params.get('keyword') || '';
+    const gclid = params.get('gclid') || cookieCtx.gclid || '';
+    const gbraid = params.get('gbraid') || cookieCtx.gbraid || '';
+    const wbraid = params.get('wbraid') || cookieCtx.wbraid || '';
+    const utmSource = params.get('utm_source') || cookieCtx.utm_source || '';
+    const utmMedium = params.get('utm_medium') || cookieCtx.utm_medium || '';
+    const utmCampaign = params.get('utm_campaign') || params.get('campaign') || cookieCtx.utm_campaign || '';
+    const utmContent = params.get('utm_content') || cookieCtx.utm_content || '';
+    const utmTerm = params.get('utm_term') || params.get('keyword') || cookieCtx.utm_term || cookieCtx.keyword || '';
 
     const hasIncomingAdParams = !!(gclid || gbraid || wbraid || utmSource || utmCampaign);
     const isAd = isGoogleAdsTraffic();

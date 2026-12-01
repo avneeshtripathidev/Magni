@@ -153,6 +153,7 @@ const enrichFormData = (formData = {}) => {
   }
 
   const idempotencyKey = formData?.idempotencyKey || `mag_idemp_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  const adAttribution = getGoogleAdsAttribution() || {};
 
   return {
     ...formData,
@@ -163,17 +164,17 @@ const enrichFormData = (formData = {}) => {
     pagePath,
     formLink: formLink || pageUrl,
     referrer,
-    keywords: keywords || formData?.eventType || 'Live Artist Booking',
-    utm_source: utmSource || getGoogleAdsAttribution()?.utm_source || null,
-    gclid: formData?.gclid || getGoogleAdsAttribution()?.gclid || null,
-    gbraid: formData?.gbraid || getGoogleAdsAttribution()?.gbraid || null,
-    wbraid: formData?.wbraid || getGoogleAdsAttribution()?.wbraid || null,
-    utm_content: formData?.utm_content || getGoogleAdsAttribution()?.utm_content || null,
-    utm_term: formData?.utm_term || getGoogleAdsAttribution()?.utm_term || null,
+    keywords: keywords || adAttribution?.utm_term || formData?.eventType || 'Live Artist Booking',
+    utm_source: utmSource || adAttribution?.utm_source || null,
+    gclid: formData?.gclid || adAttribution?.gclid || null,
+    gbraid: formData?.gbraid || adAttribution?.gbraid || null,
+    wbraid: formData?.wbraid || adAttribution?.wbraid || null,
+    utm_content: formData?.utm_content || adAttribution?.utm_content || null,
+    utm_term: formData?.utm_term || adAttribution?.utm_term || null,
     campaign_id: formData?.campaignId || formData?.campaign_id || null,
     campaign_name: formData?.campaignName || formData?.campaign_name || null,
-    utm_medium: utmMedium || null,
-    utm_campaign: utmCampaign || null,
+    utm_medium: utmMedium || adAttribution?.utm_medium || null,
+    utm_campaign: utmCampaign || adAttribution?.utm_campaign || null,
     latitude: formData?.latitude || cachedGeo?.latitude || null,
     longitude: formData?.longitude || cachedGeo?.longitude || null,
     detectedLocation: formData?.detectedLocation || cachedGeo?.detectedLocation || null,

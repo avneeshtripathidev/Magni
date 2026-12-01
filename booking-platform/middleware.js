@@ -82,9 +82,9 @@ export function middleware(request) {
     return NextResponse.redirect(url, 301);
   }
 
-  // 3b. Dynamic Google Ads Keyword Routing:
+  // 3b. Dynamic Google Ads Keyword Routing with Clean URL Preservation:
   // If a Google Ads visitor clicks e.g. /singer-in-delhi?utm_term=singer+in+gurgaon&gclid=...
-  // automatically 302-route them to /singer-in-gurgaon preserving all gclid/gbraid/utm params (deduplicating duplicate UTMs).
+  // store all ad attribution/IDs in a cookie (magnevents_ad_ctx) and 302-redirect to the clean main link (/singer-in-gurgaon).
   const isPrefetch = request.headers.get('next-router-prefetch') === '1' || request.headers.get('purpose') === 'prefetch';
   const isBotUA = /bot|crawler|spider|slurp|adsbot/i.test(userAgent);
   const rawUtmTerm = searchParams.get('utm_term') || searchParams.get('keyword') || '';
@@ -102,28 +102,35 @@ export function middleware(request) {
     pathname.includes('-in-')
   );
 
-  if (rawUtmTerm && hasPaidSignal && isRoutableLanding && !isPrefetch && !isBotUA && !searchParams.has('_kw_routed')) {
+  if (rawUtmTerm && hasPaidSignal && isRoutableLanding && !isPrefetch && !isBotUA) {
     const resolvedPath = resolveAdKeywordToRoute(rawUtmTerm);
     if (resolvedPath && resolvedPath !== pathname) {
+      const adCtx = {};
+      const keysToKeep = [
+        'gclid', 'gbraid', 'wbraid', 'gad_source', 'gad_campaignid',
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'keyword'
+      ];
+      for (const k of keysToKeep) {
+        const val = searchParams.get(k);
+        if (val) adCtx[k] = val;
+      }
+
       const targetUrl = cloneUrl();
       targetUrl.pathname = resolvedPath;
+      targetUrl.search = '';
 
-      // Deduplicate repeated UTM / tracking parameters while preserving all ad click IDs
-      const dedupedParams = new URLSearchParams();
-      const seenKeys = new Set();
-      for (const [key, value] of searchParams.entries()) {
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key);
-          dedupedParams.set(key, value);
-        }
-      }
-      dedupedParams.set('_kw_routed', '1');
-      targetUrl.search = dedupedParams.toString();
-
-      return NextResponse.redirect(targetUrl, {
+      const redirectRes = NextResponse.redirect(targetUrl, {
         status: 302,
         headers: { 'Cache-Control': 'private, no-store' },
       });
+      redirectRes.cookies.set('magnevents_ad_ctx', JSON.stringify(adCtx), {
+        path: '/',
+        maxAge: 1800,
+        sameSite: 'lax',
+        httpOnly: false,
+        secure: targetUrl.protocol === 'https:',
+      });
+      return redirectRes;
     }
   }
 

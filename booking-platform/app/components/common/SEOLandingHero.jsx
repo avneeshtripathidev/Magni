@@ -9,6 +9,7 @@ import { bookingService } from '@/app/services/bookingService';
 import VideoGridSection from '@/app/components/home/VideoGridSection';
 import { VERIFIED_FALLBACK_ARTISTS } from '@/app/utils/fetchTopArtists';
 import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
+import { getGoogleAdsAttribution } from '@/app/utils/googleAdsAttribution';
 import '@/app/styles/components/SEOLandingHero.css';
 import '@/app/styles/components/DiwaliOfferBookingForm.css';
 
@@ -124,7 +125,8 @@ export default function SEOLandingHero({
     if (typeof window === 'undefined') return;
     try {
       const params = new URLSearchParams(window.location.search);
-      const rawKw = (params.get('utm_term') || params.get('keyword') || '').trim();
+      const attribution = getGoogleAdsAttribution();
+      const rawKw = (params.get('utm_term') || params.get('keyword') || attribution?.utm_term || '').trim();
       if (rawKw && !rawKw.includes('{') && rawKw.length <= 60) {
         const formatted = rawKw
           .replace(/[+_]+/g, ' ')
