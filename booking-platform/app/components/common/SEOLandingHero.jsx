@@ -72,6 +72,18 @@ export default function SEOLandingHero({
     (heroTitle || '').toLowerCase().includes('dj');
   const isBand = (category || '').toLowerCase().includes('band');
   const isComedian = (category || '').toLowerCase().includes('comedian');
+  const isSufiPage =
+    !isDJ &&
+    !isBand &&
+    !isComedian &&
+    ((subCategory || '').toLowerCase().includes('sufi') ||
+      (subCategory || '').toLowerCase().includes('gazal') ||
+      (subCategory || '').toLowerCase().includes('ghazal') ||
+      (locationSlug || '').toLowerCase().includes('sufi') ||
+      (locationSlug || '').toLowerCase().includes('ghazal') ||
+      (locationSlug || '').toLowerCase().includes('qawwali') ||
+      (heroTitle || '').toLowerCase().includes('sufi') ||
+      (heroTitle || '').toLowerCase().includes('ghazal'));
 
   const eventTypes = useMemo(() => {
     if (isDJ) {
@@ -110,9 +122,17 @@ export default function SEOLandingHero({
     ];
   }, [isDJ, isBand, isComedian]);
 
-  const [selectedEventType, setSelectedEventType] = useState(isDJ ? "Wedding DJ & Sangeet" : "Wedding / Reception");
+  const [selectedEventType, setSelectedEventType] = useState(
+    isDJ ? "Wedding DJ & Sangeet" : isSufiPage ? "Ghazal / Sufi Mehfil" : "Wedding / Reception"
+  );
   const [eventDate, setEventDate] = useState(getNextWeekDate());
-  const [selectedBudget, setSelectedBudget] = useState(isDJ ? "₹30,000 - ₹60,000 (Most Popular)" : "₹20,000 - ₹45,000 (Most Popular)");
+  const [selectedBudget, setSelectedBudget] = useState(
+    isDJ
+      ? "₹30,000 - ₹60,000 (Most Popular)"
+      : isSufiPage
+        ? "₹65,000 - ₹1,00,000 (Most Popular)"
+        : "₹30,000 - ₹55,000 (Most Popular)"
+  );
   const [selectedArtist, setSelectedArtist] = useState(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -120,6 +140,16 @@ export default function SEOLandingHero({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [adSearchKeyword, setAdSearchKeyword] = useState("");
+
+  const effectiveIsDJ =
+    isDJ || /\bdj\b/i.test(adSearchKeyword || '');
+  const isSufi =
+    !effectiveIsDJ &&
+    !isBand &&
+    !isComedian &&
+    (isSufiPage ||
+      /(sufi|ghazal|gazal|qawwali)/i.test(adSearchKeyword || '') ||
+      /(sufi|ghazal)/i.test(selectedEventType || ''));
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -184,7 +214,7 @@ export default function SEOLandingHero({
   const bookNameInputRef = useRef(null);
 
   const budgetTiers = useMemo(() => {
-    if (isDJ) {
+    if (effectiveIsDJ) {
       return [
         {
           id: "party-dj",
@@ -262,31 +292,89 @@ export default function SEOLandingHero({
         }
       ];
     }
+    if (isSufi) {
+      return [
+        {
+          id: "sufi-solo",
+          title: "Intimate Sufi & Ghazal Trio",
+          price: "₹40,000 - ₹60,000",
+          desc: "Lead Sufi & Ghazal vocalist with harmonium and tabla/percussion for intimate mehfils.",
+          features: ["Lead Sufi Vocalist + Harmonium & Tabla", "Up to 2.5 hrs live Sufi mehfil", "Ideal for 30-100 guests", "Full acoustic sound & mic coordination"]
+        },
+        {
+          id: "sufi-trio",
+          title: "Royal Wedding Sufi Ensemble",
+          price: "₹65,000 - ₹1,00,000",
+          isPopular: true,
+          desc: "5-piece master Sufi ensemble with harmonium, tabla, dholak, flute & backing chorus.",
+          features: ["5-Piece Master Sufi Ensemble", "Up to 3 hrs live mehfil & Sangeet set", "Ideal for 100-300 guests", "Stage monitor & sound coordination"]
+        },
+        {
+          id: "sufi-concert",
+          title: "Grand Sufi & Qawwali Concert",
+          price: "₹1,20,000 - ₹1,60,000",
+          desc: "Grand 7-8 piece Sufi Qawwali troupe or celebrity Sufi performer with full stage production.",
+          features: ["7-8 Piece Sufi & Qawwali Troupe", "Grand sound & stage rider included", "Ideal for 300+ guests / royal galas", "Celebrity Sufi performer option"]
+        }
+      ];
+    }
     return [
       {
         id: "solo",
-        title: "Solo Acoustic / Harmonium",
-        price: "₹15,000 - ₹30,000",
-        desc: "Solo Ghazal & Sufi vocalist with harmonium or guitar. Perfect for intimate mehfils & home gatherings.",
-        features: ["Vocalist + Instrument", "Up to 2.5 hrs live performance", "Ideal for 20-50 guests", "Direct sound guidance"]
+        title: "Solo Acoustic / Bollywood Singer",
+        price: "₹10,000 - ₹25,000",
+        desc: "Verified solo live vocalist with guitar or pro backing tracks. Perfect for house parties & intimate events.",
+        features: ["1 Verified Live Singer (+ Guitar / Tracks)", "Up to 2.5 hrs live performance", "Ideal for 20-60 guests", "Direct sound & mic guidance"]
       },
       {
         id: "trio",
-        title: "Classic Ghazal & Sufi Trio",
-        price: "₹30,000 - ₹60,000",
+        title: "Wedding & Cocktail Singer Trio",
+        price: "₹30,000 - ₹55,000",
         isPopular: true,
-        desc: "Lead Ghazal Singer + Tabla Master + Flute/Keyboardist. Most requested for wedding functions & Sangeet.",
-        features: ["3-Piece Master Ensemble", "Up to 3 hrs live mehfil", "Ideal for 50-250 guests", "Full acoustic coordination"]
+        desc: "Lead Bollywood & unplugged singer with guitarist/keyboardist & percussion for weddings & Sangeet.",
+        features: ["Lead Singer + 2 Accompanying Musicians", "Up to 3 hrs high-energy show", "Ideal for 60-250 guests", "Full acoustic & stage coordination"]
       },
       {
         id: "ensemble",
-        title: "Grand Stage Ensemble / Band",
-        price: "₹60,000 - ₹1,50,000+",
-        desc: "Full 5-6 piece live ensemble with percussion, sound engineer & stage mics for grand celebrations.",
-        features: ["Full 5-6 Piece Live Band", "Grand event sound setup", "Ideal for 250+ guests / luxury galas", "Celebrity performer option"]
+        title: "Grand Stage Singer & Live Band",
+        price: "₹55,000 - ₹1,05,000",
+        desc: "Full 5-6 piece live concert singer lineup with musicians, sound engineer & stage mics for grand celebrations.",
+        features: ["Headline Singer + 5-6 Piece Live Band", "Grand event sound setup", "Ideal for 250+ guests / receptions", "100% arrival & backup guarantee"]
       }
     ];
-  }, [isDJ, isBand, isComedian]);
+  }, [effectiveIsDJ, isBand, isComedian, isSufi]);
+
+  const modalBudgetOptions = useMemo(() => {
+    if (effectiveIsDJ) {
+      return [
+        { value: 15000, label: '₹15,000 - ₹25,000' },
+        { value: 30000, label: '₹30,000 - ₹60,000' },
+        { value: 65000, label: '₹65,000 - ₹1,50,000+' },
+        { value: 150000, label: '₹1,50,000+' },
+      ];
+    }
+    if (isSufi) {
+      return [
+        { value: 40000, label: '₹40,000 - ₹60,000' },
+        { value: 65000, label: '₹65,000 - ₹1,00,000' },
+        { value: 120000, label: '₹1,20,000 - ₹1,60,000' },
+        { value: 160000, label: '₹1,60,000+' },
+      ];
+    }
+    if (isBand || isComedian) {
+      return BUDGET_OPTIONS;
+    }
+    return [
+      { value: 10000, label: '₹10,000 - ₹25,000' },
+      { value: 30000, label: '₹30,000 - ₹55,000' },
+      { value: 55000, label: '₹55,000 - ₹1,05,000' },
+      { value: 105000, label: '₹1,05,000+' },
+    ];
+  }, [effectiveIsDJ, isSufi, isBand, isComedian]);
+
+  useEffect(() => {
+    setBookBudgetAmount(modalBudgetOptions[0]?.value || 10000);
+  }, [modalBudgetOptions]);
 
   // Mobile pricing carousel state & auto-centering
   const pricingGridRef = useRef(null);
@@ -467,10 +555,10 @@ export default function SEOLandingHero({
       // General CTA / Main Form Button / Hero Click
       const defaultTier = budgetTiers?.[0] || {
         id: "solo",
-        title: "Solo Acoustic / Harmonium",
-        price: "₹15,000 - ₹60,000",
-        desc: "Solo Ghazal & Sufi vocalist with harmonium or guitar. Perfect for intimate mehfils & home gatherings.",
-        features: ["Vocalist + Instrument", "Up to 2.5 hrs live performance", "Ideal for 20-50 guests", "Direct sound guidance"]
+        title: "Solo Acoustic / Bollywood Singer",
+        price: "₹10,000 - ₹25,000",
+        desc: "Verified solo live vocalist with guitar or pro backing tracks. Perfect for house parties & intimate events.",
+        features: ["1 Verified Live Singer (+ Guitar / Tracks)", "Up to 2.5 hrs live performance", "Ideal for 20-60 guests", "Direct sound & mic guidance"]
       };
 
       if (selectedArtist) {
@@ -1717,7 +1805,7 @@ export default function SEOLandingHero({
           <div className="seo-section-head-v2" style={{ textAlign: 'center', justifyContent: 'center' }}>
             <div>
               <span className="badge">✨ TRANSPARENT PRICING PACKAGES</span>
-              <h2><span className="lux-gold-gradient">{category} Pricing Packages</span> in {city}</h2>
+              <h2><span className="lux-gold-gradient">{isSufi ? 'Sufi Singer' : effectiveIsDJ ? 'DJ' : category} Pricing Packages</span> in {city}</h2>
               <p>Direct artist fees with zero middleman charges. Select a package to lock your date &amp; check live availability.</p>
             </div>
           </div>
@@ -2388,7 +2476,7 @@ export default function SEOLandingHero({
                           value={bookBudgetAmount}
                           onChange={(e) => setBookBudgetAmount(Number(e.target.value))}
                         >
-                          {BUDGET_OPTIONS.map((tier) => (
+                          {modalBudgetOptions.map((tier) => (
                             <option key={tier.value} value={tier.value}>
                               {tier.label}
                             </option>
