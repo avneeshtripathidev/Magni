@@ -17,17 +17,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'No email ID provided' }, { status: 400 });
     }
 
-    const adminEmail = process.env.EMAIL_USER || 'magneventsdotin@gmail.com';
+    const smtpUser = process.env.EMAIL_USER || '';
     const emailPass = process.env.EMAIL_PASS || '';
 
-    if (!adminEmail || !emailPass) {
+    if (!smtpUser || !emailPass) {
       return NextResponse.json({ error: 'Email credentials not configured in environment variables' }, { status: 500 });
     }
 
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
-        user: adminEmail,
+        user: smtpUser,
         pass: emailPass,
       },
     });
@@ -50,8 +50,9 @@ export async function POST(req: Request) {
       try {
         const isHtml = emailRecord.body && emailRecord.body.includes('<');
         await transporter.sendMail({
-          from: `"Magnevents System" <${adminEmail}>`,
-          to: emailRecord.recipient_email || adminEmail,
+          from: `"Magnevents Bookings" <${process.env.EMAIL_FROM || smtpUser}>`,
+          to: emailRecord.recipient_email || 'bookings@magnevents.in',
+          replyTo: 'bookings@magnevents.in',
           subject: emailRecord.subject,
           ...(isHtml ? { html: emailRecord.body } : { text: emailRecord.body }),
         });

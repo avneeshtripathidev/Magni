@@ -568,22 +568,24 @@ export async function POST(req) {
     `;
 
     // 8. DIRECT SMTP DISPATCH: Send email immediately
-    const adminEmail = process.env.EMAIL_USER || 'magneventsdotin@gmail.com';
+    const smtpUser = process.env.EMAIL_USER || '';
     const emailPass = process.env.EMAIL_PASS || '';
+    const adminRecipient = process.env.ADMIN_ALERT_EMAIL || (isRegister ? 'artists@magnevents.in' : 'bookings@magnevents.in');
 
-    if (adminEmail && emailPass) {
+    if (smtpUser && emailPass) {
       try {
         const transporter = nodemailer.createTransport({
           service: 'gmail',
           auth: {
-            user: adminEmail,
+            user: smtpUser,
             pass: emailPass,
           },
         });
 
         await transporter.sendMail({
-          from: `"${leadClassification.fromName}" <${adminEmail}>`,
-          to: adminEmail,
+          from: `"${leadClassification.fromName}" <${process.env.EMAIL_FROM || smtpUser}>`,
+          to: adminRecipient,
+          replyTo: data.email || (isRegister ? 'artists@magnevents.in' : 'bookings@magnevents.in'),
           subject: emailSubject,
           text: plainTextBody,
           html: htmlBody,
@@ -593,7 +595,7 @@ export async function POST(req) {
         try {
           await supabase.from('emails').insert([{
             booking_id: bookingId,
-            recipient_email: adminEmail,
+            recipient_email: adminRecipient,
             subject: emailSubject,
             body: plainTextBody + '\n\n' + htmlBody,
             email_type: isRegister ? 'artist_registration_inquiry' : 'client_inquiry',
@@ -613,7 +615,7 @@ export async function POST(req) {
         try {
           await supabase.from('emails').insert([{
             booking_id: bookingId,
-            recipient_email: adminEmail,
+            recipient_email: adminRecipient,
             subject: emailSubject,
             body: plainTextBody + '\n\n' + htmlBody,
             email_type: isRegister ? 'artist_registration_inquiry' : 'client_inquiry',

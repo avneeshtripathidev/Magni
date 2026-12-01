@@ -136,7 +136,7 @@ export default async function LocationServicePage({ params }) {
       "logo": "https://www.magnevents.in/logo.png",
       "image": "https://www.magnevents.in/og-image.jpg",
       "telephone": "+91 80765 15257",
-      "email": "magneventsdotin@gmail.com",
+      "email": "bookings@magnevents.in",
       "priceRange": "₹4,999 - ₹1,50,000+",
       "address": {
         "@type": "PostalAddress",

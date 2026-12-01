@@ -237,7 +237,7 @@ export default function RootLayout({ children }) {
               "logo": "https://www.magnevents.in/icon-512.png",
               "url": "https://www.magnevents.in",
               "telephone": "+91-8076515257",
-              "email": "magneventsdotin@gmail.com",
+              "email": "bookings@magnevents.in",
               "priceRange": "₹₹",
               "address": {
                 "@type": "PostalAddress",

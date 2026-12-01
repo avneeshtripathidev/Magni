@@ -51,7 +51,7 @@ export async function enqueueNotificationJobs({
   dbArtistInfo = null,
 }) {
   const jobs = [];
-  const adminEmail = process.env.EMAIL_USER || 'magneventsdotin@gmail.com';
+  const adminEmail = process.env.ADMIN_ALERT_EMAIL || (isRegister ? 'artists@magnevents.in' : 'bookings@magnevents.in');
 
   // 1. Admin Email Job
   jobs.push({
@@ -213,8 +213,9 @@ export async function processOutboxJob({ supabase, job }) {
       `;
 
       await transporter.sendMail({
-        from: `"Magnevents System" <${process.env.EMAIL_USER}>`,
+        from: `"Magnevents System" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
         to: job.recipient,
+        replyTo: isRegister ? 'artists@magnevents.in' : 'bookings@magnevents.in',
         subject: job.subject,
         html: htmlBody,
       });

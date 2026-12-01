@@ -169,8 +169,9 @@ export async function POST(req: Request) {
     let emailStatus = 'sent';
     try {
       await transporter.sendMail({
-        from: process.env.EMAIL_USER,
+        from: `"Magnevents Bookings" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
         to,
+        replyTo: 'bookings@magnevents.in',
         subject,
         html: htmlBody,
       });

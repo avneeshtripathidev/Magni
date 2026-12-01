@@ -562,21 +562,23 @@ export async function GET(req) {
 
     // 8. Send Email via Nodemailer if enabled
     let emailSent = false;
-    let emailRecipient = process.env.EMAIL_USER || 'magneventsdotin@gmail.com';
-    let cleanPass = (process.env.EMAIL_PASS || '').replace(/['"]/g, '').trim();
+    const smtpUser = (process.env.EMAIL_USER || '').replace(/['"]/g, '').trim();
+    const emailRecipient = process.env.ADMIN_ALERT_EMAIL || 'founder@magnevents.in';
+    const cleanPass = (process.env.EMAIL_PASS || '').replace(/['"]/g, '').trim();
 
-    if (sendEmail && emailRecipient && cleanPass) {
+    if (sendEmail && smtpUser && cleanPass) {
       const transporter = nodemailer.createTransport({
         service: 'gmail',
         auth: {
-          user: emailRecipient.replace(/['"]/g, '').trim(),
+          user: smtpUser,
           pass: cleanPass,
         },
       });
 
       await transporter.sendMail({
-        from: `"Magnevents Daily Report" <${emailRecipient}>`,
+        from: `"Magnevents Daily Report" <${process.env.EMAIL_FROM || smtpUser}>`,
         to: emailRecipient,
+        replyTo: 'support@magnevents.in',
         subject: `📊 Daily Form Submissions: ${uniqueCount} Unique Leads (${displayDateStr})`,
         html: htmlBody,
       });

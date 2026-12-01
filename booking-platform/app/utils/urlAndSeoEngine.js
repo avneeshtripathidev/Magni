@@ -192,7 +192,7 @@ export function buildServiceSchema({
       'name': 'Magnevents',
       'url': CANONICAL_BASE_URL,
       'telephone': '+91 80765 15257',
-      'email': 'magneventsdotin@gmail.com',
+      'email': 'bookings@magnevents.in',
       'priceRange': `₹${startingPrice.toLocaleString('en-IN')} - ₹${maxPrice.toLocaleString('en-IN')}`
     },
     'areaServed': {

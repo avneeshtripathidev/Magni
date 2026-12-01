@@ -58,8 +58,9 @@ export async function POST(req: Request) {
     `;
 
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: `"Magnevents Artists" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
       to,
+      replyTo: 'artists@magnevents.in',
       subject,
       html: htmlBody,
     };

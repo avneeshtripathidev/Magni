@@ -78,11 +78,11 @@ export default function ContactSection() {
                 <span>+91 8076515257</span>
               </div>
             </a>
-            <a href="mailto:magneventsdotin@gmail.com" className="hp-channel-card">
+            <a href="mailto:bookings@magnevents.in" className="hp-channel-card">
               <span className="hp-channel-icon">✉️</span>
               <div>
                 <strong>Email</strong>
-                <span>magneventsdotin@gmail.com</span>
+                <span>bookings@magnevents.in</span>
               </div>
             </a>
             <a href="https://wa.me/918076515257" target="_blank" rel="noreferrer" className="hp-channel-card">
@@ -126,11 +126,11 @@ export default function ContactSection() {
                 </a>
               </div>
             </div>
-            <a href="mailto:magneventsdotin@gmail.com" className="hp-channel-card">
+            <a href="mailto:bookings@magnevents.in" className="hp-channel-card">
               <span className="hp-channel-icon">✉️</span>
               <div>
                 <strong>Email</strong>
-                <span>magneventsdotin@gmail.com</span>
+                <span>bookings@magnevents.in</span>
               </div>
             </a>
           </div>

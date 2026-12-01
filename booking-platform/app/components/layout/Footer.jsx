@@ -29,7 +29,7 @@ const COMPANY_LINKS = [
 const LEGAL_LINKS = [
   ['Privacy Policy', '/privacy'],
   ['Terms of Use', '/terms'],
-  ['Contact Us', 'mailto:magneventsdotin@gmail.com'],
+  ['Contact Us', 'mailto:support@magnevents.in'],
 ]
 
 function FooterLink({ to, children }) {
