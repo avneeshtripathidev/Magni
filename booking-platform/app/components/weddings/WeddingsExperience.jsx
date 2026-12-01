@@ -712,13 +712,13 @@ export default function WeddingsExperience({ initialArtists = [], stageReels = [
           <div className="wed-hero-grid">
             <div>
               <div className="wed-eyebrow-pill">
-                <Sparkles size={14} aria-hidden="true" />
-                <span>✦ Shadi &amp; Sangeet Special • 500+ Verified Indian Wedding Artists • 0% Agency Commission</span>
+                <Sparkles size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
+                <span>Wedding &amp; Sangeet Special • 500+ Verified Indian Artists • 0% Commission</span>
               </div>
 
               <h1 className="wed-hero-h1">
                 Royal Live Music for Your{' '}
-                <em className="wed-gold-text">Grand Indian Shadi</em>
+                <em className="wed-gold-text">Grand Indian Wedding</em>
               </h1>
 
               <p className="wed-hero-sub">

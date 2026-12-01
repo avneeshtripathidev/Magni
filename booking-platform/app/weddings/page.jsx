@@ -28,7 +28,7 @@ export const metadata = {
     canonical: 'https://www.magnevents.in/weddings',
   },
   openGraph: {
-    title: 'Royal Live Music for Your Grand Indian Shadi | Magnevents',
+    title: 'Royal Live Music for Your Grand Indian Wedding | Magnevents',
     description:
       '500+ verified wedding performers across Delhi-NCR, Jaipur, Udaipur, Mumbai, Lucknow & Goa. 0% agency markup and 100% Backup Artist Guarantee.',
     url: 'https://www.magnevents.in/weddings',

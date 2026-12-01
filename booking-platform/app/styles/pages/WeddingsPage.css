@@ -47,6 +47,11 @@
 }
 
 .wed-gold-text {
+  display: inline;
+  padding-right: 0.16em;
+  margin-right: -0.16em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
   background: linear-gradient(135deg, var(--wed-gold-light) 0%, var(--wed-gold) 52%, var(--wed-gold-deep) 100%);
   background-clip: text;
   -webkit-background-clip: text;
