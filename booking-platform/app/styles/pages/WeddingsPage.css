@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MAGNEVENTS LUXURY WEDDING LIVE ENTERTAINMENT LANDING PAGE
+   MAGNEVENTS LUXURY INDIAN WEDDING (SHADI) LANDING PAGE
    Strict Brand Design System Compliance (Zero hardcoded hex codes):
    Canvas: --brand-canvas | Charcoal: --color-charcoal | Coral: --color-coral
    Marigold: --color-marigold | Ivory: --color-ivory | Wine: --color-wine
@@ -22,6 +22,8 @@
 }
 
 .wed-container {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 1260px;
   margin: 0 auto;
@@ -29,15 +31,174 @@
 }
 
 /* --------------------------------------------------------------------------
-   1. CINEMATIC LUXURY HERO
+   ANIMATED INDIAN SHADI BACKDROP LAYERS (MANDALAS, DIYA SPARKS, PALACE GLOW)
+   -------------------------------------------------------------------------- */
+.wed-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.wed-palace-aura {
+  position: absolute;
+  border-radius: var(--radius-full);
+  filter: blur(110px);
+  opacity: 0.24;
+  will-change: transform, opacity;
+}
+
+.wed-aura-top {
+  top: -12%;
+  left: 50%;
+  width: 78vw;
+  height: 48vw;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(126, 48, 68, 0.55) 0%, rgba(232, 185, 67, 0.16) 50%, transparent 75%);
+  animation: wedAuraBreathe 12s ease-in-out infinite alternate;
+}
+
+.wed-aura-bottom {
+  bottom: -15%;
+  right: -10%;
+  width: 55vw;
+  height: 55vw;
+  background: radial-gradient(circle, rgba(228, 95, 96, 0.22) 0%, rgba(126, 48, 68, 0.28) 45%, transparent 72%);
+  animation: wedAuraBreathe 16s ease-in-out infinite alternate-reverse;
+}
+
+.wed-mandala-stage {
+  position: absolute;
+  top: -160px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 820px;
+  height: 820px;
+  opacity: 0.14;
+  color: var(--color-marigold);
+}
+
+.wed-mandala-outer {
+  width: 100%;
+  height: 100%;
+  animation: wedMandalaSpin 95s linear infinite;
+}
+
+.wed-mandala-side {
+  position: absolute;
+  top: 48%;
+  right: -220px;
+  width: 520px;
+  height: 520px;
+  opacity: 0.08;
+  color: var(--color-rose-stone);
+  animation: wedMandalaSpinReverse 80s linear infinite;
+}
+
+/* Rising Candle / Diya / Genda Ember Particles */
+.wed-diya-sparks {
+  position: absolute;
+  inset: 0;
+}
+
+.wed-spark {
+  position: absolute;
+  bottom: -24px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, var(--color-marigold) 0%, var(--color-coral) 70%, transparent 100%);
+  box-shadow: 0 0 14px rgba(232, 185, 67, 0.65);
+  opacity: 0;
+  animation: wedFloatDiya 14s ease-in infinite;
+}
+
+.wed-spark-1 { left: 8%; animation-delay: 0s; animation-duration: 13s; }
+.wed-spark-2 { left: 19%; animation-delay: 2.4s; animation-duration: 16s; width: 8px; height: 8px; }
+.wed-spark-3 { left: 31%; animation-delay: 5.1s; animation-duration: 14s; }
+.wed-spark-4 { left: 46%; animation-delay: 1.5s; animation-duration: 17s; width: 5px; height: 5px; }
+.wed-spark-5 { left: 61%; animation-delay: 4.2s; animation-duration: 12s; width: 7px; height: 7px; }
+.wed-spark-6 { left: 74%; animation-delay: 6.5s; animation-duration: 15s; }
+.wed-spark-7 { left: 86%; animation-delay: 3.1s; animation-duration: 13.5s; width: 8px; height: 8px; }
+.wed-spark-8 { left: 93%; animation-delay: 7.8s; animation-duration: 16.5s; }
+
+@keyframes wedMandalaSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes wedMandalaSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes wedAuraBreathe {
+  0% { opacity: 0.18; transform: translateX(-50%) scale(0.96); }
+  100% { opacity: 0.30; transform: translateX(-50%) scale(1.06); }
+}
+
+@keyframes wedFloatDiya {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  65% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-92vh) translateX(28px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. CINEMATIC INDIAN SHADI HERO (WITH LIVE AMBIENT VIDEO LAYER & TORAN)
    -------------------------------------------------------------------------- */
 .wed-hero {
   position: relative;
-  padding: 64px 0 72px;
+  padding: 54px 0 68px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(216, 196, 183, 0.22);
   background:
-    radial-gradient(ellipse 75% 65% at 50% 8%, rgba(126, 48, 68, 0.18) 0%, rgba(41, 39, 42, 0.42) 55%, transparent 100%),
-    linear-gradient(180deg, var(--brand-canvas) 0%, rgba(41, 39, 42, 0.25) 100%);
-  border-bottom: 1px solid rgba(216, 196, 183, 0.20);
+    radial-gradient(ellipse 78% 68% at 50% 10%, rgba(126, 48, 68, 0.24) 0%, rgba(41, 39, 42, 0.42) 55%, transparent 100%),
+    linear-gradient(180deg, var(--brand-canvas) 0%, rgba(41, 39, 42, 0.3) 100%);
+}
+
+.wed-hero-video-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wed-hero-bg-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  filter: saturate(1.15) contrast(1.05);
+}
+
+.wed-hero-video-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(126, 48, 68, 0.38) 0%, rgba(28, 26, 29, 0.88) 72%),
+    linear-gradient(180deg, rgba(28, 26, 29, 0.72) 0%, var(--brand-canvas) 100%);
+}
+
+/* Decorative Indian Toran / Garland SVG Divider */
+.wed-toran-ornament {
+  width: min(520px, 92%);
+  height: 36px;
+  margin: 0 auto 18px;
+  color: var(--color-marigold);
+  opacity: 0.85;
 }
 
 .wed-hero-inner {
@@ -45,7 +206,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 960px;
+  max-width: 980px;
   margin: 0 auto;
 }
 
@@ -58,12 +219,12 @@
   background: var(--surface-glass-charcoal);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(216, 196, 183, 0.24);
+  border: 1px solid rgba(232, 185, 67, 0.35);
   color: var(--color-ivory);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.03em;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .wed-trust-dot {
@@ -71,17 +232,17 @@
   height: 8px;
   border-radius: var(--radius-full);
   background-color: var(--color-coral);
-  box-shadow: 0 0 12px rgba(228, 95, 96, 0.7);
+  box-shadow: 0 0 12px rgba(228, 95, 96, 0.75);
 }
 
 .wed-hero-title {
   font-family: var(--font-display, 'Playfair Display', Georgia, serif);
-  font-size: clamp(2.25rem, 5vw, 4.1rem);
+  font-size: clamp(2.3rem, 5.2vw, 4.2rem);
   font-weight: 700;
   line-height: 1.12;
   color: var(--color-ivory);
   letter-spacing: -0.02em;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .wed-hero-accent {
@@ -90,11 +251,11 @@
 }
 
 .wed-hero-subtitle {
-  max-width: 680px;
-  font-size: clamp(1rem, 1.8vw, 1.18rem);
+  max-width: 700px;
+  font-size: clamp(1rem, 1.8vw, 1.16rem);
   line-height: 1.65;
   color: var(--color-rose-stone);
-  margin-bottom: 34px;
+  margin-bottom: 30px;
 }
 
 .wed-hero-actions {
@@ -103,7 +264,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-bottom: 42px;
+  margin-bottom: 36px;
 }
 
 .wed-btn-coral {
@@ -127,7 +288,7 @@
 
 .wed-btn-coral:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(228, 95, 96, 0.48);
+  box-shadow: 0 10px 28px rgba(228, 95, 96, 0.5);
   filter: brightness(1.06);
 }
 
@@ -168,7 +329,7 @@
   background: var(--surface-glass-charcoal);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(216, 196, 183, 0.20);
+  border: 1px solid rgba(216, 196, 183, 0.22);
 }
 
 .wed-filter-pills {
@@ -179,9 +340,9 @@
 }
 
 .wed-filter-pill {
-  padding: 9px 16px;
+  padding: 9px 15px;
   border-radius: var(--radius-full);
-  background: rgba(28, 26, 29, 0.55);
+  background: rgba(28, 26, 29, 0.58);
   border: 1px solid rgba(216, 196, 183, 0.20);
   color: var(--color-rose-stone);
   font-size: 13px;
@@ -229,16 +390,18 @@
 }
 
 /* --------------------------------------------------------------------------
-   SHARED SECTION HEADERS
+   SHARED SECTION HEADERS & SHADI RITUAL TIMELINE STRIP
    -------------------------------------------------------------------------- */
 .wed-section {
-  padding: 76px 0;
+  position: relative;
+  z-index: 1;
+  padding: 72px 0;
 }
 
 .wed-section-alt {
-  background: linear-gradient(180deg, rgba(41, 39, 42, 0.22) 0%, transparent 100%);
-  border-top: 1px solid rgba(216, 196, 183, 0.12);
-  border-bottom: 1px solid rgba(216, 196, 183, 0.12);
+  background: linear-gradient(180deg, rgba(41, 39, 42, 0.28) 0%, transparent 100%);
+  border-top: 1px solid rgba(216, 196, 183, 0.14);
+  border-bottom: 1px solid rgba(216, 196, 183, 0.14);
 }
 
 .wed-section-head {
@@ -262,8 +425,8 @@
   gap: 8px;
   padding: 6px 14px;
   border-radius: var(--radius-full);
-  background: rgba(126, 48, 68, 0.28);
-  border: 1px solid rgba(216, 196, 183, 0.22);
+  background: rgba(126, 48, 68, 0.34);
+  border: 1px solid rgba(232, 185, 67, 0.30);
   color: var(--color-marigold);
   font-size: 12px;
   font-weight: 700;
@@ -288,8 +451,51 @@
   color: var(--color-rose-stone);
 }
 
+/* Royal Shadi Celebration Flow Strip */
+.wed-ritual-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.wed-ritual-step {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: var(--surface-glass-charcoal);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(216, 196, 183, 0.20);
+  border-top: 2px solid rgba(232, 185, 67, 0.55);
+  text-align: left;
+}
+
+.wed-ritual-time {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-marigold);
+  margin-bottom: 4px;
+}
+
+.wed-ritual-name {
+  font-family: var(--font-display, 'Playfair Display', Georgia, serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-ivory);
+  margin-bottom: 4px;
+}
+
+.wed-ritual-note {
+  font-size: 12.5px;
+  color: var(--color-rose-stone);
+  line-height: 1.45;
+}
+
 /* --------------------------------------------------------------------------
-   2. CURATED WEDDING FUNCTION SHOWCASE (TABS + BENTO GRID)
+   2. CURATED WEDDING FUNCTION SHOWCASE (TABS + JHAROKHA ARCH BENTO CARDS)
    -------------------------------------------------------------------------- */
 .wed-ceremony-tabs {
   display: flex;
@@ -331,18 +537,34 @@
 }
 
 .wed-bento-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 26px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-glass-charcoal);
+  padding: 28px 24px 24px;
+  border-radius: 36px 36px var(--radius-lg) var(--radius-lg);
+  background:
+    radial-gradient(circle at top center, rgba(126, 48, 68, 0.24) 0%, transparent 58%),
+    var(--surface-glass-charcoal);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(216, 196, 183, 0.20);
+  border: 1px solid rgba(216, 196, 183, 0.22);
   transition: transform var(--trans-normal), border-color var(--trans-normal), box-shadow var(--trans-normal);
   cursor: pointer;
   text-align: left;
+}
+
+.wed-bento-card::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, transparent, var(--color-marigold), transparent);
+  opacity: 0.7;
 }
 
 .wed-bento-card:hover,
@@ -356,8 +578,8 @@
   width: 46px;
   height: 46px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(126, 48, 68, 0.45) 0%, rgba(228, 95, 96, 0.25) 100%);
-  border: 1px solid rgba(216, 196, 183, 0.22);
+  background: linear-gradient(135deg, rgba(126, 48, 68, 0.5) 0%, rgba(228, 95, 96, 0.28) 100%);
+  border: 1px solid rgba(232, 185, 67, 0.35);
   color: var(--color-marigold);
   display: inline-flex;
   align-items: center;
@@ -452,7 +674,7 @@
 .wed-artist-media-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(28, 26, 29, 0.1) 0%, rgba(28, 26, 29, 0.78) 100%);
+  background: linear-gradient(180deg, rgba(28, 26, 29, 0.1) 0%, rgba(28, 26, 29, 0.8) 100%);
   pointer-events: none;
 }
 
@@ -713,7 +935,7 @@
   display: flex;
   flex-direction: column;
   padding: 32px 28px;
-  border-radius: var(--radius-lg);
+  border-radius: 36px 36px var(--radius-lg) var(--radius-lg);
   background: var(--surface-glass-charcoal);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -729,7 +951,7 @@
 .wed-pkg-card.is-vip {
   background: linear-gradient(160deg, var(--color-wine) 0%, rgba(41, 39, 42, 0.96) 100%);
   border: 1px solid rgba(232, 185, 67, 0.55);
-  box-shadow: 0 24px 56px rgba(126, 48, 68, 0.35);
+  box-shadow: 0 24px 56px rgba(126, 48, 68, 0.38);
 }
 
 .wed-pkg-badge {
@@ -847,7 +1069,7 @@
   padding: 38px;
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(circle at top left, rgba(126, 48, 68, 0.28) 0%, transparent 60%),
+    radial-gradient(circle at top left, rgba(126, 48, 68, 0.30) 0%, transparent 60%),
     var(--surface-glass-charcoal);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -1014,8 +1236,19 @@
   cursor: pointer;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .wed-mandala-outer,
+  .wed-mandala-side,
+  .wed-aura-top,
+  .wed-aura-bottom,
+  .wed-spark {
+    animation: none;
+  }
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
+  .wed-ritual-strip,
   .wed-bento-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1032,11 +1265,12 @@
 
 @media (max-width: 680px) {
   .wed-hero {
-    padding: 44px 0 52px;
+    padding: 40px 0 48px;
   }
   .wed-section {
-    padding: 52px 0;
+    padding: 50px 0;
   }
+  .wed-ritual-strip,
   .wed-bento-grid,
   .wed-artists-grid,
   .wed-reels-grid,

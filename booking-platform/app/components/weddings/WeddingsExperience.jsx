@@ -28,11 +28,34 @@ import '@/app/styles/components/HeroVideos.css';
 import '@/app/styles/pages/WeddingsPage.css';
 
 const FUNCTION_FILTERS = [
-  { id: 'all', label: 'All Celebrations' },
+  { id: 'all', label: 'All Shadi Ceremonies' },
+  { id: 'mehendi', label: 'Haldi & Mehendi' },
   { id: 'sangeet', label: 'Sangeet & Cocktail' },
-  { id: 'sufi', label: 'Sufi & Mehfil' },
-  { id: 'mehendi', label: 'Mehendi & Haldi' },
-  { id: 'reception', label: 'Grand Reception' },
+  { id: 'sufi', label: 'Sufi & Qawwali Mehfil' },
+  { id: 'reception', label: 'Baraat, Varmala & Reception' },
+];
+
+const SHADI_RITUAL_TIMELINE = [
+  {
+    time: 'Day 1 • Afternoon',
+    name: 'Haldi & Mehendi',
+    note: 'Folk vocalists, dholak beats & acoustic unplugged sets for sunny courtyard warmth.',
+  },
+  {
+    time: 'Day 1 • Night',
+    name: 'Sangeet & Cocktail',
+    note: 'High-energy Bollywood live bands, percussionists & celebrity DJs to pack the floor.',
+  },
+  {
+    time: 'Day 2 • Twilight',
+    name: 'Baraat & Varmala',
+    note: 'Punjabi dhol masters, brass fusion & classical bansuri flute melodies for sacred vows.',
+  },
+  {
+    time: 'Day 2 • Gala',
+    name: 'Sufi & Reception',
+    note: 'Candlelit Sufi mehfils, vintage ghazal maestros & bilingual celebration anchors.',
+  },
 ];
 
 const WEDDING_CITIES = [
@@ -464,23 +487,114 @@ export default function WeddingsExperience({
   return (
     <main className="wed-page">
       {/* ====================================================================
-          1. CINEMATIC LUXURY HERO + INTERACTIVE FILTER BAR
+          ANIMATED INDIAN SHADI PALACE BACKDROP (ROTATING MANDALAS & DIYAS)
          ==================================================================== */}
-      <section className="wed-hero" aria-label="Luxury Wedding Entertainment Hero">
+      <div className="wed-ambient-canvas" aria-hidden="true">
+        <div className="wed-palace-aura wed-aura-top" />
+        <div className="wed-palace-aura wed-aura-bottom" />
+
+        {/* Central Rotating Indian Mandala */}
+        <div className="wed-mandala-stage">
+          <svg
+            viewBox="0 0 400 400"
+            fill="none"
+            className="wed-mandala-outer"
+          >
+            <circle cx="200" cy="200" r="188" stroke="currentColor" strokeWidth="1" strokeDasharray="6 8" />
+            <circle cx="200" cy="200" r="158" stroke="currentColor" strokeWidth="1.2" />
+            <circle cx="200" cy="200" r="122" stroke="currentColor" strokeWidth="0.9" strokeDasharray="4 6" />
+            <circle cx="200" cy="200" r="78" stroke="currentColor" strokeWidth="1.2" />
+            {Array.from({ length: 16 }).map((_, idx) => {
+              const angle = idx * 22.5;
+              return (
+                <g key={idx} transform={`rotate(${angle} 200 200)`}>
+                  <path
+                    d="M200 18 C212 52 212 88 200 116 C188 88 188 52 200 18 Z"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                  />
+                  <circle cx="200" cy="30" r="3" fill="currentColor" />
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        {/* Secondary Side Mandala */}
+        <svg viewBox="0 0 300 300" fill="none" className="wed-mandala-side">
+          <circle cx="150" cy="150" r="140" stroke="currentColor" strokeWidth="1" strokeDasharray="5 7" />
+          <circle cx="150" cy="150" r="102" stroke="currentColor" strokeWidth="1.1" />
+          {Array.from({ length: 12 }).map((_, idx) => (
+            <path
+              key={idx}
+              transform={`rotate(${idx * 30} 150 150)`}
+              d="M150 22 C160 52 160 80 150 105 C140 80 140 52 150 22 Z"
+              stroke="currentColor"
+              strokeWidth="1"
+            />
+          ))}
+        </svg>
+
+        {/* Rising Candlelit Diya / Genda Phool Sparks */}
+        <div className="wed-diya-sparks">
+          <span className="wed-spark wed-spark-1" />
+          <span className="wed-spark wed-spark-2" />
+          <span className="wed-spark wed-spark-3" />
+          <span className="wed-spark wed-spark-4" />
+          <span className="wed-spark wed-spark-5" />
+          <span className="wed-spark wed-spark-6" />
+          <span className="wed-spark wed-spark-7" />
+          <span className="wed-spark wed-spark-8" />
+        </div>
+      </div>
+
+      {/* ====================================================================
+          1. CINEMATIC INDIAN SHADI HERO + ANIMATED STAGE LAYER
+         ==================================================================== */}
+      <section className="wed-hero" aria-label="Luxury Indian Shadi Entertainment Hero">
+        <div className="wed-hero-video-layer" aria-hidden="true">
+          <video
+            className="wed-hero-bg-video"
+            src="/videos/terrace_sundowner_jam.mp4"
+            poster="/posters/wedding_band_original.webp"
+            autoPlay
+            muted
+            loop
+            playsInline
+          />
+          <div className="wed-hero-video-veil" />
+        </div>
+
         <div className="wed-container">
           <div className="wed-hero-inner">
+            {/* Traditional Indian Scalloped Toran Arch Accent */}
+            <svg viewBox="0 0 520 36" fill="none" className="wed-toran-ornament" aria-hidden="true">
+              <path
+                d="M10 8 Q70 30 135 12 Q200 32 260 10 Q320 32 385 12 Q450 30 510 8"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <circle cx="135" cy="14" r="4" fill="currentColor" />
+              <circle cx="260" cy="12" r="5" fill="currentColor" />
+              <circle cx="385" cy="14" r="4" fill="currentColor" />
+              <circle cx="72" cy="21" r="2.5" fill="var(--color-coral)" />
+              <circle cx="198" cy="21" r="2.5" fill="var(--color-coral)" />
+              <circle cx="322" cy="21" r="2.5" fill="var(--color-coral)" />
+              <circle cx="448" cy="21" r="2.5" fill="var(--color-coral)" />
+            </svg>
+
             <div className="wed-trust-pill">
               <span className="wed-trust-dot" aria-hidden="true" />
-              <span>500+ Verified Wedding Artists • Pan-India Concierge</span>
+              <span>Shadi &amp; Sangeet Special • 500+ Verified Indian Wedding Artists</span>
             </div>
 
             <h1 className="wed-hero-title">
-              Unforgettable Live Music for Your{' '}
-              <span className="wed-hero-accent">Royal Wedding</span>
+              Royal Live Music for Your{' '}
+              <span className="wed-hero-accent">Grand Indian Shadi</span>
             </h1>
 
             <p className="wed-hero-subtitle">
-              From candlelit Sufi Mehfils and sundowner Mehendi jams to headline Sangeet bands and celebrity DJs — book vetted wedding performers directly with zero agency markup and a 100% Artist Arrival Guarantee.
+              From sunlit Haldi-Mehendi folk &amp; acoustic sets to candlelit Sufi Mehfils, grand Sangeet bands, and Varmala flute symphonies — curate every Indian wedding ritual directly with 0% agency commission.
             </p>
 
             <div className="wed-hero-actions">
@@ -589,7 +703,7 @@ export default function WeddingsExperience({
             </div>
           </div>
 
-          <div className="wed-bento-grid">
+            <div className="wed-bento-grid">
             {CURATED_FORMATS.map((fmt) => {
               const Icon = fmt.icon;
               const isHighlighted = activeShowcaseId === fmt.id;
@@ -619,6 +733,17 @@ export default function WeddingsExperience({
                 </button>
               );
             })}
+          </div>
+
+          {/* 4-Step Shadi Ritual Soundtrack Timeline */}
+          <div className="wed-ritual-strip" aria-label="Indian wedding ceremony music flow">
+            {SHADI_RITUAL_TIMELINE.map((step) => (
+              <div key={step.name} className="wed-ritual-step">
+                <span className="wed-ritual-time">{step.time}</span>
+                <h3 className="wed-ritual-name">{step.name}</h3>
+                <p className="wed-ritual-note">{step.note}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
