@@ -171,28 +171,6 @@ export default function SEODynamicContent({ category, city, overviewHtml, faqs, 
           </section>
         )}
 
-        {/* Related Searches */}
-        {relatedLinks && relatedLinks.length > 0 && (
-          <section className="seo-related-wrap">
-            <h2 className="seo-related-title">
-              Popular Entertainment Searches in {city}
-            </h2>
-            <div className="seo-related-pills">
-              {relatedLinks.map((link, idx) => (
-                <Link 
-                  key={idx} 
-                  href={link.url} 
-                  prefetch={false}
-                  className="seo-related-chip"
-                >
-                  <span className="seo-chip-dot" />
-                  <span>{link.title}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
       </div>
     </div>
   );

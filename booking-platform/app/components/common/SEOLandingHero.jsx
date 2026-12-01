@@ -1389,7 +1389,6 @@ export default function SEOLandingHero({
           <div className="seo-top-artists-section">
             <div className="seo-section-head-v2">
               <div>
-                <span className="badge">👑 TOP 5 CURATED PERFORMERS</span>
                 <h2>Top 5 Verified {category}s for {city}</h2>
                 <p>Browse verified live performer profiles, authentic stage photos & client ratings.</p>
               </div>
@@ -1804,7 +1803,6 @@ export default function SEOLandingHero({
         <div id="pricing" className="seo-pricing-guide-section">
           <div className="seo-section-head-v2" style={{ textAlign: 'center', justifyContent: 'center' }}>
             <div>
-              <span className="badge">✨ TRANSPARENT PRICING PACKAGES</span>
               <h2><span className="lux-gold-gradient">{isSufi ? 'Sufi Singer' : effectiveIsDJ ? 'DJ' : category} Pricing Packages</span> in {city}</h2>
               <p>Direct artist fees with zero middleman charges. Select a package to lock your date &amp; check live availability.</p>
             </div>
@@ -1890,10 +1888,6 @@ export default function SEOLandingHero({
             <form onSubmit={handleInlineSubmit} className="seo-concierge-form">
               <div className="seo-booking-header">
                 <div className="seo-booking-title-group">
-                  <div className="seo-booking-eyebrow">
-                    <span className="seo-pulse-dot-green" />
-                    <span>VIP CONCIERGE • 5-MIN FAST RESPONSE</span>
-                  </div>
                   <h3 className="seo-booking-title">
                     Get Instant <span className="lux-gold-gradient">{category} Price List</span> &amp; Availability in {city}
                   </h3>
