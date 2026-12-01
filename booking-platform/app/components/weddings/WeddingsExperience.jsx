@@ -14,15 +14,12 @@ import {
   Check,
   Phone,
   ArrowRight,
-  ChevronDown,
-  Menu,
   X,
   Users,
   Music,
   Volume2,
   Sliders,
 } from 'lucide-react';
-import BrandMark from '@/app/components/common/BrandMark';
 import VideoModal from '@/app/components/home/VideoModal';
 import { bookingService } from '@/app/services/bookingService';
 import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
@@ -46,14 +43,6 @@ const WEDDING_CITIES = [
   'Patna / Bihar',
   'Goa',
   'Destination',
-];
-
-const GENRE_DROPDOWN_ITEMS = [
-  { label: 'Sufi & Qawwali Ensembles', vibe: 'Sufi', tab: 'sufi' },
-  { label: 'Bollywood Sangeet Bands', vibe: 'High-Energy Bollywood', tab: 'sangeet' },
-  { label: 'Haldi & Mehendi Folk Singers', vibe: 'Folk & Traditional', tab: 'mehendi' },
-  { label: 'Acoustic & Cocktail Vocalists', vibe: 'Acoustic', tab: 'mehendi' },
-  { label: 'Celebrity Wedding Performers', vibe: 'Celebrity', tab: 'sangeet' },
 ];
 
 const RITUAL_EXPLORER_DATA = [
@@ -233,9 +222,6 @@ function matchesArtistFilters(artist, ceremonyTab, cityFilter, vibeTag) {
 }
 
 export default function WeddingsExperience({ initialArtists = [], stageReels = [] }) {
-  const [genreDropdownOpen, setGenreDropdownOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   // Interactive Filters (Hero Dock + Roster Vibe)
   const [activeCeremonyTab, setActiveCeremonyTab] = useState('all');
   const [selectedCity, setSelectedCity] = useState('Delhi-NCR');
@@ -276,7 +262,6 @@ export default function WeddingsExperience({ initialArtists = [], stageReels = [
   const rosterRef = useRef(null);
   const estimatorRef = useRef(null);
   const storiesRef = useRef(null);
-  const dropdownRef = useRef(null);
 
   const activeRitual = useMemo(
     () => RITUAL_EXPLORER_DATA.find((r) => r.id === activeRitualId) || RITUAL_EXPLORER_DATA[0],
@@ -303,17 +288,6 @@ export default function WeddingsExperience({ initialArtists = [], stageReels = [
         audioCtxRef.current.close().catch(() => {});
       }
     };
-  }, []);
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    const handleOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setGenreDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
   // Lock body scroll when 2-step modal is open
@@ -506,203 +480,156 @@ export default function WeddingsExperience({ initialArtists = [], stageReels = [
   return (
     <div className="wed-page">
       {/* ====================================================================
-          4% SACRED MANDALA & LOTUS ROTATING BACKGROUND WATERMARK
+          ROYAL PALACE JAALI, LOTUS MANDALA & FLOATING DIYA EMBERS BACKDROP
          ==================================================================== */}
       <div className="wed-mandala-backdrop" aria-hidden="true">
+        {/* Seamless Royal Jaali / Palace Trellis Texture */}
+        <svg className="wed-jaali-pattern" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="wed-royal-jaali" width="96" height="96" patternUnits="userSpaceOnUse">
+              <path
+                d="M48 4 C64 22 74 32 92 48 C74 64 64 74 48 92 C32 74 22 64 4 48 C22 32 32 22 48 4 Z"
+                fill="none"
+                stroke="#E8B954"
+                strokeWidth="0.7"
+                strokeOpacity="0.4"
+              />
+              <path
+                d="M48 20 C58 32 64 38 76 48 C64 58 58 64 48 76 C38 64 32 58 20 48 C32 38 38 32 48 20 Z"
+                fill="none"
+                stroke="#F6D98E"
+                strokeWidth="0.55"
+                strokeOpacity="0.3"
+              />
+              <circle cx="48" cy="48" r="3" fill="#E8B954" fillOpacity="0.35" />
+              <circle cx="0" cy="0" r="2" fill="#E85D56" fillOpacity="0.3" />
+              <circle cx="96" cy="0" r="2" fill="#E85D56" fillOpacity="0.3" />
+              <circle cx="0" cy="96" r="2" fill="#E85D56" fillOpacity="0.3" />
+              <circle cx="96" cy="96" r="2" fill="#E85D56" fillOpacity="0.3" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#wed-royal-jaali)" />
+        </svg>
+
+        <div className="wed-ambient-glow-top" />
+        <div className="wed-ambient-glow-stage" />
+
         <div className="wed-mandala-watermark">
           <svg viewBox="0 0 400 400" fill="none" className="wed-mandala-spin">
-            <circle cx="200" cy="200" r="190" stroke="currentColor" strokeWidth="1" strokeDasharray="6 8" />
-            <circle cx="200" cy="200" r="154" stroke="currentColor" strokeWidth="1.2" />
-            <circle cx="200" cy="200" r="112" stroke="currentColor" strokeWidth="0.9" strokeDasharray="4 5" />
-            <circle cx="200" cy="200" r="70" stroke="currentColor" strokeWidth="1.2" />
+            <defs>
+              <radialGradient id="wedMandalaStroke" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#F6D98E" stopOpacity="0.95" />
+                <stop offset="65%" stopColor="#E8B954" stopOpacity="0.6" />
+                <stop offset="100%" stopColor="#E85D56" stopOpacity="0.25" />
+              </radialGradient>
+            </defs>
+            <circle cx="200" cy="200" r="192" stroke="url(#wedMandalaStroke)" strokeWidth="1.2" strokeDasharray="6 7" />
+            <circle cx="200" cy="200" r="168" stroke="url(#wedMandalaStroke)" strokeWidth="0.8" />
+            <circle cx="200" cy="200" r="144" stroke="url(#wedMandalaStroke)" strokeWidth="1.3" />
+            <circle cx="200" cy="200" r="106" stroke="url(#wedMandalaStroke)" strokeWidth="1" strokeDasharray="4 5" />
+            <circle cx="200" cy="200" r="66" stroke="url(#wedMandalaStroke)" strokeWidth="1.2" />
             {Array.from({ length: 16 }).map((_, idx) => (
               <g key={idx} transform={`rotate(${idx * 22.5} 200 200)`}>
                 <path
-                  d="M200 18 C214 54 214 88 200 116 C186 88 186 54 200 18 Z"
-                  stroke="currentColor"
-                  strokeWidth="1"
+                  d="M200 14 C216 52 216 88 200 118 C184 88 184 52 200 14 Z"
+                  stroke="url(#wedMandalaStroke)"
+                  strokeWidth="1.05"
                 />
-                <circle cx="200" cy="30" r="3" fill="currentColor" />
+                <path
+                  d="M200 66 C208 82 208 98 200 112 C192 98 192 82 200 66 Z"
+                  fill="#F6D98E"
+                  fillOpacity="0.12"
+                />
+                <circle cx="200" cy="26" r="3" fill="#F6D98E" fillOpacity="0.7" />
               </g>
             ))}
           </svg>
         </div>
 
         <svg viewBox="0 0 320 320" fill="none" className="wed-mandala-watermark-lower">
-          <circle cx="160" cy="160" r="148" stroke="currentColor" strokeWidth="1" strokeDasharray="5 7" />
-          <circle cx="160" cy="160" r="106" stroke="currentColor" strokeWidth="1" />
+          <circle cx="160" cy="160" r="150" stroke="currentColor" strokeWidth="1.1" strokeDasharray="5 7" />
+          <circle cx="160" cy="160" r="110" stroke="currentColor" strokeWidth="1.1" />
+          <circle cx="160" cy="160" r="68" stroke="currentColor" strokeWidth="0.9" strokeDasharray="3 5" />
           {Array.from({ length: 12 }).map((_, idx) => (
             <path
               key={idx}
               transform={`rotate(${idx * 30} 160 160)`}
-              d="M160 22 C170 52 170 84 160 110 C150 84 150 52 160 22 Z"
+              d="M160 20 C172 52 172 86 160 114 C148 86 148 52 160 20 Z"
               stroke="currentColor"
-              strokeWidth="1"
+              strokeWidth="1.05"
             />
           ))}
         </svg>
-      </div>
 
-      {/* ====================================================================
-          SECTION 1: STICKY GLASSMORPHISM NAVIGATION BAR
-         ==================================================================== */}
-      <header className="wed-nav-wrap">
-        <div className="wed-nav-inner">
-          <Link href="/" className="wed-nav-left" aria-label="Magnevents Weddings Home">
-            <div className="wed-nav-brand-row">
-              <BrandMark size="md" light={false} />
-              <span className="wed-weddings-badge">Weddings</span>
-            </div>
-          </Link>
-
-          <nav className="wed-nav-center" aria-label="Wedding page navigation">
-            <Link href="/" className="wed-nav-link">
-              Home
-            </Link>
-
-            <div className="wed-nav-dropdown-wrap" ref={dropdownRef}>
-              <button
-                type="button"
-                className="wed-nav-link"
-                aria-expanded={genreDropdownOpen}
-                onClick={() => setGenreDropdownOpen((v) => !v)}
-              >
-                <span>Artists</span>
-                <ChevronDown size={14} aria-hidden="true" />
-              </button>
-
-              {genreDropdownOpen && (
-                <div className="wed-nav-dropdown" role="menu">
-                  {GENRE_DROPDOWN_ITEMS.map((item) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      role="menuitem"
-                      className="wed-nav-dropdown-item"
-                      onClick={() => {
-                        setGenreDropdownOpen(false);
-                        setActiveCeremonyTab(item.tab);
-                        setSelectedVibeTag(item.vibe);
-                        rosterRef.current?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                  <Link href="/artists" className="wed-nav-dropdown-item" style={{ textDecoration: 'none' }}>
-                    View Full Artist Directory →
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            <Link href="/ai-search" className="wed-ai-pill-btn">
-              <Sparkles size={14} aria-hidden="true" />
-              <span>AI Artist Match</span>
-            </Link>
-
-            <button
-              type="button"
-              className="wed-nav-link"
-              onClick={() => estimatorRef.current?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              Pricing
-            </button>
-
-            <button
-              type="button"
-              className="wed-nav-link"
-              onClick={() => storiesRef.current?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              Real Weddings
-            </button>
-          </nav>
-
-          <div className="wed-nav-right">
-            <button
-              type="button"
-              className="wed-ghost-btn"
-              onClick={() => openQuickModal()}
-            >
-              Contact Us
-            </button>
-            <a
-              href="https://artists.magnevents.in/register"
-              className="wed-coral-btn wed-coral-pill"
-            >
-              Are you an Artist?
-            </a>
-            <button
-              type="button"
-              className="wed-mobile-menu-toggle"
-              aria-label="Toggle wedding navigation menu"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-            >
-              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
-            </button>
-          </div>
+        {/* Subtle Floating Diya & Gold Sparkle Bokeh Orbs */}
+        <div className="wed-embers-layer">
+          <span className="wed-ember is-1" />
+          <span className="wed-ember is-2" />
+          <span className="wed-ember is-3" />
+          <span className="wed-ember is-4" />
+          <span className="wed-ember is-5" />
+          <span className="wed-ember is-6" />
+          <span className="wed-ember is-7" />
+          <span className="wed-ember is-8" />
         </div>
-
-        {mobileMenuOpen && (
-          <div className="wed-mobile-drawer">
-            <Link href="/" className="wed-nav-link" onClick={() => setMobileMenuOpen(false)}>
-              Home
-            </Link>
-            <Link href="/artists" className="wed-nav-link" onClick={() => setMobileMenuOpen(false)}>
-              All Artists Directory
-            </Link>
-            <Link href="/ai-search" className="wed-ai-pill-btn" onClick={() => setMobileMenuOpen(false)}>
-              <Sparkles size={14} aria-hidden="true" />
-              <span>AI Artist Match</span>
-            </Link>
-            <button
-              type="button"
-              className="wed-nav-link"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                estimatorRef.current?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              2-Day Pricing Estimator
-            </button>
-            <button
-              type="button"
-              className="wed-coral-btn"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                openQuickModal();
-              }}
-            >
-              Contact Wedding Curator
-            </button>
-          </div>
-        )}
-      </header>
+      </div>
 
       {/* ====================================================================
           SECTION 2: CINEMATIC HERO + TORAN GARLAND + STAGE BENTO + DOCK
          ==================================================================== */}
       <section className="wed-hero" aria-label="Royal Indian Wedding Entertainment">
-        {/* Delicate Marigold & Brass Bell Toran Garland SVG */}
-        <div className="wed-toran-strip" aria-hidden="true">
-          <svg viewBox="0 0 1140 48" fill="none" className="wed-toran-svg">
+        {/* Ornate Architectural Palace Jharokha Silhouette Accent */}
+        <div className="wed-palace-jharokha-bg" aria-hidden="true">
+          <svg viewBox="0 0 1200 540" fill="none" preserveAspectRatio="xMidYMin slice">
             <path
-              d="M12 8 Q102 36 190 10 Q285 36 380 10 Q475 36 570 10 Q665 36 760 10 Q855 36 950 10 Q1045 36 1128 8"
+              d="M40 540 L40 210 Q40 125 145 78 Q175 64 195 44 Q215 64 245 78 Q350 125 350 210 L350 540"
+              stroke="#E8B954"
+              strokeWidth="1.1"
+              strokeOpacity="0.12"
+            />
+            <path
+              d="M850 540 L850 210 Q850 125 955 78 Q985 64 1005 44 Q1025 64 1055 78 Q1160 125 1160 210 L1160 540"
+              stroke="#E8B954"
+              strokeWidth="1.1"
+              strokeOpacity="0.12"
+            />
+          </svg>
+        </div>
+
+        {/* Rich Double-Scalloped Marigold, Mango Leaf & Brass Temple Bell Toran */}
+        <div className="wed-toran-strip" aria-hidden="true">
+          <svg viewBox="0 0 1140 62" fill="none" className="wed-toran-svg">
+            <path
+              d="M12 8 Q102 42 190 10 Q285 42 380 10 Q475 42 570 10 Q665 42 760 10 Q855 42 950 10 Q1045 42 1128 8"
               stroke="currentColor"
-              strokeWidth="1.4"
-              strokeOpacity="0.65"
+              strokeWidth="1.6"
+              strokeOpacity="0.72"
+            />
+            <path
+              d="M12 12 Q102 48 190 14 Q285 48 380 14 Q475 48 570 14 Q665 48 760 14 Q855 48 950 14 Q1045 48 1128 12"
+              stroke="#F59E0B"
+              strokeWidth="1"
+              strokeOpacity="0.42"
+              strokeDasharray="3 4"
             />
             {[102, 285, 475, 665, 855, 1045].map((cx) => (
               <g key={cx}>
-                <circle cx={cx} cy="24" r="4.5" fill="#F59E0B" fillOpacity="0.82" />
-                <path d={`M${cx - 3.5} 30 L${cx + 3.5} 30 L${cx + 5} 37 L${cx - 5} 37 Z`} fill="currentColor" fillOpacity="0.78" />
-                <circle cx={cx} cy="39" r="1.5" fill="#E85D56" />
+                {/* Mango leaf pair + glowing Marigold flower */}
+                <path d={`M${cx} 25 C${cx - 8} 18 ${cx - 14} 22 ${cx - 10} 29 Z`} fill="#10B981" fillOpacity="0.55" />
+                <path d={`M${cx} 25 C${cx + 8} 18 ${cx + 14} 22 ${cx + 10} 29 Z`} fill="#10B981" fillOpacity="0.55" />
+                <circle cx={cx} cy="27" r="6.5" fill="#F59E0B" fillOpacity="0.9" />
+                <circle cx={cx} cy="27" r="3.2" fill="#F6D98E" />
+                {/* Brass temple bell */}
+                <path d={`M${cx - 4.5} 35 L${cx + 4.5} 35 L${cx + 6.5} 45 L${cx - 6.5} 45 Z`} fill="currentColor" fillOpacity="0.88" />
+                <circle cx={cx} cy="48" r="2" fill="#E85D56" />
               </g>
             ))}
             {[190, 380, 570, 760, 950].map((cx) => (
               <g key={cx}>
-                <circle cx={cx} cy="11" r="4" fill="currentColor" />
-                <circle cx={cx} cy="19" r="2.2" fill="#E85D56" />
+                <circle cx={cx} cy="12" r="5" fill="#F6D98E" fillOpacity="0.9" />
+                <circle cx={cx} cy="12" r="2.2" fill="#E85D56" />
+                <line x1={cx} y1="17" x2={cx} y2="27" stroke="currentColor" strokeWidth="1" strokeOpacity="0.7" />
+                <circle cx={cx} cy="29" r="2.6" fill="#E85D56" fillOpacity="0.92" />
               </g>
             ))}
           </svg>
@@ -724,6 +651,32 @@ export default function WeddingsExperience({ initialArtists = [], stageReels = [
               <p className="wed-hero-sub">
                 From sunlit Haldi-Mehendi folk &amp; acoustic sets to candlelit Sufi Mehfils, roaring Baraat dhol ensembles, and Varmala flute symphonies—book verified artists directly.
               </p>
+
+              <div className="wed-hero-cta-row">
+                <button
+                  type="button"
+                  className="wed-coral-btn wed-hero-cta-primary"
+                  onClick={() =>
+                    openQuickModal({
+                      ceremony:
+                        HERO_DOCK_TABS.find((t) => t.id === activeCeremonyTab)?.label ||
+                        'Sangeet & Cocktail',
+                      city: selectedCity,
+                      date: weddingDate,
+                    })
+                  }
+                >
+                  <span>Check Wedding Availability →</span>
+                </button>
+                <button
+                  type="button"
+                  className="wed-ghost-btn wed-hero-cta-secondary"
+                  onClick={() => rosterRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                >
+                  <Sparkles size={15} color="#F6D98E" aria-hidden="true" />
+                  <span>Explore Verified Artists</span>
+                </button>
+              </div>
 
               <div className="wed-hero-stats-inline">
                 <span className="wed-mini-stat-pill">
