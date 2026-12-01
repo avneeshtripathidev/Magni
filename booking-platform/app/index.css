@@ -77,6 +77,15 @@ body.modal-open {
   -webkit-overflow-scrolling: auto !important;
 }
 
+/* Scrollbar-free horizontal swipe utility */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* 🚫 BULLETPROOF VIEWPORT & CONTAINER SCROLLBAR HIDING (SLIDER BAR REMOVAL) */
 html, body, #__next, #root, [data-reactroot], * {
   scrollbar-width: none !important;
