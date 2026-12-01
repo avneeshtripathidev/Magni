@@ -2,20 +2,9 @@ import { redirect } from 'next/navigation';
 
 export const revalidate = 86400; // Cache at Edge CDN for 24 hours
 
-// Prerender primary category & city hubs at build time
+// Redirects to canonical /[category]-in-[city] on first hit via Edge ISR
 export async function generateStaticParams() {
-  return [
-    { category: 'singers', city: 'delhi' },
-    { category: 'djs', city: 'delhi' },
-    { category: 'live-bands', city: 'delhi' },
-    { category: 'singers', city: 'mumbai' },
-    { category: 'djs', city: 'mumbai' },
-    { category: 'live-bands', city: 'mumbai' },
-    { category: 'singers', city: 'bengaluru' },
-    { category: 'singers', city: 'lucknow' },
-    { category: 'singers', city: 'chandigarh' },
-    { category: 'singers', city: 'jaipur' },
-  ];
+  return [];
 }
 
 function formatCategory(rawCategory) {

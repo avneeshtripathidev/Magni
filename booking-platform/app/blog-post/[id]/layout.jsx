@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 export const revalidate = 86400; // Cache blog pages at Edge CDN for 24 hours
 
 export function generateStaticParams() {
-  return (defaultBlogs || []).map((b) => ({ id: b.slug || b.id })).filter((x) => Boolean(x.id));
+  return [];
 }
 
 const getCachedBlog = cache(async (normalizedId) => {

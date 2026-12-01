@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/generate_sitemap_xml.mjs",
+    "prebuild": "node -e \"if(!require('fs').existsSync('public/sitemaps/sitemap-index.xml')){require('child_process').execSync('node scripts/generate_sitemap_xml.mjs',{stdio:'inherit'})}\"",
     "build": "next build",
     "generate:sitemap": "node scripts/generate_sitemap_xml.mjs",
     "start": "next start",

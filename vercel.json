@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "if [ -d \"booking-platform\" ]; then cd booking-platform; fi && npm install",
-  "buildCommand": "if [ -d \"booking-platform\" ]; then cd booking-platform && npm run build && (cp -r .next .. 2>/dev/null || true); else npm run build; fi",
+  "installCommand": "if [ -d \"booking-platform\" ]; then cd booking-platform; fi && (npm ci --prefer-offline --no-audit --no-fund || npm install --prefer-offline --no-audit --no-fund)",
+  "buildCommand": "if [ -d \"booking-platform\" ]; then cd booking-platform && npm run build && rm -rf ../.next && mkdir -p ../.next && (tar --exclude=cache -cf - -C .next . | tar -xf - -C ../.next); else npm run build; fi",
   "crons": [
     {
       "path": "/api/cron/daily-report",

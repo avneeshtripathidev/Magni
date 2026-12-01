@@ -18,28 +18,9 @@ const getCachedArtist = cache(async (decodedId) => {
   }
 });
 
-// Pre-render live artist profile shells at build time for 0ms runtime CPU
+// Use on-demand Edge ISR (revalidate = 86400) so deploys don't rebuild 30+ artist DB shells every push
 export async function generateStaticParams() {
-  try {
-    const { data } = await supabase
-      .from('artists')
-      .select('id, name, alias, artist_no')
-      .eq('is_live', true)
-      .limit(100);
-    if (!data || data.length === 0) return [];
-    const seen = new Set();
-    const paramsList = [];
-    for (const artist of data) {
-      const slug = getCanonicalArtistSlug(artist);
-      if (slug && !seen.has(slug)) {
-        seen.add(slug);
-        paramsList.push({ id: slug });
-      }
-    }
-    return paramsList;
-  } catch (err) {
-    return [];
-  }
+  return [];
 }
 
 export async function generateMetadata({ params }) {
