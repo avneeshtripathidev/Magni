@@ -452,7 +452,7 @@ function AISearchContent() {
                       <span className="lux-ai-slider-badge-zero">0% Markup</span>
                     </div>
 
-                    {/* Two Explicit Action Options: Book for ₹99 & View Details */}
+                    {/* Two Explicit Action Options: Book Artist & View Details */}
                     <div className="lux-ai-slider-actions">
                       <button
                         type="button"

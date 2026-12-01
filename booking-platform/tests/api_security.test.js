@@ -1,23 +1,12 @@
 /**
- * MAGNEVENTS BACKEND API, PAYMENT & SECURITY AUTOMATED TEST SUITE
- * Tests Phase 4 (C, D, F): Razorpay HMAC SHA256 Verification, XSS Sanitization,
- * Lead Deduplication, and API Endpoint Resiliency
+ * MAGNEVENTS BACKEND API & SECURITY AUTOMATED TEST SUITE
+ * Tests XSS Sanitization, Lead Deduplication, and API Endpoint Resiliency
  */
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert');
-const crypto = require('crypto');
 
-// 1. Razorpay Signature Verification Engine
-function verifyRazorpaySignature(orderId, paymentId, signature, secret) {
-  if (!orderId || !paymentId || !signature || !secret) return false;
-  const hmac = crypto.createHmac('sha256', secret);
-  hmac.update(`${orderId}|${paymentId}`);
-  const expectedSignature = hmac.digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(signature, 'utf8'), Buffer.from(expectedSignature, 'utf8'));
-}
-
-// 2. Input Sanitization Engine (Protection against XSS / Injection)
+// 1. Input Sanitization Engine (Protection against XSS / Injection)
 function sanitizeInput(str) {
   if (typeof str !== 'string') return '';
   return str
@@ -26,7 +15,7 @@ function sanitizeInput(str) {
     .trim();
 }
 
-// 3. Rate-Limiting & Deduplication Map
+// 2. Rate-Limiting & Deduplication Map
 class LeadSubmissionDeduplicator {
   constructor(cooldownMs = 5000) {
     this.cooldownMs = cooldownMs;
@@ -47,45 +36,7 @@ class LeadSubmissionDeduplicator {
   }
 }
 
-describe('Backend API, Payment & Security Assurance', () => {
-
-  describe('Razorpay Advance Payment Signature Verification (Phase 4D)', () => {
-    const TEST_KEY_SECRET = 'test_secret_998877665544332211';
-    const TEST_ORDER_ID = 'order_DA9876543210';
-    const TEST_PAYMENT_ID = 'pay_PZ1234567890';
-
-    // Generate valid test signature
-    const hmac = crypto.createHmac('sha256', TEST_KEY_SECRET);
-    hmac.update(`${TEST_ORDER_ID}|${TEST_PAYMENT_ID}`);
-    const validSignature = hmac.digest('hex');
-
-    it('should successfully verify a genuine Razorpay payment signature', () => {
-      const isValid = verifyRazorpaySignature(TEST_ORDER_ID, TEST_PAYMENT_ID, validSignature, TEST_KEY_SECRET);
-      assert.strictEqual(isValid, true);
-    });
-
-    it('should reject a tampered / spoofed payment signature', () => {
-      const spoofedSignature = 'a'.repeat(64);
-      let isValid = false;
-      try {
-        isValid = verifyRazorpaySignature(TEST_ORDER_ID, TEST_PAYMENT_ID, spoofedSignature, TEST_KEY_SECRET);
-      } catch (e) {
-        isValid = false;
-      }
-      assert.strictEqual(isValid, false);
-    });
-
-    it('should reject mismatched order ID or payment ID', () => {
-      const mismatchedOrder = 'order_DIFFERENT_999';
-      let isValid = false;
-      try {
-        isValid = verifyRazorpaySignature(mismatchedOrder, TEST_PAYMENT_ID, validSignature, TEST_KEY_SECRET);
-      } catch (e) {
-        isValid = false;
-      }
-      assert.strictEqual(isValid, false);
-    });
-  });
+describe('Backend API & Security Assurance', () => {
 
   describe('Input Sanitization & Security Safeguards (Phase 4F)', () => {
     it('should neutralize XSS attack vectors from user form input', () => {

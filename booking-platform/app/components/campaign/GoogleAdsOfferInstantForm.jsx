@@ -74,7 +74,6 @@ export default function GoogleAdsOfferInstantForm() {
         referenceCode: referenceCode || extraMeta.referenceCode || null,
         metadata: {
           couponCode: 'DIW100',
-          dateLockFee: 2499,
           budgetAmount: formData.budgetAmount,
           ...extraMeta
         },
@@ -317,11 +316,9 @@ export default function GoogleAdsOfferInstantForm() {
         campaignId: isPaidAd ? (attribution.campaign_id || attribution.utm_campaign || 'google_paid_ads') : null,
         campaignName: isPaidAd ? (attribution.campaign_name || attribution.utm_campaign || 'Google Ads Search Campaign') : null,
         appliedCoupon: 'FIRST15',
-        dateLockAmount: 2499,
         discountPercent: savings.pct,
         discountAmount: savings.discountAmt,
         finalBookingValue: savings.finalAmt,
-        paymentStatus: 'unpaid',
         gclid: isPaidAd ? (attribution.gclid || null) : null,
         gbraid: isPaidAd ? (attribution.gbraid || null) : null,
         wbraid: isPaidAd ? (attribution.wbraid || null) : null,

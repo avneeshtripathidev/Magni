@@ -1038,7 +1038,7 @@ export default function CampaignAnalyticsPage() {
           <div className="mt-2">
             <div className="text-2xl font-bold text-amber-700">₹{metrics.totalRevenue.toLocaleString('en-IN')}</div>
             <div className="text-[11px] text-slate-500 mt-0.5">
-              Secured in Razorpay
+              Direct booking value
             </div>
           </div>
         </div>
@@ -1191,7 +1191,7 @@ export default function CampaignAnalyticsPage() {
                       <td className="p-3 text-slate-600">
                         {idx < 3 && 'Ad targeting & high-converting headline copy'}
                         {idx >= 3 && idx < 6 && 'Frictionless mobile form with essential fields'}
-                        {idx >= 6 && '₹2,xxx advance date lock with Razorpay integration'}
+                        {idx >= 6 && 'Direct WhatsApp & booking team confirmation'}
                       </td>
                     </tr>
                   ))}

@@ -197,16 +197,16 @@ export default {
     responseHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     responseHeaders.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), browsing-topics=()');
     
-    // Content-Security-Policy: Allow trusted APIs (Supabase, Cloudflare R2, Google Analytics/Ads, Razorpay)
+    // Content-Security-Policy: Allow trusted APIs (Supabase, Cloudflare R2, Google Analytics/Ads)
     const csp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://checkout.razorpay.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https: https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev https://ecwaqfsjajeidhslybdi.supabase.co https://images.unsplash.com",
       "media-src 'self' blob: https: https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev https://customer-placeholder.cloudflarestream.com",
-      "connect-src 'self' https://ecwaqfsjajeidhslybdi.supabase.co https://api.groq.com https://www.google-analytics.com https://api.razorpay.com wss://ecwaqfsjajeidhslybdi.supabase.co",
-      "frame-src 'self' https://api.razorpay.com https://www.youtube.com",
+      "connect-src 'self' https://ecwaqfsjajeidhslybdi.supabase.co https://api.groq.com https://www.google-analytics.com wss://ecwaqfsjajeidhslybdi.supabase.co",
+      "frame-src 'self' https://www.youtube.com",
       "base-uri 'self'",
       "form-action 'self'",
       "frame-ancestors 'self'",

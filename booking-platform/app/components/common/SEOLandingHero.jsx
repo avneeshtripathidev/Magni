@@ -735,7 +735,7 @@ export default function SEOLandingHero({
           </div>
         </div>
 
-        {/* Hero Header & Title / Split Layout with Right-Side ₹99 Form */}
+        {/* Hero Header & Title / Split Layout with Right-Side Booking Form */}
         {isSpecialTokenPage ? (
           <div className="seo-hero-split-wrap">
             {/* Left Column: Heading, Subtitle & Event Category Pills */}
