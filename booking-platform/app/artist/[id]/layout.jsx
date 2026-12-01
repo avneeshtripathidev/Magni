@@ -1,7 +1,46 @@
+import { cache } from 'react';
 import { supabase } from '@database/connection/supabase';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
 import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import { permanentRedirect, notFound } from 'next/navigation';
+
+// Cache artist profiles via Edge ISR for 24 hours - eliminates repeated Fluid Compute execution
+export const revalidate = 86400;
+
+const ARTIST_LAYOUT_COLUMNS = 'id, name, alias, bio, artist_images(image_url), category, city, rating, successful_bookings, price_min, artist_no, is_live';
+
+const getCachedArtist = cache(async (decodedId) => {
+  try {
+    return await findArtistBySlugOrId(supabase, decodedId, ARTIST_LAYOUT_COLUMNS);
+  } catch (err) {
+    console.error('Error in getCachedArtist:', err);
+    return null;
+  }
+});
+
+// Pre-render live artist profile shells at build time for 0ms runtime CPU
+export async function generateStaticParams() {
+  try {
+    const { data } = await supabase
+      .from('artists')
+      .select('id, name, alias, artist_no')
+      .eq('is_live', true)
+      .limit(100);
+    if (!data || data.length === 0) return [];
+    const seen = new Set();
+    const paramsList = [];
+    for (const artist of data) {
+      const slug = getCanonicalArtistSlug(artist);
+      if (slug && !seen.has(slug)) {
+        seen.add(slug);
+        paramsList.push({ id: slug });
+      }
+    }
+    return paramsList;
+  } catch (err) {
+    return [];
+  }
+}
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;
@@ -9,7 +48,7 @@ export async function generateMetadata({ params }) {
   const decodedId = decodeURIComponent(rawId).trim();
   
   try {
-    const data = await findArtistBySlugOrId(supabase, decodedId, 'name, alias, bio, artist_images(image_url), artist_no, category, city');
+    const data = await getCachedArtist(decodedId);
 
     if (!data) {
       return {
@@ -77,12 +116,7 @@ export default async function ArtistLayout({ children, params }) {
   const rawId = awaitedParams?.id || '';
   const decodedId = decodeURIComponent(rawId).trim();
   
-  let data = null;
-  try {
-    data = await findArtistBySlugOrId(supabase, decodedId, 'id, name, alias, bio, artist_images(image_url), category, city, rating, successful_bookings, price_min, artist_no, is_live');
-  } catch (err) {
-    console.error('Error in ArtistLayout findArtistBySlugOrId:', err);
-  }
+  const data = await getCachedArtist(decodedId);
 
   // True HTTP 404 if artist does not exist (Eliminates Soft 404s and redirect chains)
   if (!data) {

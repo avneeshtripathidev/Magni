@@ -98,6 +98,7 @@ export default function AllCitiesSection({
                 ) : (
                   <Link
                     href={`/ai-search?q=${encodeURIComponent(`Top verified live singers and bands in ${city.name} for event`)}`}
+                    prefetch={false}
                     className="lux-ai-city-action-btn primary"
                     rel="nofollow"
                   >
@@ -106,7 +107,7 @@ export default function AllCitiesSection({
                   </Link>
                 )}
                 
-                <Link href={`/city/${city.slug}`} className="lux-ai-city-action-btn secondary">
+                <Link href={`/city/${city.slug}`} prefetch={false} className="lux-ai-city-action-btn secondary">
                   City Hub
                 </Link>
               </div>

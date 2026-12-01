@@ -24,15 +24,29 @@ export default function Tracker() {
       return;
     }
 
-    // Skip automated headless crawlers, bots, and test runners
+    // Skip automated headless crawlers, bots, synthetic monitors, and test runners
+    const ua = window.navigator?.userAgent || '';
     if (
       window.navigator?.webdriver ||
-      /bot|crawler|spider|headless|puppeteer|selenium|lighthouse|preview/i.test(window.navigator?.userAgent || '')
+      /bot|crawler|spider|slurp|headless|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|curl|wget|python|ahrefs|semrush|mj12|bytespider|petalbot|gptbot|claudebot|bingbot|googlebot|yandex|applebot|facebookexternalhit|twitterbot|whatsapp|preview|prerender/i.test(ua)
     ) {
       return;
     }
 
     captureAndPersistGoogleAdsAttribution();
+
+    const currentFullPath = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : '');
+
+    // Deduplicate identical path views within 60s to prevent duplicate analytics pings
+    try {
+      const lastPingRaw = sessionStorage.getItem('magnevents_last_analytics_ping');
+      if (lastPingRaw) {
+        const lastPing = JSON.parse(lastPingRaw);
+        if (lastPing.path === currentFullPath && (Date.now() - lastPing.ts < 60000)) {
+          return;
+        }
+      }
+    } catch (e) {}
 
     // 1. Maintain persistent session ID across tabs/pages
     let sessionId = sessionStorage.getItem('analytics_session_id');
@@ -112,16 +126,24 @@ export default function Tracker() {
       clientLocation: cachedLocation
     };
 
-    fetch('/api/analytics', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-      keepalive: true,
-    }).catch((err) => {
-      console.warn('Analytics ping skipped:', err?.message || err);
-    });
+    const timerId = setTimeout(() => {
+      try {
+        sessionStorage.setItem('magnevents_last_analytics_ping', JSON.stringify({ path: currentFullPath, ts: Date.now() }));
+      } catch (e) {}
+
+      fetch('/api/analytics', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch((err) => {
+        console.warn('Analytics ping skipped:', err?.message || err);
+      });
+    }, 1200);
+
+    return () => clearTimeout(timerId);
 
   }, [pathname, searchParams]);
 

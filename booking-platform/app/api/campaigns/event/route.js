@@ -4,15 +4,25 @@ import { extractClientIp, extractLocality } from '@/app/utils/visitorExtractor';
 
 export const dynamic = 'force-dynamic';
 
+const BOT_UA_REGEX = /bot|crawler|spider|slurp|headless|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|ahrefs|semrush|mj12|bytespider|petalbot|gptbot|claudebot|applebot|facebookexternalhit|twitterbot|whatsapp|preview|prerender|curl|wget|python/i;
+
+let supabaseSingleton = null;
 function getSupabaseAdmin() {
+  if (supabaseSingleton) return supabaseSingleton;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
   if (!supabaseUrl || !supabaseKey) return null;
-  return createClient(supabaseUrl, supabaseKey);
+  supabaseSingleton = createClient(supabaseUrl, supabaseKey);
+  return supabaseSingleton;
 }
 
 export async function POST(req) {
   try {
+    const headerUA = req.headers.get('user-agent') || '';
+    if (!headerUA || headerUA.includes('HeadlessChrome') || BOT_UA_REGEX.test(headerUA)) {
+      return NextResponse.json({ success: true, skipped: true });
+    }
+
     const data = await req.json().catch(() => ({}));
     const {
       eventName,

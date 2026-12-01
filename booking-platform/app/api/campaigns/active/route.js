@@ -3,12 +3,24 @@ import { createClient } from '@supabase/supabase-js';
 
 export const dynamic = 'force-dynamic';
 
+const CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+  'Vercel-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+  'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+};
+
+let supabaseSingleton = null;
 function getSupabase() {
+  if (supabaseSingleton) return supabaseSingleton;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
   if (!supabaseUrl || !supabaseKey) return null;
-  return createClient(supabaseUrl, supabaseKey);
+  supabaseSingleton = createClient(supabaseUrl, supabaseKey);
+  return supabaseSingleton;
 }
+
+let activeCampaignsCache = { data: null, ts: 0 };
+const MEMORY_TTL_MS = 5 * 60 * 1000;
 
 // Built-in resilient fallback campaigns ensuring zero downtime
 const DEFAULT_CAMPAIGNS = [
@@ -99,40 +111,51 @@ export async function GET(req) {
     const city = (searchParams.get('city') || '').toLowerCase();
     const slug = searchParams.get('slug');
 
-    const supabase = getSupabase();
+    let data = null;
+    const now = Date.now();
+    if (!slug && activeCampaignsCache.data && (now - activeCampaignsCache.ts < MEMORY_TTL_MS)) {
+      data = activeCampaignsCache.data;
+    } else {
+      const supabase = getSupabase();
+      if (supabase) {
+        try {
+          let query = supabase
+            .from('campaign_offers')
+            .select('*')
+            .eq('is_active', true);
 
-    if (supabase) {
-      try {
-        let query = supabase
-          .from('campaign_offers')
-          .select('*')
-          .eq('is_active', true);
-
-        if (slug) {
-          query = query.eq('campaign_slug', slug);
-        }
-
-        const { data, error } = await query;
-
-        if (!error && data && data.length > 0) {
-          // If utm_campaign provided, try finding matching campaign
-          if (utmCampaign) {
-            const matched = data.find(c => 
-              c.associated_utm_campaign && 
-              c.associated_utm_campaign.toLowerCase() !== 'all' &&
-              utmCampaign.includes(c.associated_utm_campaign.toLowerCase())
-            );
-            if (matched) {
-              return NextResponse.json({ success: true, campaign: matched, source: 'database_matched' });
-            }
+          if (slug) {
+            query = query.eq('campaign_slug', slug);
           }
 
-          // Return the first active campaign
-          return NextResponse.json({ success: true, campaign: data[0], source: 'database' });
+          const res = await query;
+          if (!res.error && res.data && res.data.length > 0) {
+            data = res.data;
+            if (!slug) {
+              activeCampaignsCache = { data, ts: now };
+            }
+          }
+        } catch (dbErr) {
+          console.warn('[CampaignAPI] DB query note:', dbErr.message);
         }
-      } catch (dbErr) {
-        console.warn('[CampaignAPI] DB query note:', dbErr.message);
       }
+    }
+
+    if (data && data.length > 0) {
+      // If utm_campaign provided, try finding matching campaign
+      if (utmCampaign) {
+        const matched = data.find(c => 
+          c.associated_utm_campaign && 
+          c.associated_utm_campaign.toLowerCase() !== 'all' &&
+          utmCampaign.includes(c.associated_utm_campaign.toLowerCase())
+        );
+        if (matched) {
+          return NextResponse.json({ success: true, campaign: matched, source: 'database_matched' }, { headers: CACHE_HEADERS });
+        }
+      }
+
+      // Return the first active campaign
+      return NextResponse.json({ success: true, campaign: data[0], source: 'database' }, { headers: CACHE_HEADERS });
     }
 
     // Fallback to in-memory active default campaign
@@ -145,14 +168,14 @@ export async function GET(req) {
       success: true,
       campaign: selected,
       source: 'fallback_default'
-    });
+    }, { headers: CACHE_HEADERS });
   } catch (error) {
     console.error('[CampaignAPI] Error:', error);
     return NextResponse.json({
       success: true,
       campaign: DEFAULT_CAMPAIGNS[0],
       source: 'emergency_fallback'
-    });
+    }, { headers: CACHE_HEADERS });
   }
 }
 

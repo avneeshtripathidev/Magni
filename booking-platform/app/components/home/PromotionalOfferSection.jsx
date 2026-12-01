@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { getTopAdSettings } from '@/app/services/settingsClientCache';
 import '@/app/styles/components/PromotionalOfferSection.css';
 
 export default function PromotionalOfferSection({ 
@@ -21,8 +22,7 @@ export default function PromotionalOfferSection({
       setHeadline(`Book Verified ${category} in ${city} from ₹6,9xx*!`);
       return;
     }
-    fetch('/api/settings/top-ad', { cache: 'no-store' })
-      .then(res => res.json())
+    getTopAdSettings()
       .then(data => {
         if (data && data.textDesktop) {
           setHeadline(data.textDesktop.replace(/^[🎉\s]+/, ''));

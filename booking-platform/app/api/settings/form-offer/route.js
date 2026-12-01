@@ -15,11 +15,28 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
+const getCacheHeaders = {
+  ...corsHeaders,
+  'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+  'Vercel-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+  'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+};
+
+export const revalidate = 3600;
+
+let memoryCache = { data: null, ts: 0 };
+const MEMORY_TTL_MS = 5 * 60 * 1000;
+
 export async function OPTIONS() {
   return NextResponse.json({}, { headers: corsHeaders });
 }
 
 export async function GET() {
+  const now = Date.now();
+  if (memoryCache.data && (now - memoryCache.ts < MEMORY_TTL_MS)) {
+    return NextResponse.json(memoryCache.data, { headers: getCacheHeaders });
+  }
+
   const defaultSettings = { 
     isVisible: true,
     textDesktop: "🎉 Exclusive Offer: First-time users get a special discount on their booking!",
@@ -27,7 +44,7 @@ export async function GET() {
   };
 
   if (!supabase) {
-    return NextResponse.json(defaultSettings, { headers: corsHeaders });
+    return NextResponse.json(defaultSettings, { headers: getCacheHeaders });
   }
 
   try {
@@ -38,17 +55,20 @@ export async function GET() {
       .single();
 
     if (error || !data) {
-      return NextResponse.json(defaultSettings, { headers: corsHeaders });
+      return NextResponse.json(defaultSettings, { headers: getCacheHeaders });
     }
 
-    return NextResponse.json({
+    const payload = {
       isVisible: data.is_visible,
       textDesktop: data.text_desktop || defaultSettings.textDesktop,
       textMobile: data.text_mobile || defaultSettings.textMobile
-    }, { headers: corsHeaders });
+    };
+    memoryCache = { data: payload, ts: now };
+
+    return NextResponse.json(payload, { headers: getCacheHeaders });
   } catch (err) {
     console.error('Error fetching top ad settings from Supabase:', err);
-    return NextResponse.json(defaultSettings, { headers: corsHeaders });
+    return NextResponse.json(defaultSettings, { headers: getCacheHeaders });
   }
 }
 
@@ -88,6 +108,8 @@ export async function POST(req) {
     }
 
     if (result.error) throw result.error;
+
+    memoryCache = { data: null, ts: 0 };
 
     return NextResponse.json({ 
       success: true, 

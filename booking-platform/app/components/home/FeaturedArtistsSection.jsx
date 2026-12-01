@@ -274,6 +274,7 @@ function FeaturedArtistsSection() {
               >
                 <Link
                   href={`/artist/${getCanonicalArtistSlug(artist)}`}
+                  prefetch={false}
                   target={isDesktop ? "_blank" : undefined}
                   rel={isDesktop ? "noopener noreferrer" : undefined}
                   style={{

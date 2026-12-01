@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { supabase } from '@database/connection/supabase';
 import Link from 'next/link';
@@ -11,6 +12,23 @@ import AllCitiesSection from '@/app/components/common/AllCitiesSection';
 import '../../../../seo-pages.css';
 
 export const revalidate = 86400; // Cache at Edge CDN for 24 hours
+
+export function generateStaticParams() {
+  return [];
+}
+
+const getCachedCityBlog = cache(async (decodedBlogSlug, normalizedBlogSlug) => {
+  try {
+    const { data } = await supabase
+      .from('seo_blogs')
+      .select('*, seo_cities(id, slug, name)')
+      .or(`slug.eq."${decodedBlogSlug}",slug.eq."${normalizedBlogSlug}"`)
+      .single();
+    return data || null;
+  } catch (err) {
+    return null;
+  }
+});
 
 
 function slugToName(slug) {
@@ -64,17 +82,7 @@ export async function generateMetadata({ params }) {
   const normalizedCitySlug = decodedCitySlug.toLowerCase().replace(/\s+/g, '-');
   const normalizedBlogSlug = decodedBlogSlug.toLowerCase().replace(/\s+/g, '-');
 
-  let blog = null;
-  try {
-    const { data } = await supabase
-      .from('seo_blogs')
-      .select('*, seo_cities(slug, name)')
-      .or(`slug.eq."${decodedBlogSlug}",slug.eq."${normalizedBlogSlug}"`)
-      .single();
-    blog = data;
-  } catch (err) {
-    console.error('Error fetching blog metadata:', err);
-  }
+  const blog = await getCachedCityBlog(decodedBlogSlug, normalizedBlogSlug);
 
   if (!blog) {
     return {
@@ -117,17 +125,7 @@ export default async function CityBlogPage({ params }) {
   const normalizedCitySlug = decodedCitySlug.toLowerCase().replace(/\s+/g, '-');
   const normalizedBlogSlug = decodedBlogSlug.toLowerCase().replace(/\s+/g, '-');
 
-  let blog = null;
-  try {
-    const { data } = await supabase
-      .from('seo_blogs')
-      .select('*, seo_cities(id, slug, name)')
-      .or(`slug.eq."${decodedBlogSlug}",slug.eq."${normalizedBlogSlug}"`)
-      .single();
-    blog = data;
-  } catch (err) {
-    console.error('Error in CityBlogPage query:', err);
-  }
+  const blog = await getCachedCityBlog(decodedBlogSlug, normalizedBlogSlug);
 
   if (!blog) {
     redirect('/artists');

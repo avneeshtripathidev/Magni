@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect, notFound } from 'next/navigation';
 import { supabase } from '@database/connection/supabase';
 import Link from 'next/link';
@@ -5,9 +6,23 @@ import { ChevronRight } from 'lucide-react';
 import SEOArtistsGrid from '@/app/components/common/SEOArtistsGrid';
 import { CityQuickSearch, CitySpecialistButton } from '@/app/components/city/CityQuickSearch';
 import CityHeroBookingForm from '@/app/components/city/CityHeroBookingForm';
-import { MAJOR_CITIES, getCityBySlug } from '@/app/utils/seoUrlParser';
+import { MAJOR_CITIES_SET, getCityBySlug } from '@/app/utils/seoUrlParser';
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
 import '../../seo-pages.css';
+
+const getCachedSeoCity = cache(async (normalizedCitySlug) => {
+  try {
+    const { data } = await supabase
+      .from('seo_cities')
+      .select('*')
+      .eq('slug', normalizedCitySlug)
+      .eq('is_active', true)
+      .single();
+    return data || null;
+  } catch (err) {
+    return null;
+  }
+});
 
 const DIRECTORY_CITIES = [
   { name: 'Delhi NCR', slug: 'delhi' },
@@ -66,20 +81,9 @@ export async function generateMetadata({ params }) {
   const { city_slug } = awaitedParams;
   const normalizedCitySlug = (city_slug || '').toLowerCase().trim();
 
-  let city = null;
-  try {
-    const { data } = await supabase
-      .from('seo_cities')
-      .select('*')
-      .eq('slug', normalizedCitySlug)
-      .eq('is_active', true)
-      .single();
-    city = data;
-  } catch (err) {
-    console.error('Error in city generateMetadata:', err);
-  }
+  const city = await getCachedSeoCity(normalizedCitySlug);
 
-  const isKnownCity = Boolean(city || MAJOR_CITIES.includes(normalizedCitySlug));
+  const isKnownCity = Boolean(city || MAJOR_CITIES_SET.has(normalizedCitySlug));
   if (!isKnownCity) {
     return {
       title: 'City Not Found | Magnevents',
@@ -134,21 +138,10 @@ export default async function CityLandingPage({ params }) {
     redirect(`/city/${normalizedCitySlug}`);
   }
 
-  // 1. Fetch City
-  let city = null;
-  try {
-    const { data } = await supabase
-      .from('seo_cities')
-      .select('*')
-      .eq('slug', normalizedCitySlug)
-      .eq('is_active', true)
-      .single();
-    city = data;
-  } catch (err) {
-    console.error('Error fetching city landing page data:', err);
-  }
+  // 1. Fetch City (deduplicated with generateMetadata via React cache)
+  let city = await getCachedSeoCity(normalizedCitySlug);
 
-  const isKnownCity = Boolean(city || MAJOR_CITIES.includes(normalizedCitySlug));
+  const isKnownCity = Boolean(city || MAJOR_CITIES_SET.has(normalizedCitySlug));
   if (!isKnownCity) {
     notFound();
   }

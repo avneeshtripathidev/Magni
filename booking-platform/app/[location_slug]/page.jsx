@@ -1,10 +1,14 @@
+import { cache } from 'react';
 import { permanentRedirect, notFound } from 'next/navigation';
 import SEOLandingPage from '@/app/components/common/SEOLandingPage';
 import { generateOverview, generateServices, generateFAQs, generateRelatedLinks, getCityRegionalData } from '@/app/utils/seoTemplates';
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
-import { parseLocationSlug, MAJOR_CITIES } from '@/app/utils/seoUrlParser';
+import { parseLocationSlug, MAJOR_CITIES_SET } from '@/app/utils/seoUrlParser';
 
 export const revalidate = 86400; // Cache at Edge CDN for 24 hours - instant 5ms loading
+
+const getCachedParsedSlug = cache((rawSlug) => parseLocationSlug(rawSlug));
+const getCachedRegionalData = cache((city) => getCityRegionalData(city));
 
 // Prerender top high-traffic pages at build time to eliminate serverless function execution
 export async function generateStaticParams() {
@@ -32,7 +36,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;
-  const parsed = parseLocationSlug(awaitedParams.location_slug);
+  const parsed = getCachedParsedSlug(awaitedParams.location_slug);
 
   if (!parsed.isValidKeyword) {
     return {
@@ -55,7 +59,7 @@ export async function generateMetadata({ params }) {
     canonicalSlug = canonicalSlug.replace('hire-singer-in-', 'singer-in-');
   }
 
-  const reg = getCityRegionalData(parsed.parsedCity);
+  const reg = getCachedRegionalData(parsed.parsedCity);
   const displayTitle = `Book ${parsed.formattedTitle} | ${reg.stateName !== 'India' ? reg.stateName : 'India'} | Magnevents`;
   const metaDescription = `Book verified ${parsed.formattedTitle.toLowerCase()} starting from ₹5,999. Direct artist booking with 0% middleman fees and 100% Artist Arrival Guarantee across ${reg.cityName}, ${reg.stateName}.`;
 
@@ -93,9 +97,9 @@ export async function generateMetadata({ params }) {
 export default async function LocationServicePage({ params }) {
   const awaitedParams = await params;
   const rawSlug = awaitedParams.location_slug || '';
-  const parsed = parseLocationSlug(rawSlug);
+  const parsed = getCachedParsedSlug(rawSlug);
 
-  if (MAJOR_CITIES.includes(parsed.slug)) {
+  if (MAJOR_CITIES_SET.has(parsed.slug)) {
     permanentRedirect(`/city/${parsed.slug}`);
   }
 
@@ -129,7 +133,7 @@ export default async function LocationServicePage({ params }) {
     limit: 5
   });
 
-  const reg = getCityRegionalData(parsed.parsedCity);
+  const reg = getCachedRegionalData(parsed.parsedCity);
   const overviewHtml = generateOverview(parsed.parsedCategory, parsed.parsedCity);
   const services = generateServices(parsed.parsedCategory, parsed.parsedCity);
   const faqs = generateFAQs(parsed.parsedCategory, parsed.parsedCity);

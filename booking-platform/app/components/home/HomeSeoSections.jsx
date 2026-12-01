@@ -79,7 +79,7 @@ export function OccasionsSection() {
 
       <div className="hp-occasions-grid">
         {OCCASIONS_DATA.map((item) => (
-          <Link key={item.title} href={item.slug} className="hp-occasion-card">
+          <Link key={item.title} href={item.slug} prefetch={false} className="hp-occasion-card">
             <div className="hp-occasion-top">
               <span className="hp-occasion-tag">{item.tag}</span>
               <span className="hp-occasion-icon">{item.icon}</span>
@@ -173,7 +173,7 @@ export function CategoriesSection() {
 
       <div className="hp-categories-grid">
         {CATEGORIES_DATA.map((cat) => (
-          <Link key={cat.title} href={cat.slug} className="hp-category-card">
+          <Link key={cat.title} href={cat.slug} prefetch={false} className="hp-category-card">
             <div className="hp-cat-top">
               <span className="hp-cat-badge">{cat.count}</span>
               <span className="hp-cat-icon">{cat.icon}</span>
@@ -223,7 +223,7 @@ export function PopularCitiesSection() {
 
       <div className="hp-cities-grid">
         {POPULAR_CITIES_DATA.map((city) => (
-          <Link key={city.slug} href={`/city/${city.slug}`} className="hp-city-pill">
+          <Link key={city.slug} href={`/city/${city.slug}`} prefetch={false} className="hp-city-pill">
             <div className="hp-city-pill-info">
               <span className="hp-city-pill-name">{city.name}</span>
               <span className="hp-city-pill-meta">{city.meta}</span>

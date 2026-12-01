@@ -1,14 +1,26 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
+const CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+  'Vercel-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+  'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+};
+
+let supabaseSingleton = null;
 function getSupabase() {
+  if (supabaseSingleton) return supabaseSingleton;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
   if (!supabaseUrl || !supabaseKey) return null;
-  return createClient(supabaseUrl, supabaseKey);
+  supabaseSingleton = createClient(supabaseUrl, supabaseKey);
+  return supabaseSingleton;
 }
+
+let memoryCache = { data: null, ts: 0 };
+const MEMORY_TTL_MS = 5 * 60 * 1000;
 
 const DEFAULT_SETTINGS = {
   isVisible: true,
@@ -27,9 +39,14 @@ const DEFAULT_SETTINGS = {
 };
 
 export async function GET() {
+  const now = Date.now();
+  if (memoryCache.data && (now - memoryCache.ts < MEMORY_TTL_MS)) {
+    return NextResponse.json(memoryCache.data, { headers: CACHE_HEADERS });
+  }
+
   const supabase = getSupabase();
   if (!supabase) {
-    return NextResponse.json(DEFAULT_SETTINGS);
+    return NextResponse.json(DEFAULT_SETTINGS, { headers: CACHE_HEADERS });
   }
 
   try {
@@ -40,7 +57,7 @@ export async function GET() {
       .single();
 
     if (error || !data) {
-      return NextResponse.json(DEFAULT_SETTINGS);
+      return NextResponse.json(DEFAULT_SETTINGS, { headers: CACHE_HEADERS });
     }
 
     let parsedConfig = {};
@@ -61,15 +78,18 @@ export async function GET() {
       parsedConfig.leftText = '🎄 Christmas & Wedding Pre-Booking Offer: Get 30%–70% OFF on Live Artists!';
     }
 
-    return NextResponse.json({
+    const resultPayload = {
       ...DEFAULT_SETTINGS,
       ...parsedConfig,
       isVisible: typeof data.is_visible === 'boolean' ? data.is_visible : true,
       updatedAt: data.updated_at
-    });
+    };
+    memoryCache = { data: resultPayload, ts: now };
+
+    return NextResponse.json(resultPayload, { headers: CACHE_HEADERS });
   } catch (err) {
     console.error('[DiwaliOfferAPI] GET error:', err);
-    return NextResponse.json(DEFAULT_SETTINGS);
+    return NextResponse.json(DEFAULT_SETTINGS, { headers: CACHE_HEADERS });
   }
 }
 
@@ -106,6 +126,8 @@ export async function POST(req) {
     if (error) {
       throw error;
     }
+
+    memoryCache = { data: null, ts: 0 };
 
     return NextResponse.json({
       success: true,

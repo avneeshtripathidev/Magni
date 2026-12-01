@@ -180,7 +180,7 @@ function TopPerformerSection() {
                 >
                   Book Now
                 </button>
-                <Link href={`/artist/${getCanonicalArtistSlug(artist)}`} target={isDesktop ? "_blank" : undefined} rel={isDesktop ? "noopener noreferrer" : undefined} style={{ flex: 1, textDecoration: 'none', display: 'flex' }}>
+                <Link href={`/artist/${getCanonicalArtistSlug(artist)}`} prefetch={false} target={isDesktop ? "_blank" : undefined} rel={isDesktop ? "noopener noreferrer" : undefined} style={{ flex: 1, textDecoration: 'none', display: 'flex' }}>
                   <button
                     className="hp-btn hp-aom-profile-btn"
                     style={{ 

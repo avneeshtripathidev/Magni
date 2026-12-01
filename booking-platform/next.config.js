@@ -129,9 +129,22 @@ const nextConfig = {
           },
         ],
       },
-      // Global Vercel Edge CDN Caching for public landing pages - eliminates 99% of Serverless Function CPU
+      // Global Vercel Edge CDN Caching for public landing pages (single & multi-segment) - eliminates 99% of Serverless Function CPU
       {
         source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you).*)',
+        headers: [
+          {
+            key: 'Vercel-CDN-Cache-Control',
+            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
+          },
+          {
+            key: 'CDN-Cache-Control',
+            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
+      {
+        source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you).*)/:path*',
         headers: [
           {
             key: 'Vercel-CDN-Cache-Control',

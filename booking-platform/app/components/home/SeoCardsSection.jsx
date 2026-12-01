@@ -1503,7 +1503,7 @@ export default function SeoCardsSection({ className = '' }) {
         <div className="seo-cards-scroll-wrapper">
           <div className="seo-cards-flex">
             {seoCards.map((card, idx) => (
-              <Link href={card.link} key={idx} className="seo-card group">
+              <Link href={card.link} key={idx} prefetch={false} className="seo-card group">
                 <div className="seo-card-icon">
                   {card.type === 'wedding' && <Sparkles size={14} />}
                   {card.type === 'party' && <Music size={14} />}

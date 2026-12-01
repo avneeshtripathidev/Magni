@@ -7,6 +7,7 @@ import { bookingService } from '@/app/services/bookingService'
 import { validateName, validateEmail, validatePhone } from '@helpers/validation';
 import { getUserGeolocation, getCachedGeolocation, getSilentLocationIfGranted } from '@/app/utils/geolocation'
 import { isGoogleAdsOfferEligible } from '@/app/utils/googleAdsAttribution'
+import { getTopAdSettings } from '@/app/services/settingsClientCache'
 import '@/app/styles/components/ContactModal.css'
 
 export default function ContactModal() {
@@ -20,8 +21,8 @@ export default function ContactModal() {
   const pathname = usePathname();
 
   useEffect(() => {
-    fetch('/api/settings/top-ad')
-      .then(r => r.json())
+    if (!isOpen || discountValue !== null) return;
+    getTopAdSettings()
       .then(data => {
         if (data && data.textDesktop) {
           const match = data.textDesktop.match(/(\d+)%/);
@@ -29,7 +30,7 @@ export default function ContactModal() {
         }
       })
       .catch(err => console.error('Failed to fetch discount', err));
-  }, []);
+  }, [isOpen, discountValue]);
 
   useEffect(() => {
     setIsOpen(false);

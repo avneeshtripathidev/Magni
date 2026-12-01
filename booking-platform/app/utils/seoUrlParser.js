@@ -115,10 +115,21 @@ const CORE_MAJOR_CITIES = [
 ];
 
 export const MAJOR_CITIES = Array.from(new Set([...CORE_MAJOR_CITIES, ...ALL_1063_SLUGS]));
+export const MAJOR_CITIES_SET = new Set(MAJOR_CITIES);
+
+const VALID_KEYWORD_REGEX = new RegExp(
+  VALID_KEYWORDS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+);
 
 export function parseLocationSlug(rawSlug) {
-  const cleanSlug = decodeURIComponent(rawSlug || '').trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/\/+$/, '');
-  const isValidKeyword = VALID_KEYWORDS.some(kw => cleanSlug.includes(kw));
+  let decoded = '';
+  try {
+    decoded = decodeURIComponent(rawSlug || '');
+  } catch (e) {
+    decoded = String(rawSlug || '');
+  }
+  const cleanSlug = decoded.trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/\/+$/, '');
+  const isValidKeyword = VALID_KEYWORD_REGEX.test(cleanSlug);
 
   let parsedCategory = 'Singer';
   let parsedSubCategory = '';

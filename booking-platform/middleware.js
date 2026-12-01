@@ -1,22 +1,42 @@
 import { NextResponse } from 'next/server';
 
+const BLOCKED_SCRAPER_UA_REGEX = /AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Bytespider|Amazonbot|DataForSeoBot|CCBot|Baiduspider|YandexBot|BLEXBot|Scrapy/i;
+const EXPLOIT_PROBE_REGEX = /(\.php|\.asp|\.aspx|\.jsp|\.cgi|\.env|\.sql|\.bak|\.git|\/wp-admin|\/wp-login|\/wp-content|\/wp-includes|\/xmlrpc|\/phpmyadmin)/i;
+
 /**
  * Enterprise SEO & Edge Routing Middleware for Magnevents (https://www.magnevents.in)
  * 
  * Enforces:
- * 1. Single-hop canonical host (www.magnevents.in)
- * 2. Strict trailing-slash removal (no duplicate slash URLs)
- * 3. Immediate 301 normalization for artist URL spaces/casing
- * 4. Prefix consolidation for legacy programmatic landing pages
- * 5. X-Robots-Tag: noindex, follow on parameterized search queries
- * 6. Whitelisting for Googlebot, Bingbot, and legitimate search crawlers
+ * 1. Early Edge rejection for vulnerability probes & aggressive SEO scrapers (0ms Fluid Compute CPU)
+ * 2. Single-hop canonical host (www.magnevents.in)
+ * 3. Strict trailing-slash removal (no duplicate slash URLs)
+ * 4. Immediate 301 normalization for artist URL spaces/casing
+ * 5. Prefix consolidation for legacy programmatic landing pages
+ * 6. X-Robots-Tag: noindex, follow on parameterized search queries
+ * 7. Whitelisting for Googlebot, Bingbot, and legitimate search crawlers
  */
 export function middleware(request) {
-  const url = request.nextUrl.clone();
-  const { pathname, search, searchParams } = url;
+  const { pathname, searchParams } = request.nextUrl;
   const host = request.headers.get('host') || '';
+  const userAgent = request.headers.get('user-agent') || '';
 
-  // 0. Direct Origin Bypass Protection (*.vercel.app Lockdown):
+  // 0a. Instant Edge drop for vulnerability scanners & CMS exploit probes (saves Fluid Compute SSR CPU)
+  if (!pathname.startsWith('/_next') && EXPLOIT_PROBE_REGEX.test(pathname)) {
+    return new NextResponse('Not Found', {
+      status: 404,
+      headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'public, max-age=86400' },
+    });
+  }
+
+  // 0b. Instant Edge block for aggressive non-search SEO scrapers that ignore robots.txt
+  if (userAgent && BLOCKED_SCRAPER_UA_REGEX.test(userAgent)) {
+    return new NextResponse('Access Denied', {
+      status: 403,
+      headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'public, max-age=86400' },
+    });
+  }
+
+  // 0c. Direct Origin Bypass Protection (*.vercel.app Lockdown):
   // When ORIGIN_VERIFY_SECRET is configured, reject direct traffic to *.vercel.app that bypasses Cloudflare.
   // SSL ACME challenges (/.well-known/*) are always permitted.
   const originSecret = process.env.ORIGIN_VERIFY_SECRET;
@@ -43,8 +63,12 @@ export function middleware(request) {
     return NextResponse.next();
   }
 
+  // Lazy clone URL only if a redirect is required
+  const cloneUrl = () => request.nextUrl.clone();
+
   // 2. Canonical Host Enforcement: apex magnevents.in -> www.magnevents.in (301 Permanent Redirect)
   if (host === 'magnevents.in') {
+    const url = cloneUrl();
     url.host = 'www.magnevents.in';
     url.protocol = 'https:';
     return NextResponse.redirect(url, 301);
@@ -52,40 +76,49 @@ export function middleware(request) {
 
   // 3. Trailing Slash Normalization: /artists/ -> /artists (301 Permanent Redirect)
   if (pathname.length > 1 && pathname.endsWith('/')) {
+    const url = cloneUrl();
     url.pathname = pathname.slice(0, -1);
     return NextResponse.redirect(url, 301);
   }
 
   // 4. Consolidate legacy / prefix programmatic routes (301 Permanent Redirect)
   if (pathname.startsWith('/book-singer-in-')) {
+    const url = cloneUrl();
     url.pathname = pathname.replace('/book-singer-in-', '/singer-in-');
     return NextResponse.redirect(url, 301);
   }
   if (pathname.startsWith('/live-singer-in-')) {
+    const url = cloneUrl();
     url.pathname = pathname.replace('/live-singer-in-', '/singer-in-');
     return NextResponse.redirect(url, 301);
   }
   if (pathname.startsWith('/book-dj-in-')) {
+    const url = cloneUrl();
     url.pathname = pathname.replace('/book-dj-in-', '/dj-in-');
     return NextResponse.redirect(url, 301);
   }
   if (pathname.startsWith('/book-live-band-in-')) {
+    const url = cloneUrl();
     url.pathname = pathname.replace('/book-live-band-in-', '/live-band-in-');
     return NextResponse.redirect(url, 301);
   }
   if (pathname.startsWith('/hire-singer-in-')) {
+    const url = cloneUrl();
     url.pathname = pathname.replace('/hire-singer-in-', '/singer-in-');
     return NextResponse.redirect(url, 301);
   }
   if (pathname.startsWith('/artists/singers/')) {
+    const url = cloneUrl();
     url.pathname = pathname.replace('/artists/singers/', '/singer-in-');
     return NextResponse.redirect(url, 301);
   }
   if (pathname.startsWith('/artists/djs/')) {
+    const url = cloneUrl();
     url.pathname = pathname.replace('/artists/djs/', '/dj-in-');
     return NextResponse.redirect(url, 301);
   }
   if (pathname.startsWith('/artists/live-bands/')) {
+    const url = cloneUrl();
     url.pathname = pathname.replace('/artists/live-bands/', '/live-band-in-');
     return NextResponse.redirect(url, 301);
   }
@@ -111,6 +144,7 @@ export function middleware(request) {
         .replace(/(^-|-$)+/g, '');
 
       if (normalizedSlug && normalizedSlug !== rawSlug) {
+        const url = cloneUrl();
         url.pathname = `/artist/${normalizedSlug}`;
         return NextResponse.redirect(url, 301);
       }

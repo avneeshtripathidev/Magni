@@ -182,6 +182,7 @@ export default function SEODynamicContent({ category, city, overviewHtml, faqs, 
                 <Link 
                   key={idx} 
                   href={link.url} 
+                  prefetch={false}
                   className="seo-related-chip"
                 >
                   <span className="seo-chip-dot" />

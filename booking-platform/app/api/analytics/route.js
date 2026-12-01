@@ -5,10 +5,15 @@ import { extractClientIp, extractLocality, parseUserDetails } from '@/app/utils/
 
 export const dynamic = 'force-dynamic';
 
+const BOT_UA_REGEX = /bot|crawler|spider|slurp|headless|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|ahrefs|semrush|mj12|bytespider|petalbot|gptbot|claudebot|applebot|facebookexternalhit|twitterbot|whatsapp|preview|prerender|curl|wget|python/i;
+
+let supabaseSingleton = null;
 function getSupabase() {
+  if (supabaseSingleton) return supabaseSingleton;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-  return createClient(supabaseUrl, supabaseKey);
+  supabaseSingleton = createClient(supabaseUrl, supabaseKey);
+  return supabaseSingleton;
 }
 
 /**
@@ -42,15 +47,24 @@ export async function GET(req) {
  */
 export async function POST(req) {
   try {
+    // 0. Instant early return BEFORE reading/parsing body for bots & automated scrapers
+    const headerUA = req.headers.get('user-agent') || '';
+    if (!headerUA || headerUA.includes('HeadlessChrome') || BOT_UA_REGEX.test(headerUA)) {
+      return NextResponse.json({
+        success: true,
+        skipped: true,
+        message: 'Automated crawler hit skipped from analytics'
+      });
+    }
+
     const data = await req.json().catch(() => ({}));
     const { path = '/', type = 'page_view', userAgent = '', sessionId = null, clientDetails = {}, clientLocation = null } = data;
 
-    const rawUA = userAgent || req.headers.get('user-agent') || 'unknown';
+    const rawUA = userAgent || headerUA || 'unknown';
 
-    // 0. Instant early return for bots & automated scrapers to save Vercel serverless CPU
     if (
       rawUA.includes('HeadlessChrome') ||
-      /bot|crawler|spider|slurp|headless|puppeteer|selenium|lighthouse|preview/i.test(rawUA) ||
+      BOT_UA_REGEX.test(rawUA) ||
       (clientDetails?.screen === '800x600' && (data.clientIp?.startsWith('13.57.') || data.clientIp?.startsWith('54.183.')))
     ) {
       return NextResponse.json({

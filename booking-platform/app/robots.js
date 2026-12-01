@@ -25,7 +25,11 @@ export default function robots() {
           'PetalBot',
           'Bytespider',
           'Amazonbot',
-          'DataForSeoBot'
+          'DataForSeoBot',
+          'CCBot',
+          'Baiduspider',
+          'YandexBot',
+          'BLEXBot'
         ],
         disallow: '/',
       },
@@ -42,8 +46,6 @@ export default function robots() {
           'Bingbot',
           'Slurp',
           'DuckDuckBot',
-          'Baiduspider',
-          'YandexBot',
           'Applebot',
           'facebookexternalhit',
           'Twitterbot',
@@ -54,8 +56,7 @@ export default function robots() {
           'PerplexityBot',
           'ClaudeBot',
           'anthropic-ai',
-          'OAI-SearchBot',
-          'CCBot'
+          'OAI-SearchBot'
         ],
         allow: '/',
         disallow: disallowList,

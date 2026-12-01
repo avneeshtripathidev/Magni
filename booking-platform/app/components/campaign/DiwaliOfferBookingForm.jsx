@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { getGoogleAdsAttribution } from '@/app/utils/googleAdsAttribution';
 import { bookingService } from '@/app/services/bookingService';
 import { validateName, validatePhone } from '@helpers/validation';
+import { getDiwaliOfferSettings } from '@/app/services/settingsClientCache';
 import '@/app/styles/components/DiwaliOfferBookingForm.css';
 
 
@@ -58,10 +59,9 @@ export default function DiwaliOfferBookingForm() {
   const searchParams = useSearchParams();
   const hasFiredOpenRef = useRef(false);
 
-  // 1. Fetch live admin configuration
+  // 1. Fetch live admin configuration via shared session cache
   useEffect(() => {
-    fetch('/api/settings/diwali-offer', { cache: 'no-store' })
-      .then(res => res.json())
+    getDiwaliOfferSettings()
       .then(data => {
         if (data) {
           setSettings(prev => ({

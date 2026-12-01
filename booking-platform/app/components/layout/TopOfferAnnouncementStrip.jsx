@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { getGoogleAdsAttribution } from '@/app/utils/googleAdsAttribution';
+import { getDiwaliOfferSettings } from '@/app/services/settingsClientCache';
 import '@/app/styles/components/TopOfferAnnouncementStrip.css';
 
 export default function TopOfferAnnouncementStrip() {
@@ -16,10 +17,9 @@ export default function TopOfferAnnouncementStrip() {
 
   const hasFiredViewRef = useRef(false);
 
-  // 1. Fetch live admin configuration with sanitize fallback
+  // 1. Fetch live admin configuration via shared session cache (eliminates duplicate API hits)
   useEffect(() => {
-    fetch('/api/settings/diwali-offer', { cache: 'no-store' })
-      .then(res => res.json())
+    getDiwaliOfferSettings()
       .then(data => {
         if (data) {
           if (typeof data.isVisible === 'boolean') setIsVisible(data.isVisible);
@@ -107,6 +107,16 @@ export default function TopOfferAnnouncementStrip() {
     if (isVisible && !hasFiredViewRef.current) {
       hasFiredViewRef.current = true;
       try {
+        if (typeof window === 'undefined') return;
+        const ua = window.navigator?.userAgent || '';
+        if (window.navigator?.webdriver || /bot|crawler|spider|headless|puppeteer|playwright|selenium|lighthouse|pagespeed|preview/i.test(ua)) {
+          return;
+        }
+        // Only record offer_strip_view once per session to prevent API CPU storms on multi-page browsing
+        const viewKey = 'magnevents_offer_strip_viewed';
+        if (sessionStorage.getItem(viewKey)) return;
+        sessionStorage.setItem(viewKey, '1');
+
         const attribution = getGoogleAdsAttribution();
         fetch('/api/campaigns/event', {
           method: 'POST',
@@ -125,7 +135,7 @@ export default function TopOfferAnnouncementStrip() {
           keepalive: true
         }).catch(() => {});
 
-        if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+        if (typeof window.gtag === 'function') {
           window.gtag('event', 'offer_strip_view', {
             event_category: 'diwali_campaign',
             event_label: config.couponCode

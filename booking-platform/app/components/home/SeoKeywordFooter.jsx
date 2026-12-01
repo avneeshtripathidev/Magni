@@ -17,7 +17,7 @@ export default function SeoKeywordFooter() {
         >
           {footerSeoKeywords.slice(0, 20).map((keyword, index) => (
             <React.Fragment key={index}>
-              <Link href={`/${keyword.replace(/ /g, '-')}`} className="seo-keyword">
+              <Link href={`/${keyword.replace(/ /g, '-')}`} prefetch={false} className="seo-keyword">
                 {keyword}
               </Link>
               {index < 19 && <span className="seo-separator">|</span>}
@@ -49,7 +49,7 @@ export default function SeoKeywordFooter() {
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {col.links.map((link, lIdx) => (
                   <li key={lIdx}>
-                    <Link href={link.href} className="seo-keyword" style={{ fontSize: '12px', display: 'inline-block' }}>
+                    <Link href={link.href} prefetch={false} className="seo-keyword" style={{ fontSize: '12px', display: 'inline-block' }}>
                       {link.label}
                     </Link>
                   </li>

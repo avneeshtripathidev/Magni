@@ -73,7 +73,7 @@ export function CityQuickSearch({ cityName, citySlug }) {
       <div className="city-quick-categories" aria-label="Popular categories">
         <span className="city-quick-label">Popular:</span>
         {quickLinks.map((item) => (
-          <Link key={item.href} href={item.href} className="city-quick-link">
+          <Link key={item.href} href={item.href} prefetch={false} className="city-quick-link">
             {item.label}
           </Link>
         ))}

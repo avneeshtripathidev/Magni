@@ -71,6 +71,7 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
     >
       <Link 
         href={`/artist/${artistSlug}`} 
+        prefetch={false}
         target={isDesktop ? "_blank" : undefined}
         rel={isDesktop ? "noopener noreferrer" : undefined}
         style={{ textDecoration: 'none', display: 'flex', width: '100%', height: '100%', cursor: 'pointer', textAlign: 'left' }}

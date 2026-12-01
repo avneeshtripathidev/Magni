@@ -1334,6 +1334,7 @@ export default function SEOLandingHero({
 
                         <Link
                           href={`/artist/${getCanonicalArtistSlug(artist) || artist.slug}`}
+                          prefetch={false}
                           target={typeof window !== 'undefined' && window.innerWidth > 768 ? "_blank" : undefined}
                           rel={typeof window !== 'undefined' && window.innerWidth > 768 ? "noopener noreferrer" : undefined}
                           className="seo-card-btn-profile"
