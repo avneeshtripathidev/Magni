@@ -934,25 +934,7 @@ function ClientRequestsContent() {
                     <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                       {selectedRequest.client_phone && (
                         <a
-                          href={`https://wa.me/${String(selectedRequest.client_phone).replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                            [
-                              `Hello ${selectedRequest.client_name || 'Event Host'}! 👋`,
-                              ``,
-                              `Thank you for contacting *Magnevents*! Regarding your live artist booking inquiry:`,
-                              ``,
-                              `📋 *EVENT & BOOKING DETAILS:*`,
-                              `━━━━━━━━━━━━━━━━━━━━`,
-                              `🎭 *Requirement:* ${selectedRequest.artists?.name ? `Artist (${selectedRequest.artists.name})` : (selectedRequest.event_type || 'Live Performer')}`,
-                              `🎪 *Event Type:* ${selectedRequest.event_type || 'Event Booking'}`,
-                              `📅 *Date:* ${selectedRequest.event_date ? new Date(selectedRequest.event_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'To be decided'}`,
-                              ...(selectedRequest.venue ? [`📍 *Venue/City:* ${selectedRequest.venue}`] : []),
-                              `💰 *Budget:* ${selectedRequest.budget ? (typeof selectedRequest.budget === 'number' ? `₹${selectedRequest.budget.toLocaleString('en-IN')}` : selectedRequest.budget) : 'To be discussed'}`,
-                              ...(selectedRequest.id ? [`🔖 *Ref ID:* ${selectedRequest.id.slice(0, 8).toUpperCase()}`] : []),
-                              ...(selectedRequest.notes ? [`📝 *Note:* "${selectedRequest.notes.length > 100 ? selectedRequest.notes.slice(0, 100) + '...' : selectedRequest.notes}"`] : []),
-                              `━━━━━━━━━━━━━━━━━━━━`,
-                              `We have verified top available performers matching your exact date and budget. Would you like to review their live performance video showreels and finalized quotes on WhatsApp?`
-                            ].join('\n')
-                          )}`}
+                          href={`https://wa.me/${(() => { const d = String(selectedRequest.client_phone).replace(/[^0-9]/g, ''); return d.length === 10 ? `91${d}` : d; })()}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-6 h-11 rounded-xl bg-[#25D366] text-white font-bold text-xs uppercase tracking-widest hover:bg-[#20b858] transition-all flex items-center gap-2"

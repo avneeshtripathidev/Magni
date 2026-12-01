@@ -369,9 +369,7 @@ export async function GET(req) {
         const source = lead.booking_source;
 
         const waLink = phone
-          ? `https://wa.me/91${phone}?text=${encodeURIComponent(
-              `Hi ${name}, thank you for contacting Magnevents regarding your ${eventType} in ${displayCity}!`
-            )}`
+          ? `https://wa.me/91${phone}`
           : null;
 
         const repeatBadge = lead.repeatCount > 1

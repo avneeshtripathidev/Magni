@@ -71,10 +71,8 @@ export const formatWhatsAppNotification = ({
   else if (isCallRequest) title = '📞 *[CALL REQUEST] - MAGNEVENTS*';
 
   const cleanClientPhone = phone.replace(/[^0-9]/g, '');
-  const encodedName = encodeURIComponent(name);
-  const encodedEvent = encodeURIComponent(eventType);
   const directReplyLink = cleanClientPhone.length >= 10 
-    ? `https://wa.me/${cleanClientPhone.startsWith('91') || cleanClientPhone.length > 10 ? cleanClientPhone : `91${cleanClientPhone}`}?text=Hi%20${encodedName},%20this%20is%20Magnevents!%20We%20received%20your%20inquiry%20for%20${encodedEvent}.%20How%20can%20we%20assist%20you%20today?`
+    ? `https://wa.me/${cleanClientPhone.startsWith('91') || cleanClientPhone.length > 10 ? cleanClientPhone : `91${cleanClientPhone}`}`
     : '';
 
   const reviewLink = isRegister
