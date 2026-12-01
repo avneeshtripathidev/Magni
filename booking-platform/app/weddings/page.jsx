@@ -1,21 +1,36 @@
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import WeddingsExperience from '@/app/components/weddings/WeddingsExperience';
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
-import { TESTIMONIALS } from '@/app/constants';
 import { supabase } from '@database/connection/supabase';
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-wed-display',
+  display: 'swap',
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-wed-sans',
+  display: 'swap',
+});
 
 export const revalidate = 3600;
 
 export const metadata = {
-  title: 'Luxury Wedding Live Singers, Sufi Ensembles & Sangeet Bands | Magnevents',
+  title: 'Royal Indian Wedding Live Singers, Sufi Mehfil & Sangeet Bands | Magnevents',
   description:
-    'Book verified wedding live singers, Sufi Qawwali ensembles, Bollywood live bands, and celebrity DJs across Delhi NCR, Mumbai, Udaipur, and Jaipur with 0% agency markup.',
+    'Book verified Indian wedding live singers, Sufi Qawwali ensembles, Haldi-Mehendi folk vocalists, Sangeet live bands, and Varmala flute artists directly with 0% agency commission.',
   alternates: {
     canonical: 'https://www.magnevents.in/weddings',
   },
   openGraph: {
-    title: 'Book Live Music for Royal Indian Weddings | Magnevents',
+    title: 'Royal Live Music for Your Grand Indian Shadi | Magnevents',
     description:
-      '500+ vetted wedding vocalists, Sufi troupes, acoustic Mehendi duos, and Sangeet bands across India with a 100% Artist Arrival Guarantee.',
+      '500+ verified wedding performers across Delhi-NCR, Jaipur, Udaipur, Mumbai, Lucknow & Goa. 0% agency markup and 100% Backup Artist Guarantee.',
     url: 'https://www.magnevents.in/weddings',
     siteName: 'Magnevents',
     images: [
@@ -23,7 +38,7 @@ export const metadata = {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Magnevents Luxury Wedding Entertainment',
+        alt: 'Magnevents Royal Contemporary Shadi Entertainment',
       },
     ],
     locale: 'en_IN',
@@ -34,88 +49,34 @@ export const metadata = {
 const FALLBACK_WEDDING_REELS = [
   {
     id: 'reel-sangeet',
-    title: 'Royal Wedding Sangeet Live Band',
-    category: 'Sangeet & Cocktail',
-    artistName: 'Magnevents Sangeet Ensemble',
-    topic: '5-Piece Live Stage Performance',
+    title: 'Grand Sangeet Live Band Encore',
+    category: 'Sangeet Stage',
     poster: '/posters/wedding_band_original.webp',
     video_url: '/videos/terrace_sundowner_jam.mp4',
   },
   {
     id: 'reel-sufi',
-    title: 'Candlelit Sufi & Ghazal Mehfil',
-    category: 'Sufi Night',
-    artistName: 'Sufi & Qawwali Collective',
-    topic: 'Harmonium, Tabla & Live Vocals',
+    title: 'Candlelit Sufi Qawwali Mehfil',
+    category: 'Sufi Qawwali Night',
     poster: '/posters/ghazal_sufi_original.webp',
     video_url: '/videos/house_party_acoustic.mp4',
   },
   {
-    id: 'reel-cocktail',
-    title: 'Luxury Lawn & Cocktail Sundowner',
-    category: 'Mehendi & Cocktail',
-    artistName: 'Acoustic Fusion Duo',
-    topic: 'Poolside & Lawn Soundcheck Reel',
+    id: 'reel-varmala',
+    title: 'Bridal Varmala & Lawn Sundowner',
+    category: 'Bridal Varmala Entry',
     poster: '/posters/farmhouse_cocktail_original.webp',
     video_url: '/videos/terrace_sundowner_jam.mp4',
   },
 ];
 
-const FALLBACK_WEDDING_PACKAGES = [
-  {
-    name: 'Intimate Mehfil',
-    tagline: 'Curated for Mehendi, Haldi sundowners, and intimate family Sufi nights (30–100 guests).',
-    price: '₹35,000 - ₹60,000',
-    budgetMatch: '₹25,000 - ₹50,000',
-    isVip: false,
-    features: [
-      'Verified Lead Vocalist + Acoustic / Sufi Accompaniment',
-      'Up to 3 hours of tailored ceremony live sets',
-      'Compact venue sound & wireless mic guidance',
-      'Dedicated wedding concierge & 100% arrival cover',
-    ],
-  },
-  {
-    name: 'Grand Sangeet Gala',
-    tagline: 'Our signature luxury setup for high-energy Sangeet nights and cocktail receptions (100–400 guests).',
-    price: '₹75,000 - ₹1,50,000',
-    budgetMatch: '₹50,000 - ₹1,00,000',
-    isVip: true,
-    features: [
-      '5-Piece Celebrity Live Band or Master Sufi Ensemble',
-      'Full sound engineer & stage technical rider check',
-      'Custom couple entry & family medley coordination',
-      'Priority standby artist & arrival guarantee',
-    ],
-  },
-  {
-    name: 'Royal Destination Weekend',
-    tagline: 'End-to-end multi-ceremony entertainment curation for 2–3 day destination palace weddings.',
-    price: '₹1,80,000+',
-    budgetMatch: '₹2,50,000+',
-    isVip: false,
-    features: [
-      'Dedicated artists across Haldi, Mehendi, Sangeet & Reception',
-      'Headline Band + Sufi Night + Baraat Dhol & Wedding DJ',
-      'On-site stage production & artist hospitality manager',
-      '0% middleman commission with unified concierge contract',
-    ],
-  },
-];
-
 export default async function WeddingsPage() {
-  const [artistsRes, videosRes, plansRes] = await Promise.allSettled([
-    getTopArtistsForSEO({ category: 'All', limit: 12 }),
+  const [artistsRes, videosRes] = await Promise.allSettled([
+    getTopArtistsForSEO({ category: 'All', limit: 18 }),
     supabase
       .from('service_videos')
-      .select('id, topic, category, artistName, artistBio, video_url')
+      .select('id, topic, category, artistName, video_url')
       .order('created_at', { ascending: false })
-      .limit(6),
-    supabase
-      .from('pricing_plans')
-      .select('id, name, price, copy, points, featured, is_live')
-      .eq('is_live', true)
-      .order('created_at', { ascending: true })
       .limit(3),
   ]);
 
@@ -129,58 +90,22 @@ export default async function WeddingsPage() {
       ? videosRes.value.data
       : [];
 
-  const videos =
+  const reels =
     dbVideos.length > 0
-      ? dbVideos.slice(0, 3).map((v, idx) => ({
-          id: v.id || `db-vid-${idx}`,
-          title: v.topic || v.artistName || 'Wedding Live Performance',
-          category: v.category || 'Wedding Showcase',
-          artistName: v.artistName || 'Magnevents Artist',
-          topic: v.artistBio || v.topic || 'Verified Stage Reel',
-          poster: FALLBACK_WEDDING_REELS[idx % FALLBACK_WEDDING_REELS.length].poster,
-          video_url: v.video_url || FALLBACK_WEDDING_REELS[idx % FALLBACK_WEDDING_REELS.length].video_url,
+      ? dbVideos.map((v, idx) => ({
+          id: v.id || `db-reel-${idx}`,
+          title: v.topic || v.artistName || FALLBACK_WEDDING_REELS[idx % 3].title,
+          category: v.category || FALLBACK_WEDDING_REELS[idx % 3].category,
+          poster: FALLBACK_WEDDING_REELS[idx % 3].poster,
+          video_url: v.video_url || FALLBACK_WEDDING_REELS[idx % 3].video_url,
         }))
       : FALLBACK_WEDDING_REELS;
-
-  const dbPlans =
-    plansRes.status === 'fulfilled' && Array.isArray(plansRes.value?.data)
-      ? plansRes.value.data
-      : [];
-
-  const packages =
-    dbPlans.length >= 3
-      ? dbPlans.map((p, idx) => ({
-          name: p.name || FALLBACK_WEDDING_PACKAGES[idx].name,
-          tagline: p.copy || FALLBACK_WEDDING_PACKAGES[idx].tagline,
-          price: String(p.price || '').startsWith('₹') ? p.price : `₹${p.price}`,
-          budgetMatch: FALLBACK_WEDDING_PACKAGES[idx]?.budgetMatch || '₹50,000 - ₹1,00,000',
-          isVip: Boolean(p.featured) || idx === 1,
-          features:
-            Array.isArray(p.points) && p.points.length > 0
-              ? p.points
-              : FALLBACK_WEDDING_PACKAGES[idx].features,
-        }))
-      : FALLBACK_WEDDING_PACKAGES;
-
-  const testimonials = [
-    ...TESTIMONIALS.slice(0, 2).map((t) => ({
-      ...t,
-      occasion: 'Verified Wedding & Event Host',
-    })),
-    {
-      name: 'Raghav & Meera Kapoor',
-      time: 'Jaipur Palace Wedding',
-      stars: 5,
-      occasion: 'Sufi Night & Sangeet Band',
-      text: 'The Sufi ensemble for our Mehfil and the 5-piece Bollywood band for Sangeet were extraordinary. Zero coordination stress and transparent direct fees.',
-    },
-  ];
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: 'Magnevents Luxury Wedding Live Entertainment',
-    serviceType: 'Wedding Live Music, Singers, Sufi Ensembles & Bands',
+    name: 'Magnevents Royal Indian Wedding Live Entertainment',
+    serviceType: 'Indian Wedding Live Singers, Sufi Ensembles, Sangeet Bands & DJs',
     url: 'https://www.magnevents.in/weddings',
     provider: {
       '@type': 'Organization',
@@ -200,17 +125,12 @@ export default async function WeddingsPage() {
   };
 
   return (
-    <>
+    <div className={`${cormorant.variable} ${plusJakarta.variable}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <WeddingsExperience
-        initialArtists={artists}
-        initialVideos={videos}
-        initialPackages={packages}
-        initialTestimonials={testimonials}
-      />
-    </>
+      <WeddingsExperience initialArtists={artists} stageReels={reels} />
+    </div>
   );
 }

@@ -7,27 +7,29 @@ import {
   Sparkles,
   Star,
   MapPin,
-  Music,
   Calendar,
   Play,
+  Pause,
   ShieldCheck,
   Check,
   Phone,
   ArrowRight,
-  Crown,
-  Heart,
-  Users,
-  Clock,
-  Award,
+  ChevronDown,
+  Menu,
   X,
+  Users,
+  Music,
+  Volume2,
+  Sliders,
 } from 'lucide-react';
+import BrandMark from '@/app/components/common/BrandMark';
 import VideoModal from '@/app/components/home/VideoModal';
 import { bookingService } from '@/app/services/bookingService';
 import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import '@/app/styles/components/HeroVideos.css';
 import '@/app/styles/pages/WeddingsPage.css';
 
-const FUNCTION_FILTERS = [
+const HERO_DOCK_TABS = [
   { id: 'all', label: 'All Shadi Ceremonies' },
   { id: 'mehendi', label: 'Haldi & Mehendi' },
   { id: 'sangeet', label: 'Sangeet & Cocktail' },
@@ -35,622 +37,787 @@ const FUNCTION_FILTERS = [
   { id: 'reception', label: 'Baraat, Varmala & Reception' },
 ];
 
-const SHADI_RITUAL_TIMELINE = [
-  {
-    time: 'Day 1 • Afternoon',
-    name: 'Haldi & Mehendi',
-    note: 'Folk vocalists, dholak beats & acoustic unplugged sets for sunny courtyard warmth.',
-  },
-  {
-    time: 'Day 1 • Night',
-    name: 'Sangeet & Cocktail',
-    note: 'High-energy Bollywood live bands, percussionists & celebrity DJs to pack the floor.',
-  },
-  {
-    time: 'Day 2 • Twilight',
-    name: 'Baraat & Varmala',
-    note: 'Punjabi dhol masters, brass fusion & classical bansuri flute melodies for sacred vows.',
-  },
-  {
-    time: 'Day 2 • Gala',
-    name: 'Sufi & Reception',
-    note: 'Candlelit Sufi mehfils, vintage ghazal maestros & bilingual celebration anchors.',
-  },
-];
-
 const WEDDING_CITIES = [
-  'All Cities',
-  'Delhi NCR',
-  'Mumbai',
-  'Udaipur',
+  'Delhi-NCR',
   'Jaipur',
-  'Bangalore',
+  'Udaipur',
+  'Mumbai',
+  'Lucknow',
+  'Patna / Bihar',
   'Goa',
-  'Gurgaon',
-  'Hyderabad',
+  'Destination',
 ];
 
-const CURATED_FORMATS = [
+const GENRE_DROPDOWN_ITEMS = [
+  { label: 'Sufi & Qawwali Ensembles', vibe: 'Sufi', tab: 'sufi' },
+  { label: 'Bollywood Sangeet Bands', vibe: 'High-Energy Bollywood', tab: 'sangeet' },
+  { label: 'Haldi & Mehendi Folk Singers', vibe: 'Folk & Traditional', tab: 'mehendi' },
+  { label: 'Acoustic & Cocktail Vocalists', vibe: 'Acoustic', tab: 'mehendi' },
+  { label: 'Celebrity Wedding Performers', vibe: 'Celebrity', tab: 'sangeet' },
+];
+
+const RITUAL_EXPLORER_DATA = [
   {
-    id: 'sufi',
-    filterKey: 'sufi',
-    tag: 'Royal Evening Ceremony',
-    title: 'Sufi & Qawwali Nights',
-    desc: 'Candlelit harmonium, tabla, and soaring Sufi ensembles crafted for soulful family mehfils and cocktail evenings.',
-    startingFrom: '₹40,000',
-    cta: 'Explore Sufi Artists',
-    icon: Crown,
-    formEvent: 'Sufi & Qawwali Night',
-  },
-  {
-    id: 'mehendi',
-    filterKey: 'mehendi',
-    tag: 'Daylight Sundowner',
-    title: 'Acoustic Sunset Mehendi',
-    desc: 'Breezy unplugged Bollywood vocalists, acoustic guitarists, and percussionists designed for garden & poolside Haldi.',
-    startingFrom: '₹10,000',
-    cta: 'Explore Mehendi Acts',
-    icon: Sparkles,
-    formEvent: 'Mehendi & Haldi Sundowner',
+    id: 'haldi',
+    filterId: 'mehendi',
+    pillClass: 'haldi',
+    dayLabel: 'Day 1 Afternoon',
+    title: 'Haldi & Mehendi',
+    shortTitle: 'Haldi & Mehendi Sundowner',
+    atmosphere:
+      'Sun-drenched marigold courtyard, genda phool decor, fresh mogra fragrances, and joyful Maithili, Punjabi & Rajasthani folk choruses with live dholak.',
+    lineup: '2 Folk / Unplugged Vocalists + Dholak Percussionist + Acoustic Guitarist + Compact Sound Tech',
+    trackTitle: 'Kesar Banna — Acoustic Folk Medley',
+    priceRange: '₹25,000 – ₹65,000',
+    defaultBudget: '₹25,000 - ₹65,000',
+    ragaNotes: [293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0], // Bhupali / Desh warm motif
   },
   {
     id: 'sangeet',
-    filterKey: 'sangeet',
-    tag: 'Peak Dancefloor Energy',
-    title: 'High-Energy Bollywood Bands',
-    desc: '5 to 6-piece concert live bands with brass, guitars, and choreographed Sangeet medleys built to pack the stage.',
-    startingFrom: '₹30,000',
-    cta: 'Explore Sangeet Bands',
-    icon: Music,
-    formEvent: 'Wedding Sangeet & Cocktail',
+    filterId: 'sangeet',
+    pillClass: 'sangeet',
+    dayLabel: 'Day 1 Night',
+    title: 'Sangeet & Cocktail',
+    shortTitle: 'Sangeet & Cocktail Night',
+    atmosphere:
+      'Arena-grade concert stage lighting, family choreographed dancefloor transitions, and soaring retro-to-Bollywood mashups keeping every generation on their feet.',
+    lineup: 'Headline Bollywood Vocalist + 4-Piece Live Band + Pro Wedding DJ + Stage Sound Engineer',
+    trackTitle: 'Shadi Encore — Sangeet Live Band Groove',
+    priceRange: '₹55,000 – ₹1,45,000',
+    defaultBudget: '₹65,000 - ₹1,50,000',
+    ragaNotes: [261.63, 329.63, 392.0, 493.88, 523.25, 392.0, 329.63],
   },
   {
-    id: 'reception',
-    filterKey: 'reception',
-    tag: 'Turnkey Grandeur',
-    title: 'Celebrity Anchors & DJs',
-    desc: 'Charismatic bilingual wedding emcees, celebrity DJs with Pioneer consoles, and high-voltage Punjabi Dhol teams.',
-    startingFrom: '₹25,000',
-    cta: 'Explore Reception Talent',
-    icon: Award,
-    formEvent: 'Grand Reception Gala',
+    id: 'varmala',
+    filterId: 'reception',
+    pillClass: 'mehendi',
+    dayLabel: 'Day 2 Twilight',
+    title: 'Baraat & Varmala',
+    shortTitle: 'Baraat Dhol & Varmala Entry',
+    atmosphere:
+      'Roaring 4-Dhol Baraat procession transitioning into an ethereal sunset Varmala floral shower set to live Bansuri flute and Shehnai serenades.',
+    lineup: '2–4 Punjabi Dhol Masters + Classical Bansuri Flutist / Shehnai Player + Saxophone Fusion',
+    trackTitle: 'Mangal Varmala — Flute & Shehnai Motif',
+    priceRange: '₹22,000 – ₹58,000',
+    defaultBudget: '₹25,000 - ₹65,000',
+    ragaNotes: [293.66, 369.99, 440.0, 554.37, 587.33, 440.0, 369.99],
+  },
+  {
+    id: 'sufi',
+    filterId: 'sufi',
+    pillClass: 'sufi',
+    dayLabel: 'Day 2 Gala',
+    title: 'Sufi & Reception',
+    shortTitle: 'Sufi Mehfil & Grand Reception',
+    atmosphere:
+      'Candlelit palace courtyard ambience with hand-tufted velvet gaddis, reverberating harmonium chords, tabla rhythms, and timeless Sufi Kalam & Ghazals.',
+    lineup: 'Master Sufi Vocalist + Harmonium + Tabla / Dholak Duo + Backing Qawwali Chorus',
+    trackTitle: 'Chaap Tilak — Candlelit Sufi Harmonium Drone',
+    priceRange: '₹40,000 – ₹1,60,000',
+    defaultBudget: '₹65,000 - ₹1,50,000',
+    ragaNotes: [246.94, 293.66, 369.99, 440.0, 493.88, 369.99, 293.66], // Yaman / Sufi drone
   },
 ];
 
-const BUDGET_TIERS = [
-  '₹25,000 - ₹50,000',
-  '₹50,000 - ₹1,00,000',
-  '₹1,00,000 - ₹2,50,000',
-  '₹2,50,000+',
+const VIBE_TAGS = [
+  'All',
+  'Sufi',
+  'Acoustic',
+  'High-Energy Bollywood',
+  'Celebrity',
+  'Folk & Traditional',
 ];
 
-const DEFAULT_ARTIST_POSTER =
+const ESTIMATOR_CEREMONIES = [
+  {
+    id: 'haldi-folk',
+    label: 'Haldi Folk & Acoustic Duo',
+    sub: 'Maithili/Rajasthani folk + guitar & dholak',
+    price: 35000,
+    defaultChecked: true,
+  },
+  {
+    id: 'sangeet-band-dj',
+    label: 'Sangeet Live Band + Pro DJ',
+    sub: '5-piece Bollywood band + Pioneer DJ & dhol',
+    price: 85000,
+    defaultChecked: true,
+  },
+  {
+    id: 'varmala-flute',
+    label: 'Varmala Flute / Saxophone Entry',
+    sub: 'Live Bansuri flute & Shehnai bridal entry',
+    price: 28000,
+    defaultChecked: false,
+  },
+  {
+    id: 'reception-sufi',
+    label: 'Reception Sufi & Qawwali Ensemble',
+    sub: 'Master Sufi vocalist + harmonium & tabla',
+    price: 65000,
+    defaultChecked: true,
+  },
+];
+
+const REAL_WEDDING_STORIES = [
+  {
+    title: "Rohan & Ananya's 3-Day Jaipur Palace Wedding",
+    quote:
+      'From our sunlit Haldi folk duo to the candlelit Sufi Qawwali night at Rambagh Lawns, every artist arrived early for soundcheck and stole the show.',
+    artists: 'Kabir Sufi Ensemble • Rohan Live Band',
+    guests: '420 Guests • Jaipur',
+  },
+  {
+    title: 'Sharma Family Sangeet Night, Gurgaon',
+    quote:
+      'Zero middleman confusion. We booked the exact band whose reel we loved, and the coordinator aligned the stage mixer directly with our decor team.',
+    artists: 'Aarav Sharma Live • DJ Karan',
+    guests: '280 Guests • Delhi-NCR',
+  },
+  {
+    title: 'Mehta & Iyer Udaipur Lakeside Wedding',
+    quote:
+      'The live Bansuri flute during Varmala gave everyone goosebumps, and the acoustic Mehendi singer kept both families singing along all afternoon.',
+    artists: 'Samarth Flute Trio • Aditi Acoustic',
+    guests: '310 Guests • Udaipur',
+  },
+];
+
+const MODAL_BUDGET_RANGES = [
+  '₹25,000 - ₹65,000',
+  '₹65,000 - ₹1,50,000',
+  '₹1,50,000 - ₹3,00,000',
+  '₹3,00,000+ (Multi-Day Royal Package)',
+];
+
+const DEFAULT_POSTER =
   'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-wedding-celebration.webp';
 
-function matchesFunctionFilter(artist, filterId) {
-  if (!filterId || filterId === 'all') return true;
-  const text = `${artist?.category || ''} ${artist?.sub_category || ''} ${artist?.subCategory || ''} ${artist?.bio || ''} ${artist?.genre || ''}`.toLowerCase();
-  if (filterId === 'sufi') {
-    return /sufi|ghazal|qawwal|classical|acoustic/.test(text);
+function deriveBestForTags(artist) {
+  const txt = `${artist?.category || ''} ${artist?.sub_category || ''} ${artist?.subCategory || ''} ${artist?.bio || ''}`.toLowerCase();
+  const tags = [];
+  if (/sufi|ghazal|qawwal/.test(txt)) tags.push('Sufi Night');
+  if (/band|rock|bollywood/.test(txt)) tags.push('Sangeet Gala');
+  if (/flute|instrumental|shehnai/.test(txt)) tags.push('Varmala');
+  if (/acoustic|singer|folk/.test(txt)) tags.push('Mehendi');
+  if (/dj|dhol/.test(txt)) tags.push('Cocktail & Baraat');
+  if (tags.length === 0) tags.push('Sangeet Night', 'Reception');
+  return tags.slice(0, 2);
+}
+
+function matchesArtistFilters(artist, ceremonyTab, cityFilter, vibeTag) {
+  const text = `${artist?.category || ''} ${artist?.sub_category || ''} ${artist?.subCategory || ''} ${artist?.bio || ''} ${artist?.name || ''}`.toLowerCase();
+
+  if (ceremonyTab && ceremonyTab !== 'all') {
+    if (ceremonyTab === 'sufi' && !/sufi|ghazal|qawwal|classical/.test(text)) return false;
+    if (ceremonyTab === 'mehendi' && !/singer|acoustic|folk|flute|unplugged|guitar/.test(text)) return false;
+    if (ceremonyTab === 'sangeet' && !/band|dj|bollywood|singer|rock|punjabi/.test(text)) return false;
+    if (ceremonyTab === 'reception' && !/flute|band|sufi|ghazal|dj|anchor|singer/.test(text)) return false;
   }
-  if (filterId === 'mehendi') {
-    return /singer|acoustic|unplugged|flute|folk|indie|guitar/.test(text);
+
+  if (cityFilter && cityFilter !== 'All' && cityFilter !== 'Destination') {
+    const token = cityFilter.toLowerCase().split('/')[0].split('-')[0].trim();
+    const loc = `${artist?.city || ''} ${artist?.state || ''}`.toLowerCase();
+    if (token && !loc.includes(token)) return false;
   }
-  if (filterId === 'sangeet') {
-    return /band|dj|bollywood|punjabi|singer|rock/.test(text);
+
+  if (vibeTag && vibeTag !== 'All') {
+    if (vibeTag === 'Sufi' && !/sufi|ghazal|qawwal/.test(text)) return false;
+    if (vibeTag === 'Acoustic' && !/acoustic|unplugged|guitar|flute/.test(text)) return false;
+    if (vibeTag === 'High-Energy Bollywood' && !/bollywood|band|dj|punjabi|rock/.test(text)) return false;
+    if (vibeTag === 'Celebrity' && Number(artist?.price_min || 0) < 25000 && !/celebrity|headline/.test(text)) return false;
+    if (vibeTag === 'Folk & Traditional' && !/folk|sufi|flute|classical|bhajan|qawwal/.test(text)) return false;
   }
-  if (filterId === 'reception') {
-    return /band|anchor|emcee|dj|sufi|symphony|singer/.test(text);
-  }
+
   return true;
 }
 
-export default function WeddingsExperience({
-  initialArtists = [],
-  initialVideos = [],
-  initialPackages = [],
-  initialTestimonials = [],
-}) {
-  const [activeFunction, setActiveFunction] = useState('all');
-  const [selectedCity, setSelectedCity] = useState('All Cities');
-  const [activeShowcaseId, setActiveShowcaseId] = useState('sangeet');
-  const [activeVideo, setActiveVideo] = useState(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+export default function WeddingsExperience({ initialArtists = [], stageReels = [] }) {
+  const [genreDropdownOpen, setGenreDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Lead Capture Form State (shared between Concierge Section and Slide-Over Drawer)
-  const [selectedArtistName, setSelectedArtistName] = useState('');
-  const [selectedPackageName, setSelectedPackageName] = useState('');
+  // Interactive Filters (Hero Dock + Roster Vibe)
+  const [activeCeremonyTab, setActiveCeremonyTab] = useState('all');
+  const [selectedCity, setSelectedCity] = useState('Delhi-NCR');
+  const [rosterCityFilter, setRosterCityFilter] = useState('All');
+  const [selectedVibeTag, setSelectedVibeTag] = useState('All');
+  const [weddingDate, setWeddingDate] = useState('');
+
+  // Section 3: Ritual Explorer + Web Audio API Preview State
+  const [activeRitualId, setActiveRitualId] = useState('haldi');
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const audioCtxRef = useRef(null);
+  const audioIntervalRef = useRef(null);
+
+  // Section 4: Shortlist & Video Modal
+  const [shortlistedArtists, setShortlistedArtists] = useState([]);
+  const [shortlistedRituals, setShortlistedRituals] = useState([]);
+  const [activeVideo, setActiveVideo] = useState(null);
+
+  // Section 5: 2-Day Shadi Lineup Estimator
+  const [selectedCeremonies, setSelectedCeremonies] = useState(() =>
+    ESTIMATOR_CEREMONIES.filter((c) => c.defaultChecked).map((c) => c.id)
+  );
+
+  // Section 8: 2-Step Dark-Gold Quick Enquiry Modal
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalStep, setModalStep] = useState(1);
+  const [modalCeremony, setModalCeremony] = useState('Sangeet & Cocktail');
+  const [modalCity, setModalCity] = useState('Delhi-NCR');
+  const [modalDate, setModalDate] = useState('');
+  const [modalBudget, setModalBudget] = useState('₹65,000 - ₹1,50,000');
+  const [modalArtist, setModalArtist] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [eventDate, setEventDate] = useState('');
-  const [weddingCity, setWeddingCity] = useState('Delhi NCR');
-  const [functionType, setFunctionType] = useState('Wedding Sangeet & Cocktail');
-  const [estimatedBudget, setEstimatedBudget] = useState('₹50,000 - ₹1,00,000');
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [submittedResult, setSubmittedResult] = useState(null);
+  const [submittedBooking, setSubmittedBooking] = useState(null);
 
-  const conciergeRef = useRef(null);
   const rosterRef = useRef(null);
-  const nameInputRef = useRef(null);
+  const estimatorRef = useRef(null);
+  const storiesRef = useRef(null);
+  const dropdownRef = useRef(null);
+
+  const activeRitual = useMemo(
+    () => RITUAL_EXPLORER_DATA.find((r) => r.id === activeRitualId) || RITUAL_EXPLORER_DATA[0],
+    [activeRitualId]
+  );
+
+  // Clean up Web Audio API on unmount
+  const stopAmbientAudio = () => {
+    if (audioIntervalRef.current) {
+      clearInterval(audioIntervalRef.current);
+      audioIntervalRef.current = null;
+    }
+    if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+      audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
+    setIsPlayingAudio(false);
+  };
 
   useEffect(() => {
-    if (!drawerOpen) return undefined;
+    return () => {
+      if (audioIntervalRef.current) clearInterval(audioIntervalRef.current);
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setGenreDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  // Lock body scroll when 2-step modal is open
+  useEffect(() => {
+    if (!modalOpen) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setDrawerOpen(false);
+    const onEsc = (e) => {
+      if (e.key === 'Escape') setModalOpen(false);
     };
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onEsc);
     return () => {
       document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onEsc);
     };
-  }, [drawerOpen]);
+  }, [modalOpen]);
 
-  const filteredArtists = useMemo(() => {
-    const list = (initialArtists || []).filter((artist) => {
-      const fnOk = matchesFunctionFilter(artist, activeFunction);
-      const cityOk =
-        selectedCity === 'All Cities' ||
-        `${artist.city || ''} ${artist.state || ''}`
-          .toLowerCase()
-          .includes(selectedCity.toLowerCase().split(' ')[0]);
-      return fnOk && cityOk;
-    });
-    return list.slice(0, 6);
-  }, [initialArtists, activeFunction, selectedCity]);
-
-  const scrollToConcierge = ({ artistName = '', packageName = '', budget = '', event = '' } = {}) => {
-    if (artistName) setSelectedArtistName(artistName);
-    if (packageName) setSelectedPackageName(packageName);
-    if (budget) setEstimatedBudget(budget);
-    if (event) setFunctionType(event);
-    setSubmittedResult(null);
-    if (conciergeRef.current) {
-      conciergeRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Web Audio API Synthesized Indian Raga / Acoustic Tone Preview
+  const toggleRitualAudio = () => {
+    if (isPlayingAudio) {
+      stopAmbientAudio();
+      return;
     }
-    setTimeout(() => {
-      if (nameInputRef.current) nameInputRef.current.focus();
-    }, 450);
+
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      const ctx = new AudioContextClass();
+      audioCtxRef.current = ctx;
+
+      const notes = activeRitual.ragaNotes || [261.63, 329.63, 392.0, 440.0];
+      let noteIdx = 0;
+
+      const playTone = (freq, duration = 0.72) => {
+        if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const harmonic = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        harmonic.type = 'triangle';
+        harmonic.frequency.setValueAtTime(freq * 1.5, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        harmonic.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        harmonic.start(now);
+        osc.stop(now + duration + 0.05);
+        harmonic.stop(now + duration + 0.05);
+      };
+
+      playTone(notes[0]);
+      audioIntervalRef.current = setInterval(() => {
+        noteIdx = (noteIdx + 1) % notes.length;
+        playTone(notes[noteIdx]);
+      }, 620);
+
+      setIsPlayingAudio(true);
+    } catch {
+      setIsPlayingAudio(false);
+    }
   };
 
-  const openConciergeDrawer = ({ artistName = '', packageName = '', budget = '', event = '' } = {}) => {
-    if (artistName) setSelectedArtistName(artistName);
-    if (packageName) setSelectedPackageName(packageName);
-    if (budget) setEstimatedBudget(budget);
-    if (event) setFunctionType(event);
-    setSubmittedResult(null);
-    setDrawerOpen(true);
+  // Switch ritual stops previous tone cleanly
+  const handleSelectRitual = (ritual) => {
+    if (isPlayingAudio) stopAmbientAudio();
+    setActiveRitualId(ritual.id);
+    setActiveCeremonyTab(ritual.filterId);
   };
 
-  const handleConciergeSubmit = async (e) => {
+  // Filtered Verified Performers
+  const filteredArtists = useMemo(() => {
+    const matched = (initialArtists || []).filter((a) =>
+      matchesArtistFilters(a, activeCeremonyTab, rosterCityFilter, selectedVibeTag)
+    );
+    return matched.slice(0, 6);
+  }, [initialArtists, activeCeremonyTab, rosterCityFilter, selectedVibeTag]);
+
+  // 2-Day Estimator Calculation
+  const estimatorTotals = useMemo(() => {
+    const items = ESTIMATOR_CEREMONIES.filter((c) => selectedCeremonies.includes(c.id));
+    const subtotal = items.reduce((acc, c) => acc + c.price, 0);
+    const hasBundleDiscount = items.length >= 2;
+    const discount = hasBundleDiscount ? Math.round(subtotal * 0.15) : 0;
+    const total = subtotal - discount;
+    return { items, subtotal, discount, total, hasBundleDiscount };
+  }, [selectedCeremonies]);
+
+  const openQuickModal = ({
+    ceremony = 'Sangeet & Cocktail',
+    city = selectedCity,
+    date = weddingDate,
+    budget = '₹65,000 - ₹1,50,000',
+    artistName = '',
+  } = {}) => {
+    setModalCeremony(ceremony);
+    setModalCity(city);
+    setModalDate(date);
+    setModalBudget(budget);
+    setModalArtist(artistName);
+    setModalStep(1);
+    setErrors({});
+    setSubmittedBooking(null);
+    setModalOpen(true);
+  };
+
+  const handleToggleShortlist = (artistName) => {
+    setShortlistedArtists((prev) =>
+      prev.includes(artistName) ? prev.filter((x) => x !== artistName) : [...prev, artistName]
+    );
+  };
+
+  const handleToggleCeremonyEstimate = (id) => {
+    setSelectedCeremonies((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const handleStep1Next = () => {
+    const nextErr = {};
+    if (!modalCity) nextErr.city = 'Choose your wedding city.';
+    if (Object.keys(nextErr).length > 0) {
+      setErrors(nextErr);
+      return;
+    }
+    setErrors({});
+    setModalStep(2);
+  };
+
+  const handleBookingSubmit = async (e) => {
     e.preventDefault();
-    const nextErrors = {};
+    const nextErr = {};
     const cleanPhone = phone.replace(/\D/g, '');
     if (!fullName.trim() || fullName.trim().length < 2) {
-      nextErrors.fullName = 'Please enter your full name.';
+      nextErr.fullName = 'Please enter your name.';
     }
     if (cleanPhone.length < 10) {
-      nextErrors.phone = 'Enter a valid 10-digit WhatsApp mobile number.';
+      nextErr.phone = 'Enter a valid 10-digit WhatsApp number.';
     }
-    if (!eventDate) {
-      nextErrors.eventDate = 'Select your tentative wedding or ceremony date.';
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
+    if (Object.keys(nextErr).length > 0) {
+      setErrors(nextErr);
       return;
     }
 
     setErrors({});
     setSubmitting(true);
     try {
+      const shortlistSummary = [
+        ...(modalArtist ? [modalArtist] : []),
+        ...shortlistedArtists.filter((a) => a !== modalArtist),
+      ].join(', ');
+      const ritualSummary = shortlistedRituals.join(', ');
+
       const res = await bookingService.submitRequest({
         name: fullName.trim(),
         phone: cleanPhone,
-        date: eventDate,
-        city: weddingCity,
-        location: weddingCity,
-        eventType: functionType,
-        budget: estimatedBudget,
-        selectedArtist: selectedArtistName || null,
-        selectedPlan: selectedPackageName
-          ? { name: selectedPackageName, price: estimatedBudget }
-          : null,
-        category: 'Wedding Live Entertainment',
-        formName: 'Luxury Weddings Concierge Form',
+        city: modalCity,
+        location: modalCity,
+        date: modalDate || 'Flexible Wedding Date',
+        eventType: modalCeremony,
+        budget: modalBudget,
+        selectedArtist: shortlistSummary || null,
+        category: 'Royal Indian Wedding Entertainment',
+        formName: 'Royal Contemporary Shadi 2-Step Enquiry',
         formType: 'booking',
-        sourceForm: 'weddings_landing_page',
-        message: `Wedding Inquiry (${functionType}) in ${weddingCity} on ${eventDate}. Budget: ${estimatedBudget}.${selectedArtistName ? ` Requested Artist: ${selectedArtistName}.` : ''}${selectedPackageName ? ` Package: ${selectedPackageName}.` : ''}`,
+        sourceForm: 'weddings_royal_shadi_page',
+        message: `Shadi Enquiry for ${modalCeremony} in ${modalCity} (${modalDate || 'Date TBD'}). Budget: ${modalBudget}.${shortlistSummary ? ` Shortlisted Artists: ${shortlistSummary}.` : ''}${ritualSummary ? ` Rituals: ${ritualSummary}.` : ''}`,
       });
-      setSubmittedResult({
+
+      setSubmittedBooking({
         referenceCode: res?.referenceCode,
         waUrl: res?.waUrl,
       });
     } catch {
-      setErrors({ form: 'Unable to submit request right now. Please try again.' });
+      setErrors({ form: 'Could not submit inquiry. Please try again.' });
     } finally {
       setSubmitting(false);
     }
   };
 
-  const renderFormFields = (idPrefix) => (
-    <form onSubmit={handleConciergeSubmit} noValidate>
-      {(selectedArtistName || selectedPackageName) && (
-        <div className="wed-selected-context">
-          <span>
-            Selected:{' '}
-            <strong>{selectedArtistName || selectedPackageName}</strong>
-          </span>
-          <button
-            type="button"
-            className="wed-clear-btn"
-            onClick={() => {
-              setSelectedArtistName('');
-              setSelectedPackageName('');
-            }}
-          >
-            Clear
-          </button>
-        </div>
-      )}
-
-      {errors.form && (
-        <p className="wed-error-text" role="alert" style={{ marginBottom: 14 }}>
-          {errors.form}
-        </p>
-      )}
-
-      <div className="wed-form-grid">
-        <div className="wed-field">
-          <label className="wed-label" htmlFor={`${idPrefix}-name`}>
-            Full Name *
-          </label>
-          <input
-            ref={idPrefix === 'inline' ? nameInputRef : undefined}
-            id={`${idPrefix}-name`}
-            type="text"
-            placeholder="e.g. Ananya & Kabir"
-            value={fullName}
-            onChange={(e) => {
-              setFullName(e.target.value);
-              if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: '' }));
-            }}
-            aria-invalid={Boolean(errors.fullName)}
-            className={`wed-input ${errors.fullName ? 'has-error' : ''}`}
-            required
-          />
-          {errors.fullName && (
-            <span className="wed-error-text" role="alert">
-              {errors.fullName}
-            </span>
-          )}
-        </div>
-
-        <div className="wed-field">
-          <label className="wed-label" htmlFor={`${idPrefix}-phone`}>
-            WhatsApp Phone Number *
-          </label>
-          <input
-            id={`${idPrefix}-phone`}
-            type="tel"
-            inputMode="numeric"
-            maxLength={10}
-            placeholder="10-digit WhatsApp number"
-            value={phone}
-            onChange={(e) => {
-              setPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
-              if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
-            }}
-            aria-invalid={Boolean(errors.phone)}
-            className={`wed-input ${errors.phone ? 'has-error' : ''}`}
-            required
-          />
-          {errors.phone && (
-            <span className="wed-error-text" role="alert">
-              {errors.phone}
-            </span>
-          )}
-        </div>
-
-        <div className="wed-field">
-          <label className="wed-label" htmlFor={`${idPrefix}-date`}>
-            Wedding / Ceremony Date *
-          </label>
-          <input
-            id={`${idPrefix}-date`}
-            type="date"
-            min={new Date().toISOString().split('T')[0]}
-            value={eventDate}
-            onChange={(e) => {
-              setEventDate(e.target.value);
-              if (errors.eventDate) setErrors((prev) => ({ ...prev, eventDate: '' }));
-            }}
-            aria-invalid={Boolean(errors.eventDate)}
-            className={`wed-input ${errors.eventDate ? 'has-error' : ''}`}
-            required
-          />
-          {errors.eventDate && (
-            <span className="wed-error-text" role="alert">
-              {errors.eventDate}
-            </span>
-          )}
-        </div>
-
-        <div className="wed-field">
-          <label className="wed-label" htmlFor={`${idPrefix}-city`}>
-            Wedding City
-          </label>
-          <select
-            id={`${idPrefix}-city`}
-            value={weddingCity}
-            onChange={(e) => setWeddingCity(e.target.value)}
-            className="wed-select"
-          >
-            {WEDDING_CITIES.filter((c) => c !== 'All Cities').map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-            <option value="Destination Wedding (Other)">Destination Wedding (Other)</option>
-          </select>
-        </div>
-
-        <div className="wed-field">
-          <label className="wed-label" htmlFor={`${idPrefix}-fn`}>
-            Function Type
-          </label>
-          <select
-            id={`${idPrefix}-fn`}
-            value={functionType}
-            onChange={(e) => setFunctionType(e.target.value)}
-            className="wed-select"
-          >
-            <option value="Wedding Sangeet & Cocktail">Wedding Sangeet &amp; Cocktail</option>
-            <option value="Sufi & Qawwali Night">Sufi &amp; Qawwali Night</option>
-            <option value="Mehendi & Haldi Sundowner">Mehendi &amp; Haldi Sundowner</option>
-            <option value="Baraat & Varmala">Baraat &amp; Varmala</option>
-            <option value="Grand Reception Gala">Grand Reception Gala</option>
-            <option value="Full Destination Wedding Weekend">Full Destination Wedding Weekend</option>
-          </select>
-        </div>
-
-        <div className="wed-field">
-          <label className="wed-label" htmlFor={`${idPrefix}-budget`}>
-            Estimated Budget
-          </label>
-          <select
-            id={`${idPrefix}-budget`}
-            value={estimatedBudget}
-            onChange={(e) => setEstimatedBudget(e.target.value)}
-            className="wed-select"
-          >
-            {BUDGET_TIERS.map((tier) => (
-              <option key={tier} value={tier}>
-                {tier}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="wed-field is-full" style={{ marginTop: 6 }}>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="wed-btn-coral"
-            style={{ width: '100%' }}
-          >
-            <Calendar size={18} aria-hidden="true" />
-            <span>
-              {submitting ? 'Confirming Concierge Request...' : 'Lock Artist Date & Get Wedding Quotes'}
-            </span>
-          </button>
-        </div>
-      </div>
-    </form>
-  );
-
-  const renderConfirmedBox = () => (
-    <div className="wed-confirm-card" role="status" aria-live="polite">
-      <ShieldCheck size={38} color="var(--color-marigold)" aria-hidden="true" style={{ margin: '0 auto 10px' }} />
-      <h3 className="wed-pkg-name">Wedding Concierge Request Confirmed</h3>
-      {submittedResult?.referenceCode && (
-        <div className="wed-ref-pill">REF: {submittedResult.referenceCode}</div>
-      )}
-      <p className="wed-section-subtitle" style={{ margin: '0 auto 20px' }}>
-        Our luxury wedding specialist has received your dates for <strong>{weddingCity}</strong> and will share curated artist reels and direct availability on WhatsApp at <strong>+91 {phone}</strong> within 10 minutes.
-      </p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
-        {submittedResult?.waUrl && (
-          <a
-            href={submittedResult.waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="wed-btn-coral"
-          >
-            <Phone size={16} aria-hidden="true" />
-            <span>Continue on WhatsApp</span>
-          </a>
-        )}
-        <button
-          type="button"
-          className="wed-btn-glass"
-          onClick={() => setSubmittedResult(null)}
-        >
-          Submit Another Function
-        </button>
-      </div>
-    </div>
-  );
-
   return (
-    <main className="wed-page">
+    <div className="wed-page">
       {/* ====================================================================
-          ANIMATED INDIAN SHADI PALACE BACKDROP (ROTATING MANDALAS & DIYAS)
+          4% SACRED MANDALA & LOTUS ROTATING BACKGROUND WATERMARK
          ==================================================================== */}
-      <div className="wed-ambient-canvas" aria-hidden="true">
-        <div className="wed-palace-aura wed-aura-top" />
-        <div className="wed-palace-aura wed-aura-bottom" />
-
-        {/* Central Rotating Indian Mandala */}
-        <div className="wed-mandala-stage">
-          <svg
-            viewBox="0 0 400 400"
-            fill="none"
-            className="wed-mandala-outer"
-          >
-            <circle cx="200" cy="200" r="188" stroke="currentColor" strokeWidth="1" strokeDasharray="6 8" />
-            <circle cx="200" cy="200" r="158" stroke="currentColor" strokeWidth="1.2" />
-            <circle cx="200" cy="200" r="122" stroke="currentColor" strokeWidth="0.9" strokeDasharray="4 6" />
-            <circle cx="200" cy="200" r="78" stroke="currentColor" strokeWidth="1.2" />
-            {Array.from({ length: 16 }).map((_, idx) => {
-              const angle = idx * 22.5;
-              return (
-                <g key={idx} transform={`rotate(${angle} 200 200)`}>
-                  <path
-                    d="M200 18 C212 52 212 88 200 116 C188 88 188 52 200 18 Z"
-                    stroke="currentColor"
-                    strokeWidth="1"
-                  />
-                  <circle cx="200" cy="30" r="3" fill="currentColor" />
-                </g>
-              );
-            })}
+      <div className="wed-mandala-backdrop" aria-hidden="true">
+        <div className="wed-mandala-watermark">
+          <svg viewBox="0 0 400 400" fill="none" className="wed-mandala-spin">
+            <circle cx="200" cy="200" r="190" stroke="currentColor" strokeWidth="1" strokeDasharray="6 8" />
+            <circle cx="200" cy="200" r="154" stroke="currentColor" strokeWidth="1.2" />
+            <circle cx="200" cy="200" r="112" stroke="currentColor" strokeWidth="0.9" strokeDasharray="4 5" />
+            <circle cx="200" cy="200" r="70" stroke="currentColor" strokeWidth="1.2" />
+            {Array.from({ length: 16 }).map((_, idx) => (
+              <g key={idx} transform={`rotate(${idx * 22.5} 200 200)`}>
+                <path
+                  d="M200 18 C214 54 214 88 200 116 C186 88 186 54 200 18 Z"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                />
+                <circle cx="200" cy="30" r="3" fill="currentColor" />
+              </g>
+            ))}
           </svg>
         </div>
 
-        {/* Secondary Side Mandala */}
-        <svg viewBox="0 0 300 300" fill="none" className="wed-mandala-side">
-          <circle cx="150" cy="150" r="140" stroke="currentColor" strokeWidth="1" strokeDasharray="5 7" />
-          <circle cx="150" cy="150" r="102" stroke="currentColor" strokeWidth="1.1" />
+        <svg viewBox="0 0 320 320" fill="none" className="wed-mandala-watermark-lower">
+          <circle cx="160" cy="160" r="148" stroke="currentColor" strokeWidth="1" strokeDasharray="5 7" />
+          <circle cx="160" cy="160" r="106" stroke="currentColor" strokeWidth="1" />
           {Array.from({ length: 12 }).map((_, idx) => (
             <path
               key={idx}
-              transform={`rotate(${idx * 30} 150 150)`}
-              d="M150 22 C160 52 160 80 150 105 C140 80 140 52 150 22 Z"
+              transform={`rotate(${idx * 30} 160 160)`}
+              d="M160 22 C170 52 170 84 160 110 C150 84 150 52 160 22 Z"
               stroke="currentColor"
               strokeWidth="1"
             />
           ))}
         </svg>
-
-        {/* Rising Candlelit Diya / Genda Phool Sparks */}
-        <div className="wed-diya-sparks">
-          <span className="wed-spark wed-spark-1" />
-          <span className="wed-spark wed-spark-2" />
-          <span className="wed-spark wed-spark-3" />
-          <span className="wed-spark wed-spark-4" />
-          <span className="wed-spark wed-spark-5" />
-          <span className="wed-spark wed-spark-6" />
-          <span className="wed-spark wed-spark-7" />
-          <span className="wed-spark wed-spark-8" />
-        </div>
       </div>
 
       {/* ====================================================================
-          1. CINEMATIC INDIAN SHADI HERO + ANIMATED STAGE LAYER
+          SECTION 1: STICKY GLASSMORPHISM NAVIGATION BAR
          ==================================================================== */}
-      <section className="wed-hero" aria-label="Luxury Indian Shadi Entertainment Hero">
-        <div className="wed-hero-video-layer" aria-hidden="true">
-          <video
-            className="wed-hero-bg-video"
-            src="/videos/terrace_sundowner_jam.mp4"
-            poster="/posters/wedding_band_original.webp"
-            autoPlay
-            muted
-            loop
-            playsInline
-          />
-          <div className="wed-hero-video-veil" />
+      <header className="wed-nav-wrap">
+        <div className="wed-nav-inner">
+          <Link href="/" className="wed-nav-left" aria-label="Magnevents Weddings Home">
+            <div className="wed-nav-brand-row">
+              <BrandMark size="md" light={false} />
+              <span className="wed-weddings-badge">Weddings</span>
+            </div>
+          </Link>
+
+          <nav className="wed-nav-center" aria-label="Wedding page navigation">
+            <Link href="/" className="wed-nav-link">
+              Home
+            </Link>
+
+            <div className="wed-nav-dropdown-wrap" ref={dropdownRef}>
+              <button
+                type="button"
+                className="wed-nav-link"
+                aria-expanded={genreDropdownOpen}
+                onClick={() => setGenreDropdownOpen((v) => !v)}
+              >
+                <span>Artists</span>
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+
+              {genreDropdownOpen && (
+                <div className="wed-nav-dropdown" role="menu">
+                  {GENRE_DROPDOWN_ITEMS.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      role="menuitem"
+                      className="wed-nav-dropdown-item"
+                      onClick={() => {
+                        setGenreDropdownOpen(false);
+                        setActiveCeremonyTab(item.tab);
+                        setSelectedVibeTag(item.vibe);
+                        rosterRef.current?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                  <Link href="/artists" className="wed-nav-dropdown-item" style={{ textDecoration: 'none' }}>
+                    View Full Artist Directory →
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <Link href="/ai-search" className="wed-ai-pill-btn">
+              <Sparkles size={14} aria-hidden="true" />
+              <span>AI Artist Match</span>
+            </Link>
+
+            <button
+              type="button"
+              className="wed-nav-link"
+              onClick={() => estimatorRef.current?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              Pricing
+            </button>
+
+            <button
+              type="button"
+              className="wed-nav-link"
+              onClick={() => storiesRef.current?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              Real Weddings
+            </button>
+          </nav>
+
+          <div className="wed-nav-right">
+            <button
+              type="button"
+              className="wed-ghost-btn"
+              onClick={() => openQuickModal()}
+            >
+              Contact Us
+            </button>
+            <a
+              href="https://artists.magnevents.in/register"
+              className="wed-coral-btn wed-coral-pill"
+            >
+              Are you an Artist?
+            </a>
+            <button
+              type="button"
+              className="wed-mobile-menu-toggle"
+              aria-label="Toggle wedding navigation menu"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+            >
+              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="wed-mobile-drawer">
+            <Link href="/" className="wed-nav-link" onClick={() => setMobileMenuOpen(false)}>
+              Home
+            </Link>
+            <Link href="/artists" className="wed-nav-link" onClick={() => setMobileMenuOpen(false)}>
+              All Artists Directory
+            </Link>
+            <Link href="/ai-search" className="wed-ai-pill-btn" onClick={() => setMobileMenuOpen(false)}>
+              <Sparkles size={14} aria-hidden="true" />
+              <span>AI Artist Match</span>
+            </Link>
+            <button
+              type="button"
+              className="wed-nav-link"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                estimatorRef.current?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              2-Day Pricing Estimator
+            </button>
+            <button
+              type="button"
+              className="wed-coral-btn"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                openQuickModal();
+              }}
+            >
+              Contact Wedding Curator
+            </button>
+          </div>
+        )}
+      </header>
+
+      {/* ====================================================================
+          SECTION 2: CINEMATIC HERO + TORAN GARLAND + STAGE BENTO + DOCK
+         ==================================================================== */}
+      <section className="wed-hero" aria-label="Royal Indian Wedding Entertainment">
+        {/* Delicate Marigold & Brass Bell Toran Garland SVG */}
+        <div className="wed-toran-strip" aria-hidden="true">
+          <svg viewBox="0 0 1140 48" fill="none" className="wed-toran-svg">
+            <path
+              d="M12 8 Q102 36 190 10 Q285 36 380 10 Q475 36 570 10 Q665 36 760 10 Q855 36 950 10 Q1045 36 1128 8"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeOpacity="0.65"
+            />
+            {[102, 285, 475, 665, 855, 1045].map((cx) => (
+              <g key={cx}>
+                <circle cx={cx} cy="24" r="4.5" fill="#F59E0B" fillOpacity="0.82" />
+                <path d={`M${cx - 3.5} 30 L${cx + 3.5} 30 L${cx + 5} 37 L${cx - 5} 37 Z`} fill="currentColor" fillOpacity="0.78" />
+                <circle cx={cx} cy="39" r="1.5" fill="#E85D56" />
+              </g>
+            ))}
+            {[190, 380, 570, 760, 950].map((cx) => (
+              <g key={cx}>
+                <circle cx={cx} cy="11" r="4" fill="currentColor" />
+                <circle cx={cx} cy="19" r="2.2" fill="#E85D56" />
+              </g>
+            ))}
+          </svg>
         </div>
 
         <div className="wed-container">
-          <div className="wed-hero-inner">
-            {/* Traditional Indian Scalloped Toran Arch Accent */}
-            <svg viewBox="0 0 520 36" fill="none" className="wed-toran-ornament" aria-hidden="true">
-              <path
-                d="M10 8 Q70 30 135 12 Q200 32 260 10 Q320 32 385 12 Q450 30 510 8"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <circle cx="135" cy="14" r="4" fill="currentColor" />
-              <circle cx="260" cy="12" r="5" fill="currentColor" />
-              <circle cx="385" cy="14" r="4" fill="currentColor" />
-              <circle cx="72" cy="21" r="2.5" fill="var(--color-coral)" />
-              <circle cx="198" cy="21" r="2.5" fill="var(--color-coral)" />
-              <circle cx="322" cy="21" r="2.5" fill="var(--color-coral)" />
-              <circle cx="448" cy="21" r="2.5" fill="var(--color-coral)" />
-            </svg>
-
-            <div className="wed-trust-pill">
-              <span className="wed-trust-dot" aria-hidden="true" />
-              <span>Shadi &amp; Sangeet Special • 500+ Verified Indian Wedding Artists</span>
-            </div>
-
-            <h1 className="wed-hero-title">
-              Royal Live Music for Your{' '}
-              <span className="wed-hero-accent">Grand Indian Shadi</span>
-            </h1>
-
-            <p className="wed-hero-subtitle">
-              From sunlit Haldi-Mehendi folk &amp; acoustic sets to candlelit Sufi Mehfils, grand Sangeet bands, and Varmala flute symphonies — curate every Indian wedding ritual directly with 0% agency commission.
-            </p>
-
-            <div className="wed-hero-actions">
-              <button
-                type="button"
-                className="wed-btn-coral"
-                onClick={() => openConciergeDrawer()}
-              >
-                <Calendar size={18} aria-hidden="true" />
-                <span>Check Wedding Availability</span>
-              </button>
-
-              <button
-                type="button"
-                className="wed-btn-glass"
-                onClick={() => {
-                  if (rosterRef.current) {
-                    rosterRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }
-                }}
-              >
-                <span>Explore Wedding Roster</span>
-                <ArrowRight size={17} aria-hidden="true" />
-              </button>
-            </div>
-
-            {/* Quick Wedding Event Filter Bar */}
-            <div className="wed-filter-bar" aria-label="Filter wedding roster by ceremony and city">
-              <div className="wed-filter-pills" role="tablist" aria-label="Wedding ceremony filters">
-                {FUNCTION_FILTERS.map((fn) => (
-                  <button
-                    key={fn.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFunction === fn.id}
-                    className={`wed-filter-pill ${activeFunction === fn.id ? 'is-active' : ''}`}
-                    onClick={() => {
-                      setActiveFunction(fn.id);
-                      if (fn.id !== 'all') setActiveShowcaseId(fn.id);
-                    }}
-                  >
-                    {fn.label}
-                  </button>
-                ))}
+          <div className="wed-hero-grid">
+            <div>
+              <div className="wed-eyebrow-pill">
+                <Sparkles size={14} aria-hidden="true" />
+                <span>✦ Shadi &amp; Sangeet Special • 500+ Verified Indian Wedding Artists • 0% Agency Commission</span>
               </div>
 
-              <div className="wed-city-select-wrap">
-                <MapPin size={16} aria-hidden="true" />
-                <label htmlFor="hero-city-filter" className="sr-only">
-                  Select wedding city
+              <h1 className="wed-hero-h1">
+                Royal Live Music for Your{' '}
+                <em className="wed-gold-text">Grand Indian Shadi</em>
+              </h1>
+
+              <p className="wed-hero-sub">
+                From sunlit Haldi-Mehendi folk &amp; acoustic sets to candlelit Sufi Mehfils, roaring Baraat dhol ensembles, and Varmala flute symphonies—book verified artists directly.
+              </p>
+
+              <div className="wed-hero-stats-inline">
+                <span className="wed-mini-stat-pill">
+                  <Star size={14} fill="#E8B954" color="#E8B954" aria-hidden="true" />
+                  <span>★ 4.9/5 Rated by 1,200+ Families</span>
+                </span>
+                <span className="wed-mini-stat-pill">
+                  <ShieldCheck size={14} color="#10B981" aria-hidden="true" />
+                  <span>100% Backup Artist Guarantee</span>
+                </span>
+                <span className="wed-mini-stat-pill">
+                  <Check size={14} color="#E8B954" aria-hidden="true" />
+                  <span>Direct Artist Pricing</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Asymmetric Visual Bento Stage Preview */}
+            <div className="wed-stage-bento">
+              {stageReels.slice(0, 3).map((reel, idx) => (
+                <div
+                  key={reel.id}
+                  role="button"
+                  tabIndex={0}
+                  className={`wed-bento-photo-card ${idx === 0 ? 'is-tall' : ''}`}
+                  onClick={() =>
+                    setActiveVideo({
+                      title: reel.title,
+                      url: reel.video_url,
+                      orientation: 'landscape',
+                    })
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveVideo({
+                        title: reel.title,
+                        url: reel.video_url,
+                        orientation: 'landscape',
+                      });
+                    }
+                  }}
+                >
+                  <Image
+                    src={reel.poster || DEFAULT_POSTER}
+                    alt={reel.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 28vw"
+                  />
+                  <div className="wed-bento-scrim" aria-hidden="true" />
+                  <span className="wed-bento-play-chip">
+                    <Play size={11} fill="currentColor" aria-hidden="true" />
+                    <span>Live Reel</span>
+                  </span>
+                  <div className="wed-bento-caption">
+                    <span className="wed-bento-caption-tag">{reel.category}</span>
+                    <h3>{reel.title}</h3>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Interactive Floating Search & Filter Dock */}
+          <div className="wed-search-dock" aria-label="Search and filter wedding ceremonies">
+            <div className="wed-dock-tabs" role="tablist" aria-label="Wedding ceremony tabs">
+              {HERO_DOCK_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCeremonyTab === tab.id}
+                  className={`wed-dock-tab ${activeCeremonyTab === tab.id ? 'is-active' : ''}`}
+                  onClick={() => setActiveCeremonyTab(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="wed-dock-inputs">
+              <div className="wed-dock-field">
+                <MapPin size={17} aria-hidden="true" />
+                <label htmlFor="dock-wedding-city" className="sr-only">
+                  Select Wedding City
                 </label>
                 <select
-                  id="hero-city-filter"
-                  className="wed-city-select"
+                  id="dock-wedding-city"
+                  className="wed-dock-control"
                   value={selectedCity}
-                  onChange={(e) => setSelectedCity(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedCity(e.target.value);
+                    setRosterCityFilter(e.target.value);
+                  }}
                 >
                   {WEDDING_CITIES.map((city) => (
                     <option key={city} value={city}>
@@ -659,121 +826,220 @@ export default function WeddingsExperience({
                   ))}
                 </select>
               </div>
+
+              <div className="wed-dock-field">
+                <Calendar size={17} aria-hidden="true" />
+                <label htmlFor="dock-wedding-date" className="sr-only">
+                  Select Wedding Date
+                </label>
+                <input
+                  id="dock-wedding-date"
+                  type="date"
+                  min={new Date().toISOString().split('T')[0]}
+                  value={weddingDate}
+                  onChange={(e) => setWeddingDate(e.target.value)}
+                  className="wed-dock-control"
+                  style={{ colorScheme: 'dark' }}
+                />
+              </div>
+
+              <button
+                type="button"
+                className="wed-coral-btn"
+                onClick={() =>
+                  openQuickModal({
+                    ceremony:
+                      HERO_DOCK_TABS.find((t) => t.id === activeCeremonyTab)?.label ||
+                      'Sangeet & Cocktail',
+                    city: selectedCity,
+                    date: weddingDate,
+                  })
+                }
+              >
+                <span>Check Artist Availability →</span>
+              </button>
             </div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          2. CURATED WEDDING FUNCTION SHOWCASE (INTERACTIVE TABS + BENTO GRID)
+          SECTION 3: SIGNATURE SOUNDSCAPES FOR EVERY WEDDING RITUAL
          ==================================================================== */}
-      <section className="wed-section" aria-labelledby="ceremonies-heading">
+      <section className="wed-section wed-section-espresso" aria-labelledby="soundscapes-heading">
         <div className="wed-container">
-          <div className="wed-section-head">
+          <div className="wed-sec-head">
             <div>
-              <span className="wed-eyebrow">
-                <Heart size={13} aria-hidden="true" />
-                Curated by Ceremony
+              <span className="wed-sec-eyebrow">
+                <Music size={12} aria-hidden="true" />
+                Interactive Ceremony Explorer
               </span>
-              <h2 id="ceremonies-heading" className="wed-section-title">
-                Signature Soundscapes for Every Wedding Ritual
+              <h2 id="soundscapes-heading" className="wed-sec-title">
+                Signature Soundscapes for Every <span className="wed-gold-text">Wedding Ritual</span>
               </h2>
-              <p className="wed-section-subtitle">
-                Select a ceremony format to highlight matching talent in our verified wedding roster or lock an enquiry for that function.
+              <p className="wed-sec-sub">
+                Select any ritual pillar below to explore traditional decor vibes, curated artist lineups, and preview its live soundscape.
               </p>
             </div>
-
-            <div className="wed-ceremony-tabs" role="tablist" aria-label="Curated ceremony highlights">
-              {CURATED_FORMATS.map((fmt) => (
-                <button
-                  key={fmt.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeShowcaseId === fmt.id}
-                  className={`wed-ceremony-tab ${activeShowcaseId === fmt.id ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setActiveShowcaseId(fmt.id);
-                    setActiveFunction(fmt.filterKey);
-                  }}
-                >
-                  <fmt.icon size={16} aria-hidden="true" />
-                  <span>{fmt.title.split(' ')[0]}</span>
-                </button>
-              ))}
-            </div>
           </div>
 
-            <div className="wed-bento-grid">
-            {CURATED_FORMATS.map((fmt) => {
-              const Icon = fmt.icon;
-              const isHighlighted = activeShowcaseId === fmt.id;
-              return (
-                <button
-                  key={fmt.id}
-                  type="button"
-                  className={`wed-bento-card ${isHighlighted ? 'is-highlighted' : ''}`}
-                  onClick={() => {
-                    setActiveShowcaseId(fmt.id);
-                    setActiveFunction(fmt.filterKey);
-                    scrollToConcierge({ event: fmt.formEvent });
-                  }}
-                >
-                  <div>
-                    <div className="wed-bento-icon" aria-hidden="true">
-                      <Icon size={22} />
-                    </div>
-                    <span className="wed-bento-tag">{fmt.tag}</span>
-                    <h3 className="wed-bento-title">{fmt.title}</h3>
-                    <p className="wed-bento-desc">{fmt.desc}</p>
-                  </div>
-                  <div className="wed-bento-footer">
-                    <span>From {fmt.startingFrom}</span>
-                    <ArrowRight size={16} color="var(--color-marigold)" aria-hidden="true" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 4-Step Shadi Ritual Soundtrack Timeline */}
-          <div className="wed-ritual-strip" aria-label="Indian wedding ceremony music flow">
-            {SHADI_RITUAL_TIMELINE.map((step) => (
-              <div key={step.name} className="wed-ritual-step">
-                <span className="wed-ritual-time">{step.time}</span>
-                <h3 className="wed-ritual-name">{step.name}</h3>
-                <p className="wed-ritual-note">{step.note}</p>
-              </div>
+          <div className="wed-ritual-grid" role="tablist" aria-label="4-Pillar Wedding Ritual Switcher">
+            {RITUAL_EXPLORER_DATA.map((ritual) => (
+              <button
+                key={ritual.id}
+                type="button"
+                role="tab"
+                aria-selected={activeRitualId === ritual.id}
+                className={`wed-ritual-pill-card ${activeRitualId === ritual.id ? 'is-active' : ''}`}
+                onClick={() => handleSelectRitual(ritual)}
+              >
+                <span className={`wed-ceremony-tag ${ritual.pillClass}`}>
+                  {ritual.dayLabel}
+                </span>
+                <h3 className="wed-ritual-card-title">{ritual.title}</h3>
+                <span className="wed-ritual-card-price">{ritual.priceRange}</span>
+              </button>
             ))}
           </div>
+
+          {/* Dynamic Ritual Experience Preview Panel */}
+          <div className="wed-ritual-preview-panel">
+            <div>
+              <span className={`wed-ceremony-tag ${activeRitual.pillClass}`}>
+                {activeRitual.dayLabel} Experience Preview
+              </span>
+              <h3 className="wed-sec-title" style={{ fontSize: 28, marginBottom: 16 }}>
+                {activeRitual.shortTitle}
+              </h3>
+
+              <div className="wed-ritual-detail-block">
+                <span className="wed-ritual-detail-label">
+                  Traditional Atmosphere &amp; Decor Vibe
+                </span>
+                <p className="wed-ritual-detail-text">{activeRitual.atmosphere}</p>
+              </div>
+
+              <div className="wed-ritual-detail-block">
+                <span className="wed-ritual-detail-label">Recommended Lineup</span>
+                <p className="wed-ritual-detail-text">{activeRitual.lineup}</p>
+              </div>
+            </div>
+
+            <div className="wed-audio-player-box">
+              <div>
+                <span className="wed-ritual-detail-label">
+                  <Volume2 size={12} style={{ display: 'inline', marginRight: 6 }} aria-hidden="true" />
+                  Listen to Ritual Vibe
+                </span>
+                <h4 className="wed-artist-name" style={{ fontSize: 20 }}>
+                  {activeRitual.trackTitle}
+                </h4>
+                <p className="wed-artist-sub" style={{ marginBottom: 0 }}>
+                  Ambient acoustic chord preview synthesized live via Web Audio
+                </p>
+              </div>
+
+              <div className="wed-audio-controls-row">
+                <button
+                  type="button"
+                  className="wed-audio-play-btn"
+                  aria-label={isPlayingAudio ? 'Pause ritual preview audio' : 'Play ritual preview audio'}
+                  onClick={toggleRitualAudio}
+                >
+                  {isPlayingAudio ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+                </button>
+
+                <div className={`wed-waveform ${isPlayingAudio ? 'is-playing' : ''}`} aria-hidden="true">
+                  {Array.from({ length: 18 }).map((_, i) => (
+                    <span key={i} className="wed-wave-bar" />
+                  ))}
+                </div>
+              </div>
+
+              <div className="wed-ritual-price-footer">
+                <div>
+                  <span className="wed-ritual-detail-label">Starting Package Range</span>
+                  <strong className="wed-gold-text" style={{ fontSize: 22 }}>
+                    {activeRitual.priceRange}
+                  </strong>
+                </div>
+
+                <button
+                  type="button"
+                  className="wed-coral-btn"
+                  onClick={() => {
+                    if (!shortlistedRituals.includes(activeRitual.shortTitle)) {
+                      setShortlistedRituals((prev) => [...prev, activeRitual.shortTitle]);
+                    }
+                    openQuickModal({
+                      ceremony: activeRitual.shortTitle,
+                      budget: activeRitual.defaultBudget,
+                    });
+                  }}
+                >
+                  <span>Shortlist for This Ritual</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* ====================================================================
-          3. FEATURED WEDDING ARTISTS GRID (LIVE SUPABASE DATA)
+          SECTION 4: FEATURED VERIFIED WEDDING PERFORMERS (JHAROKHA GRID)
          ==================================================================== */}
-      <section ref={rosterRef} id="wedding-roster" className="wed-section wed-section-alt" aria-labelledby="roster-heading">
+      <section ref={rosterRef} id="wedding-roster" className="wed-section" aria-labelledby="performers-heading">
         <div className="wed-container">
-          <div className="wed-section-head">
+          <div className="wed-sec-head">
             <div>
-              <span className="wed-eyebrow">
-                <Crown size={13} aria-hidden="true" />
-                Verified Wedding Roster
+              <span className="wed-sec-eyebrow">
+                <Sparkles size={12} aria-hidden="true" />
+                Jharokha-Curated Roster
               </span>
-              <h2 id="roster-heading" className="wed-section-title">
-                Featured Wedding Performers
+              <h2 id="performers-heading" className="wed-sec-title">
+                Featured Verified <span className="wed-gold-text">Wedding Performers</span>
               </h2>
-              <p className="wed-section-subtitle">
-                Auditioned vocalists, bands, Sufi ensembles, and wedding DJs rated by Indian host families.
+              <p className="wed-sec-sub">
+                Direct artist contracts across Sufi Mehfil, Bollywood Sangeet bands, acoustic Mehendi vocalists, and Varmala instrumentalists.
               </p>
             </div>
-            <Link href="/artists" className="wed-btn-glass">
-              <span>View Full Directory</span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+
+            {shortlistedArtists.length > 0 && (
+              <button
+                type="button"
+                className="wed-coral-btn"
+                onClick={() => openQuickModal({ artistName: shortlistedArtists[0] })}
+              >
+                <span>Enquire Shortlisted ({shortlistedArtists.length})</span>
+              </button>
+            )}
+          </div>
+
+          {/* Vibe Tag Filter Pills */}
+          <div className="wed-vibe-filter-row" aria-label="Filter performers by vibe">
+            {VIBE_TAGS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                className={`wed-vibe-chip ${selectedVibeTag === tag ? 'is-active' : ''}`}
+                onClick={() => setSelectedVibeTag(tag)}
+              >
+                {tag}
+              </button>
+            ))}
+            {rosterCityFilter !== 'All' && (
+              <button
+                type="button"
+                className="wed-vibe-chip is-active"
+                onClick={() => setRosterCityFilter('All')}
+              >
+                City: {rosterCityFilter} ✕
+              </button>
+            )}
           </div>
 
           {filteredArtists.length > 0 ? (
-            <div className="wed-artists-grid">
+            <div className="wed-roster-grid">
               {filteredArtists.map((artist) => {
                 const displayName = formatArtistDisplayName(artist.name, artist.stage_name || artist.alias);
                 const imgSrc =
@@ -781,349 +1047,579 @@ export default function WeddingsExperience({
                   artist.image_url ||
                   artist.cover_image_url ||
                   artist.artist_images?.[0]?.image_url ||
-                  DEFAULT_ARTIST_POSTER;
+                  DEFAULT_POSTER;
                 const ratingVal = Number(artist.rating || 4.9).toFixed(1);
-                const showsVal = artist.reviews_count || artist.successful_bookings || 35;
-                const priceMin = Number(artist.price_min || 15000);
-                const artistSlug = getCanonicalArtistSlug(artist);
+                const weddingsCount = artist.successful_bookings || 42;
+                const startFee = Number(artist.price_min || 35000);
+                const bestFor = deriveBestForTags(artist);
+                const isAdded = shortlistedArtists.includes(displayName);
+                const slug = getCanonicalArtistSlug(artist);
 
                 return (
-                  <article key={artist.id || displayName} className="wed-artist-card">
-                    <div className="wed-artist-media">
+                  <article key={artist.id || displayName} className="wed-shimmer-card wed-artist-card">
+                    <div className="wed-jharokha-frame">
                       <Image
                         src={imgSrc}
-                        alt={`${displayName} live wedding performer`}
+                        alt={`${displayName} Indian wedding performer`}
                         fill
-                        sizes="(max-width: 680px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="wed-artist-img"
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="wed-jharokha-img"
                       />
-                      <div className="wed-artist-media-scrim" aria-hidden="true" />
-                      <span className="wed-verified-badge">
-                        <ShieldCheck size={13} aria-hidden="true" />
+                      <span className="wed-artist-verified-tag">
+                        <Check size={11} aria-hidden="true" />
                         <span>Verified Wedding Artist</span>
                       </span>
-                      <span className="wed-rating-badge">
-                        <Star size={12} fill="currentColor" aria-hidden="true" />
-                        <span>{ratingVal}</span>
-                      </span>
+                      <button
+                        type="button"
+                        className="wed-reel-chip-btn"
+                        onClick={() =>
+                          setActiveVideo({
+                            title: `${displayName} — Live Wedding Stage Reel`,
+                            url: stageReels[0]?.video_url || '/videos/terrace_sundowner_jam.mp4',
+                            orientation: 'landscape',
+                          })
+                        }
+                      >
+                        <Play size={11} fill="currentColor" aria-hidden="true" />
+                        <span>Watch Live Reel</span>
+                      </button>
                     </div>
 
-                    <div className="wed-artist-body">
-                      <div className="wed-artist-meta-top">
-                        <span className="wed-genre-pill">
-                          {artist.category || 'Live Performer'}
-                        </span>
-                        <span className="wed-artist-city">
-                          <MapPin size={13} aria-hidden="true" />
-                          <span>{artist.city || 'Delhi NCR'}</span>
-                        </span>
-                      </div>
+                    <div className="wed-artist-rating-row">
+                      <span className="wed-rating-gold">
+                        ★ {ratingVal} ({weddingsCount} Weddings)
+                      </span>
+                      <Link
+                        href={`/artist/${slug}`}
+                        prefetch={false}
+                        style={{ color: 'var(--wed-rose-muted)', fontSize: 12, textDecoration: 'underline' }}
+                      >
+                        Full Profile
+                      </Link>
+                    </div>
 
-                      <h3 className="wed-artist-name">{displayName}</h3>
-                      <p className="wed-artist-shows">
-                        {showsVal}+ Verified Wedding &amp; Gala Shows
-                        {artist.sub_category || artist.subCategory
-                          ? ` • ${artist.sub_category || artist.subCategory}`
-                          : ''}
-                      </p>
+                    <h3 className="wed-artist-name">{displayName}</h3>
+                    <p className="wed-artist-sub">
+                      {artist.category || 'Live Performer'} • {artist.city || 'Delhi-NCR'}
+                    </p>
 
-                      <div className="wed-artist-price-row">
-                        <span className="wed-price-label">Starting Fee</span>
-                        <span className="wed-price-val">
-                          ₹{priceMin.toLocaleString('en-IN')}
-                          {artist.price_max
-                            ? ` - ₹${Number(artist.price_max).toLocaleString('en-IN')}`
-                            : '+'}
+                    <div className="wed-best-for-row">
+                      {bestFor.map((tag) => (
+                        <span key={tag} className="wed-best-for-pill">
+                          {tag}
                         </span>
-                      </div>
+                      ))}
+                    </div>
 
-                      <div className="wed-artist-actions">
-                        <button
-                          type="button"
-                          className="wed-card-cta"
-                          onClick={() =>
-                            openConciergeDrawer({
-                              artistName: displayName,
-                              event:
-                                activeFunction === 'sufi'
-                                  ? 'Sufi & Qawwali Night'
-                                  : activeFunction === 'mehendi'
-                                    ? 'Mehendi & Haldi Sundowner'
-                                    : 'Wedding Sangeet & Cocktail',
-                            })
-                          }
-                        >
-                          <span>Book for Wedding</span>
-                          <ArrowRight size={15} aria-hidden="true" />
-                        </button>
-                        <Link
-                          href={`/artist/${artistSlug}`}
-                          className="wed-card-profile-link"
-                          prefetch={false}
-                        >
-                          Profile
-                        </Link>
-                      </div>
+                    <div className="wed-artist-fee-row">
+                      <span style={{ fontSize: 12.5, color: 'var(--wed-rose-muted)' }}>Starting Fee</span>
+                      <strong style={{ fontSize: 16, color: 'var(--wed-ivory)' }}>
+                        Starts ₹{startFee.toLocaleString('en-IN')} / function
+                      </strong>
+                    </div>
+
+                    <div className="wed-artist-cta-pair">
+                      <button
+                        type="button"
+                        className="wed-coral-btn"
+                        onClick={() =>
+                          openQuickModal({
+                            artistName: displayName,
+                            ceremony: bestFor[0] || 'Sangeet & Cocktail',
+                          })
+                        }
+                      >
+                        Check Date
+                      </button>
+                      <button
+                        type="button"
+                        className={`wed-shortlist-btn ${isAdded ? 'is-added' : ''}`}
+                        onClick={() => handleToggleShortlist(displayName)}
+                      >
+                        {isAdded ? '✓ Added' : '+ Shortlist'}
+                      </button>
                     </div>
                   </article>
                 );
               })}
             </div>
           ) : (
-            <div className="wed-empty-state">
-              <h3 className="wed-artist-name">No exact match for that city + ceremony filter</h3>
-              <p className="wed-section-subtitle" style={{ margin: '8px auto 20px' }}>
-                Our pan-India touring roster travels seamlessly to palace and destination venues across India.
-              </p>
-              <button
-                type="button"
-                className="wed-btn-coral"
-                onClick={() => {
-                  setActiveFunction('all');
-                  setSelectedCity('All Cities');
-                }}
-              >
-                Show All Wedding Artists
-              </button>
+            <div className="wed-ritual-preview-panel" style={{ gridTemplateColumns: '1fr', textAlign: 'center' }}>
+              <div>
+                <h3 className="wed-artist-name">Touring Performers Available Across India</h3>
+                <p className="wed-sec-sub" style={{ margin: '8px auto 18px' }}>
+                  No exact local filter match — reset filters to browse artists who travel seamlessly to {rosterCityFilter} weddings.
+                </p>
+                <button
+                  type="button"
+                  className="wed-coral-btn"
+                  onClick={() => {
+                    setActiveCeremonyTab('all');
+                    setRosterCityFilter('All');
+                    setSelectedVibeTag('All');
+                  }}
+                >
+                  Reset Wedding Filters
+                </button>
+              </div>
             </div>
           )}
         </div>
       </section>
 
       {/* ====================================================================
-          4. LIVE PERFORMANCE REELS / SOUNDCHECK PREVIEW (service_videos)
+          SECTION 5: BUILD YOUR 2-DAY SHADI LINEUP (PACKAGE ESTIMATOR)
          ==================================================================== */}
-      <section className="wed-section" aria-labelledby="reels-heading">
+      <section ref={estimatorRef} id="lineup-estimator" className="wed-section wed-section-espresso" aria-labelledby="estimator-heading">
         <div className="wed-container">
-          <div className="wed-section-head">
+          <div className="wed-sec-head">
             <div>
-              <span className="wed-eyebrow">
-                <Play size={12} aria-hidden="true" />
-                Live Stage Reels
+              <span className="wed-sec-eyebrow">
+                <Sliders size={12} aria-hidden="true" />
+                Interactive Lineup Calculator
               </span>
-              <h2 id="reels-heading" className="wed-section-title">
-                Experience the Stage Energy Before You Book
+              <h2 id="estimator-heading" className="wed-sec-title">
+                Build Your <span className="wed-gold-text">2-Day Shadi Lineup</span>
               </h2>
-              <p className="wed-section-subtitle">
-                Unedited wedding soundcheck and performance reels recorded live at celebrations across India.
+              <p className="wed-sec-sub">
+                Toggle the ceremonies you are hosting to calculate instant transparent direct fees plus 15% multi-function bundle savings.
               </p>
             </div>
           </div>
 
-          <div className="wed-reels-grid">
-            {initialVideos.map((vid, idx) => (
-              <article key={vid.id || idx} className="wed-reel-card">
-                <div className="wed-reel-thumb-wrap">
-                  <Image
-                    src={vid.poster || DEFAULT_ARTIST_POSTER}
-                    alt={vid.title}
-                    fill
-                    sizes="(max-width: 680px) 100vw, 33vw"
-                    className="wed-reel-thumb"
-                  />
-                  <div className="wed-artist-media-scrim" aria-hidden="true" />
+          <div className="wed-estimator-wrap">
+            <div className="wed-estimator-list">
+              {ESTIMATOR_CEREMONIES.map((item) => {
+                const isSelected = selectedCeremonies.includes(item.id);
+                return (
                   <button
+                    key={item.id}
                     type="button"
-                    className="wed-reel-play-btn"
-                    aria-label={`Play performance reel: ${vid.title}`}
-                    onClick={() =>
-                      setActiveVideo({
-                        title: vid.title,
-                        url: vid.video_url || vid.videoUrl,
-                        orientation: 'landscape',
-                      })
-                    }
+                    role="switch"
+                    aria-checked={isSelected}
+                    className={`wed-estimator-item ${isSelected ? 'is-selected' : ''}`}
+                    onClick={() => handleToggleCeremonyEstimate(item.id)}
                   >
-                    <Play size={24} fill="currentColor" aria-hidden="true" />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                      <span className="wed-estimator-check" aria-hidden="true">
+                        {isSelected && <Check size={15} strokeWidth={3} />}
+                      </span>
+                      <div>
+                        <strong style={{ display: 'block', color: 'var(--wed-ivory)', fontSize: 15.5 }}>
+                          {item.label}
+                        </strong>
+                        <span style={{ fontSize: 12.5, color: 'var(--wed-rose-muted)' }}>
+                          {item.sub}
+                        </span>
+                      </div>
+                    </div>
+                    <strong className="wed-gold-text" style={{ fontSize: 16 }}>
+                      ₹{item.price.toLocaleString('en-IN')}
+                    </strong>
                   </button>
-                </div>
-                <div className="wed-reel-body">
-                  <span className="wed-genre-pill">{vid.category || 'Wedding Live'}</span>
-                  <h3 className="wed-reel-title">{vid.title}</h3>
-                  <p className="wed-reel-meta">
-                    {vid.artistName || 'Magnevents Curated'} • {vid.topic || 'Live Soundcheck Preview'}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+                );
+              })}
+            </div>
 
-      {/* ====================================================================
-          5. BESPOKE WEDDING PACKAGES (pricing_plans / fallback tiers)
-         ==================================================================== */}
-      <section className="wed-section wed-section-alt" aria-labelledby="packages-heading">
-        <div className="wed-container">
-          <div className="wed-section-head is-centered">
-            <span className="wed-eyebrow">
-              <Sparkles size={13} aria-hidden="true" />
-              Transparent Wedding Tiers
-            </span>
-            <h2 id="packages-heading" className="wed-section-title">
-              Bespoke Wedding Entertainment Packages
-            </h2>
-            <p className="wed-section-subtitle">
-              Direct artist fees with complete technical soundcheck coordination and zero hidden middleman markups.
-            </p>
-          </div>
-
-          <div className="wed-packages-grid">
-            {initialPackages.map((pkg) => (
-              <article
-                key={pkg.name}
-                className={`wed-pkg-card ${pkg.isVip ? 'is-vip' : ''}`}
-              >
-                {pkg.isVip && (
-                  <span className="wed-pkg-badge">
-                    <Crown size={12} aria-hidden="true" />
-                    <span>Most Booked</span>
+            <div className="wed-estimator-summary">
+              <div>
+                {estimatorTotals.hasBundleDiscount && (
+                  <span className="wed-savings-pill">
+                    Multi-Function Bundle Applied (Save 15%)
                   </span>
                 )}
-                <h3 className="wed-pkg-name">{pkg.name}</h3>
-                <p className="wed-pkg-tagline">{pkg.tagline}</p>
-                <div className="wed-pkg-price">{pkg.price}</div>
-                <ul className="wed-pkg-features">
-                  {(pkg.features || []).map((feat) => (
-                    <li key={feat}>
-                      <Check size={16} className="wed-pkg-check" aria-hidden="true" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
+                <span className="wed-ritual-detail-label">Estimated Total Budget</span>
+                <div className="wed-total-price-big">
+                  ₹{estimatorTotals.total.toLocaleString('en-IN')}
+                </div>
+                {estimatorTotals.hasBundleDiscount && (
+                  <p style={{ fontSize: 13.5, color: 'var(--wed-mehendi)', marginTop: 8, fontWeight: 600 }}>
+                    You save ₹{estimatorTotals.discount.toLocaleString('en-IN')} vs booking individually (Standard ₹{estimatorTotals.subtotal.toLocaleString('en-IN')})
+                  </p>
+                )}
+              </div>
+
+              <div style={{ marginTop: 24 }}>
                 <button
                   type="button"
-                  className={pkg.isVip ? 'wed-btn-coral' : 'wed-btn-glass'}
+                  className="wed-coral-btn"
                   style={{ width: '100%' }}
                   onClick={() =>
-                    openConciergeDrawer({
-                      packageName: `${pkg.name} (${pkg.price})`,
-                      budget: pkg.budgetMatch || '₹50,000 - ₹1,00,000',
+                    openQuickModal({
+                      ceremony:
+                        estimatorTotals.items.map((x) => x.label).join(' + ') ||
+                        'Full 2-Day Shadi Lineup',
+                      budget: `₹${estimatorTotals.total.toLocaleString('en-IN')} (Est. Lineup)`,
                     })
                   }
                 >
-                  <span>Lock {pkg.name}</span>
-                  <ArrowRight size={16} aria-hidden="true" />
+                  <Phone size={16} aria-hidden="true" />
+                  <span>Get Custom Lineup Proposal on WhatsApp</span>
                 </button>
-              </article>
-            ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          6. SOCIAL PROOF & WEDDING CONCIERGE LEAD CAPTURE
+          SECTION 6: MAGNEVENTS "ZERO-STRESS SHADI" TRUST & GUARANTEE STRIP
          ==================================================================== */}
-      <section ref={conciergeRef} id="wedding-concierge-form" className="wed-section" aria-labelledby="concierge-heading">
+      <section className="wed-section" aria-labelledby="trust-heading">
         <div className="wed-container">
-          <div className="wed-section-head">
+          <div className="wed-sec-head is-centered">
+            <span className="wed-sec-eyebrow">Zero-Stress Shadi Promise</span>
+            <h2 id="trust-heading" className="wed-sec-title">
+              Built for Indian Wedding <span className="wed-gold-text">Peace of Mind</span>
+            </h2>
+          </div>
+
+          <div className="wed-trust-grid">
+            <div className="wed-shimmer-card wed-trust-card">
+              <div className="wed-trust-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M12 2L15 8H9L12 2Z" />
+                  <circle cx="12" cy="14" r="6" />
+                </svg>
+              </div>
+              <h3 className="wed-ritual-card-title" style={{ fontSize: 19, marginBottom: 8 }}>
+                0% Middleman Markup
+              </h3>
+              <p className="wed-ritual-detail-text" style={{ color: 'var(--wed-rose-muted)' }}>
+                Direct artist contracts with transparent ₹ pricing and zero broker commissions.
+              </p>
+            </div>
+
+            <div className="wed-shimmer-card wed-trust-card">
+              <div className="wed-trust-icon" aria-hidden="true">
+                <ShieldCheck size={22} />
+              </div>
+              <h3 className="wed-ritual-card-title" style={{ fontSize: 19, marginBottom: 8 }}>
+                Ironclad Backup Guarantee
+              </h3>
+              <p className="wed-ritual-detail-text" style={{ color: 'var(--wed-rose-muted)' }}>
+                Instant A-list replacement standby coverage in case of travel or health emergencies.
+              </p>
+            </div>
+
+            <div className="wed-shimmer-card wed-trust-card">
+              <div className="wed-trust-icon" aria-hidden="true">
+                <Music size={22} />
+              </div>
+              <h3 className="wed-ritual-card-title" style={{ fontSize: 19, marginBottom: 8 }}>
+                Technical Rider &amp; Sound Managed
+              </h3>
+              <p className="wed-ritual-detail-text" style={{ color: 'var(--wed-rose-muted)' }}>
+                We coordinate mixers, mics, and stage monitors directly with your venue &amp; decor team.
+              </p>
+            </div>
+
+            <div className="wed-shimmer-card wed-trust-card">
+              <div className="wed-trust-icon" aria-hidden="true">
+                <MapPin size={22} />
+              </div>
+              <h3 className="wed-ritual-card-title" style={{ fontSize: 19, marginBottom: 8 }}>
+                PAN-India &amp; Destination Ready
+              </h3>
+              <p className="wed-ritual-detail-text" style={{ color: 'var(--wed-rose-muted)' }}>
+                Seamless artist logistics across metros, Tier-2 cities, and royal palace venues.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          SECTION 7: REAL INDIAN WEDDINGS & FAMILY TESTIMONIALS
+         ==================================================================== */}
+      <section ref={storiesRef} id="real-weddings" className="wed-section wed-section-espresso" aria-labelledby="stories-heading">
+        <div className="wed-container">
+          <div className="wed-sec-head">
             <div>
-              <span className="wed-eyebrow">
-                <Star size={12} aria-hidden="true" />
-                Trusted by Host Families
+              <span className="wed-sec-eyebrow">
+                <Users size={12} aria-hidden="true" />
+                Real Family Celebrations
               </span>
-              <h2 className="wed-section-title">
-                Loved Across Palace &amp; Luxury Weddings
+              <h2 id="stories-heading" className="wed-sec-title">
+                Real Indian Weddings &amp; <span className="wed-gold-text">Host Stories</span>
               </h2>
             </div>
           </div>
 
-          <div className="wed-testimonials-grid">
-            {initialTestimonials.map((item, idx) => (
-              <article key={`${item.name}-${idx}`} className="wed-testi-card">
-                <div className="wed-testi-stars" aria-label={`${item.stars || 5} out of 5 stars`}>
-                  {Array.from({ length: item.stars || 5 }).map((_, sIdx) => (
-                    <Star key={sIdx} size={15} fill="currentColor" aria-hidden="true" />
+          <div className="wed-stories-grid">
+            {REAL_WEDDING_STORIES.map((story) => (
+              <article key={story.title} className="wed-shimmer-card wed-story-card">
+                <div style={{ display: 'flex', gap: 4, color: 'var(--wed-gold)', marginBottom: 12 }}>
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} size={14} fill="currentColor" aria-hidden="true" />
                   ))}
                 </div>
-                <p className="wed-testi-quote">&ldquo;{item.text}&rdquo;</p>
-                <div className="wed-testi-author">{item.name}</div>
-                <div className="wed-testi-meta">
-                  {item.occasion || 'Verified Wedding Booking'} • {item.time || 'Verified Client'}
+                <h3 className="wed-ritual-card-title" style={{ fontSize: 21, marginBottom: 10 }}>
+                  {story.title}
+                </h3>
+                <p className="wed-ritual-detail-text" style={{ color: 'var(--wed-rose-muted)' }}>
+                  &ldquo;{story.quote}&rdquo;
+                </p>
+                <div className="wed-story-meta-bar">
+                  <span>{story.artists}</span>
+                  <span>•</span>
+                  <span>{story.guests}</span>
                 </div>
               </article>
             ))}
-          </div>
-
-          <div className="wed-concierge-split">
-            <div>
-              <span className="wed-eyebrow">
-                <Clock size={12} aria-hidden="true" />
-                Dedicated Wedding Desk
-              </span>
-              <h2 id="concierge-heading" className="wed-section-title">
-                Reserve Your Wedding Artists With Confidence
-              </h2>
-              <p className="wed-section-subtitle">
-                Share your wedding city, dates, and ceremonies. Our senior artist director sends curated availability, live videos, and transparent direct pricing in under 10 minutes.
-              </p>
-
-              <ul className="wed-concierge-points">
-                <li>
-                  <ShieldCheck size={19} className="wed-point-icon" aria-hidden="true" />
-                  <span>100% Artist Arrival Guarantee with verified standby backup</span>
-                </li>
-                <li>
-                  <Users size={19} className="wed-point-icon" aria-hidden="true" />
-                  <span>0% agency markup — direct artist &amp; sound rider pricing</span>
-                </li>
-                <li>
-                  <Phone size={19} className="wed-point-icon" aria-hidden="true" />
-                  <span>Direct WhatsApp coordination for multi-day destination weddings</span>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              {submittedResult ? renderConfirmedBox() : renderFormFields('inline')}
-            </div>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          SLIDE-OVER WEDDING CONCIERGE DRAWER
+          SECTION 8: FLOATING CURATOR + MOBILE BAR + 2-STEP BOOKING MODAL
          ==================================================================== */}
-      {drawerOpen && (
+      <button
+        type="button"
+        className="wed-floating-curator"
+        onClick={() => openQuickModal()}
+      >
+        <span className="wed-pulse-dot" aria-hidden="true" />
+        <span>Need help choosing artists? Chat with our Wedding Curator</span>
+      </button>
+
+      <div className="wed-mobile-sticky-bar">
+        <div>
+          <strong style={{ display: 'block', fontSize: 13.5, color: 'var(--wed-ivory)' }}>
+            Royal Shadi Lineup
+          </strong>
+          <span style={{ fontSize: 11.5, color: 'var(--wed-gold-light)' }}>
+            0% Commission • Pan-India
+          </span>
+        </div>
+        <button
+          type="button"
+          className="wed-coral-btn"
+          onClick={() => openQuickModal()}
+        >
+          Check Wedding Dates
+        </button>
+      </div>
+
+      {/* Dark-Gold 2-Step Quick Enquiry Modal */}
+      {modalOpen && (
         <div
-          className="wed-drawer-overlay"
+          className="wed-modal-overlay"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="drawer-title"
+          aria-labelledby="wed-modal-title"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setDrawerOpen(false);
+            if (e.target === e.currentTarget) setModalOpen(false);
           }}
         >
-          <div className="wed-drawer-panel">
-            <div className="wed-drawer-head">
+          <div className="wed-modal-card">
+            <div className="wed-modal-head">
               <div>
-                <span className="wed-eyebrow" style={{ marginBottom: 6 }}>
-                  Wedding Concierge
+                <span className="wed-sec-eyebrow" style={{ marginBottom: 6 }}>
+                  Magnevents Wedding Curator
                 </span>
-                <h2 id="drawer-title" className="wed-pkg-name" style={{ marginBottom: 0 }}>
-                  Check Live Artist Availability
+                <h2 id="wed-modal-title" className="wed-artist-name" style={{ marginBottom: 0 }}>
+                  {modalArtist ? `Check Date for ${modalArtist}` : 'Check Wedding Artist Availability'}
                 </h2>
               </div>
               <button
                 type="button"
-                className="wed-drawer-close"
-                aria-label="Close wedding concierge drawer"
-                onClick={() => setDrawerOpen(false)}
+                className="wed-ghost-btn"
+                style={{ padding: 9 }}
+                aria-label="Close wedding enquiry modal"
+                onClick={() => setModalOpen(false)}
               >
-                <X size={18} aria-hidden="true" />
+                <X size={18} />
               </button>
             </div>
-            {submittedResult ? renderConfirmedBox() : renderFormFields('drawer')}
+
+            {!submittedBooking ? (
+              <>
+                <div className="wed-step-indicator">
+                  <div className={`wed-step-pill ${modalStep === 1 ? 'is-active' : ''}`}>
+                    Step 1: Ceremony &amp; City
+                  </div>
+                  <div className={`wed-step-pill ${modalStep === 2 ? 'is-active' : ''}`}>
+                    Step 2: WhatsApp Confirmation
+                  </div>
+                </div>
+
+                {modalStep === 1 ? (
+                  <div className="wed-form-stack">
+                    <div className="wed-field">
+                      <label htmlFor="m-ceremony">Ceremony / Lineup</label>
+                      <input
+                        id="m-ceremony"
+                        className="wed-input"
+                        value={modalCeremony}
+                        onChange={(e) => setModalCeremony(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="wed-field">
+                      <label htmlFor="m-city">Wedding City *</label>
+                      <select
+                        id="m-city"
+                        className={`wed-input ${errors.city ? 'has-error' : ''}`}
+                        value={modalCity}
+                        onChange={(e) => setModalCity(e.target.value)}
+                      >
+                        {WEDDING_CITIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.city && <span className="wed-err-msg">{errors.city}</span>}
+                    </div>
+
+                    <div className="wed-field">
+                      <label htmlFor="m-date">Tentative Wedding Date</label>
+                      <input
+                        id="m-date"
+                        type="date"
+                        min={new Date().toISOString().split('T')[0]}
+                        className="wed-input"
+                        value={modalDate}
+                        onChange={(e) => setModalDate(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="wed-field">
+                      <label htmlFor="m-budget">Estimated Budget Range</label>
+                      <select
+                        id="m-budget"
+                        className="wed-input"
+                        value={modalBudget}
+                        onChange={(e) => setModalBudget(e.target.value)}
+                      >
+                        {MODAL_BUDGET_RANGES.map((b) => (
+                          <option key={b} value={b}>
+                            {b}
+                          </option>
+                        ))}
+                        {!MODAL_BUDGET_RANGES.includes(modalBudget) && (
+                          <option value={modalBudget}>{modalBudget}</option>
+                        )}
+                      </select>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="wed-coral-btn"
+                      style={{ width: '100%', marginTop: 6 }}
+                      onClick={handleStep1Next}
+                    >
+                      <span>Next: Contact Details →</span>
+                    </button>
+                  </div>
+                ) : (
+                  <form className="wed-form-stack" onSubmit={handleBookingSubmit} noValidate>
+                    {errors.form && (
+                      <span className="wed-err-msg" role="alert">
+                        {errors.form}
+                      </span>
+                    )}
+                    <div className="wed-field">
+                      <label htmlFor="m-fullname">Your Full Name *</label>
+                      <input
+                        id="m-fullname"
+                        type="text"
+                        placeholder="e.g. Ananya & Rohan"
+                        className={`wed-input ${errors.fullName ? 'has-error' : ''}`}
+                        value={fullName}
+                        onChange={(e) => {
+                          setFullName(e.target.value);
+                          if (errors.fullName) setErrors((p) => ({ ...p, fullName: '' }));
+                        }}
+                      />
+                      {errors.fullName && <span className="wed-err-msg">{errors.fullName}</span>}
+                    </div>
+
+                    <div className="wed-field">
+                      <label htmlFor="m-phone">WhatsApp Mobile Number *</label>
+                      <input
+                        id="m-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        placeholder="10-digit WhatsApp number"
+                        className={`wed-input ${errors.phone ? 'has-error' : ''}`}
+                        value={phone}
+                        onChange={(e) => {
+                          setPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
+                          if (errors.phone) setErrors((p) => ({ ...p, phone: '' }));
+                        }}
+                      />
+                      {errors.phone && <span className="wed-err-msg">{errors.phone}</span>}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+                      <button
+                        type="button"
+                        className="wed-ghost-btn"
+                        onClick={() => setModalStep(1)}
+                      >
+                        ← Back
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="wed-coral-btn"
+                        style={{ flex: 1 }}
+                      >
+                        <span>
+                          {submitting ? 'Confirming Request...' : 'Confirm & Send Quotes →'}
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </>
+            ) : (
+              <div style={{ textAlign: 'center', padding: '12px 0' }} role="status">
+                <ShieldCheck size={42} color="#E8B954" style={{ margin: '0 auto 12px' }} />
+                <h3 className="wed-artist-name">Wedding Enquiry Confirmed</h3>
+                {submittedBooking.referenceCode && (
+                  <p style={{ color: 'var(--wed-gold-light)', fontWeight: 800, margin: '8px 0' }}>
+                    REF ID: {submittedBooking.referenceCode}
+                  </p>
+                )}
+                <p className="wed-artist-sub">
+                  Our Wedding Curator will WhatsApp verified artist videos &amp; direct availability for <strong>{modalCity}</strong> to +91 {phone} within 10 minutes.
+                </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 18 }}>
+                  {submittedBooking.waUrl && (
+                    <a
+                      href={submittedBooking.waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="wed-coral-btn"
+                    >
+                      <Phone size={15} aria-hidden="true" />
+                      <span>Open WhatsApp Chat</span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    className="wed-ghost-btn"
+                    onClick={() => setModalOpen(false)}
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* Video Preview Modal */}
+      {/* Video Reel Modal */}
       <VideoModal
         isOpen={Boolean(activeVideo)}
         video={activeVideo}
         onClose={() => setActiveVideo(null)}
       />
-    </main>
+    </div>
   );
 }

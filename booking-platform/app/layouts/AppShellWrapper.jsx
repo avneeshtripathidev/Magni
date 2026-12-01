@@ -20,17 +20,18 @@ export function AppShellWrapper({ children }) {
 
   // Use pathname-based logic only after mount to avoid hydration mismatch
   const hideChrome = mounted && HIDE_CHROME_ON.some(p => pathname.startsWith(p));
+  const isWeddingsRoute = mounted && pathname.startsWith('/weddings');
 
   const routeTransitionClass = ['/artists', '/services', '/gallery', '/events', '/pricing', '/book', '/blog-post', '/contact', '/search', '/markets']
     .includes(pathname)
     ? 'route-showcase'
     : 'route-default';
 
-  const hasNavOffset = !hideChrome && pathname !== '/' && pathname !== '/how-to-book';
+  const hasNavOffset = !hideChrome && !isWeddingsRoute && pathname !== '/' && pathname !== '/how-to-book';
 
   return (
     <div className="flow-unify-shell">
-      {!hideChrome && (
+      {!hideChrome && !isWeddingsRoute && (
         <div id="unified-header" className="unified-header-container">
           <TopOfferAnnouncementStrip />
           <Nav />
@@ -53,7 +54,7 @@ export function AppShellWrapper({ children }) {
         )}
       </div>
 
-      {!hideChrome && (
+      {!hideChrome && !isWeddingsRoute && (
         <>
           <BottomNav />
         </>

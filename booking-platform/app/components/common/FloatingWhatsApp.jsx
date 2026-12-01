@@ -1,11 +1,17 @@
 "use client"
 
+import { usePathname } from 'next/navigation'
 import { useScrollDirection } from '@/app/hooks/useScrollDirection'
 import { motion } from 'framer-motion'
 import '@/app/styles/components/FloatingWhatsApp.css'
 
 export default function FloatingWhatsApp() {
+  const pathname = usePathname();
   const scrollDirection = useScrollDirection();
+
+  if (pathname?.startsWith('/weddings')) {
+    return null;
+  }
 
   return (
     <a
