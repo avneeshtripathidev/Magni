@@ -131,68 +131,11 @@
 
 /* ==============================================================================
    RESPONSIVE DESIGN (TABLET & MOBILE)
+   Hidden on mobile viewports (<= 768px) per user requirement; visible on desktop.
    ============================================================================== */
 
 @media (max-width: 768px) {
   .top-offer-strip-root {
-    height: 34px;
-    padding: 0 10px;
-  }
-
-  .top-offer-strip-inner {
-    padding: 0 4px;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .top-offer-desktop-msg {
-    display: none;
-  }
-
-  .top-offer-mobile-msg {
-    display: inline;
-  }
-
-  .top-offer-left {
-    font-size: 11.5px;
-    gap: 6px;
-  }
-
-  .top-offer-left span.gift-icon {
-    font-size: 12px;
-  }
-
-  .top-offer-right {
-    font-size: 11px;
-    gap: 6px;
-  }
-
-  .top-offer-label {
-    font-size: 10px;
-  }
-
-  .top-offer-coupon-tag {
-    font-size: 10.5px;
-    padding: 1.5px 6px;
-  }
-
-  .top-offer-arrow {
-    font-size: 11.5px;
-  }
-}
-
-/* Very Small Mobile Screens (<= 420px) */
-@media (max-width: 420px) {
-  .top-offer-label {
-    display: none; /* Hide "USE CODE:" to save critical space */
-  }
-
-  .top-offer-left {
-    font-size: 11px;
-  }
-
-  .top-offer-coupon-tag {
-    font-size: 10px;
-    padding: 1.5px 5px;
+    display: none !important;
   }
 }

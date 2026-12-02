@@ -39,7 +39,7 @@ export default function TopOfferAnnouncementStrip() {
     const updateHeight = () => {
       if (typeof document !== 'undefined') {
         const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
-        document.documentElement.style.setProperty('--top-strip-height', isVisible ? (isMobile ? '34px' : '38px') : '0px');
+        document.documentElement.style.setProperty('--top-strip-height', isVisible && !isMobile ? '38px' : '0px');
       }
     };
     updateHeight();
@@ -105,9 +105,9 @@ export default function TopOfferAnnouncementStrip() {
 
   useEffect(() => {
     if (isVisible && !hasFiredViewRef.current) {
-      hasFiredViewRef.current = true;
       try {
-        if (typeof window === 'undefined') return;
+        if (typeof window === 'undefined' || window.innerWidth <= 768) return;
+        hasFiredViewRef.current = true;
         const ua = window.navigator?.userAgent || '';
         if (window.navigator?.webdriver || /bot|crawler|spider|headless|puppeteer|playwright|selenium|lighthouse|pagespeed|preview/i.test(ua)) {
           return;
