@@ -478,16 +478,6 @@ export default function ArtistProfileClient({ initialArtist, initialVideos = [] 
             </div>
           </section>
         )}
-
-        <section className="info-section" id="artist-schedule-section" style={{ marginTop: '50px' }}>
-          <ArtistAvailabilityModal
-            isInPage={true}
-            artist={artist}
-            onSelectDate={(selectedDate) => {
-              handleOpenBooking(selectedDate);
-            }}
-          />
-        </section>
       </div>
 
       {selectedImage &&
