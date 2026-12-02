@@ -11,11 +11,7 @@ import ContactSection from '@/app/components/home/ContactSection';
 import AllCitiesSection from '@/app/components/common/AllCitiesSection';
 import '../../../../seo-pages.css';
 
-export const revalidate = 604800; // Cache at Edge CDN for 7 days (slashes ISR writes)
-
-export function generateStaticParams() {
-  return [];
-}
+export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
 
 const getCachedCityBlog = cache(async (decodedBlogSlug, normalizedBlogSlug) => {
   try {

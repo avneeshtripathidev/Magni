@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
-export const revalidate = 86400;
+export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h via Vercel-CDN-Cache-Control
 
 const CACHE_HEADERS = {
   'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800',

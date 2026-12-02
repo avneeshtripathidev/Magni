@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { S3Client, ListObjectsV2Command } from '@aws-sdk/client-s3';
 
-export const revalidate = 86400; // 24h cache (eliminates repeated R2 S3 SDK Fluid CPU)
+export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via HERO_CACHE_HEADERS
 
 const HERO_CACHE_HEADERS = {
   'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800',

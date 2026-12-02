@@ -128,11 +128,19 @@ const nextConfig = {
             key: 'Cache-Control',
             value: 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
           },
+          {
+            key: 'Vercel-CDN-Cache-Control',
+            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
+          },
+          {
+            key: 'CDN-Cache-Control',
+            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
+          },
         ],
       },
-      // Global Vercel Edge CDN Caching for public landing pages (single & multi-segment) - eliminates 99% of Serverless Function CPU
+      // Global Vercel Edge CDN Caching for public landing pages (single & multi-segment) - replaces ISR without consuming ISR Write Units
       {
-        source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you).*)',
+        source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you|search|book|register).*)',
         headers: [
           {
             key: 'Vercel-CDN-Cache-Control',
@@ -145,7 +153,7 @@ const nextConfig = {
         ],
       },
       {
-        source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you).*)/:path*',
+        source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you|search|book|register).*)/:path*',
         headers: [
           {
             key: 'Vercel-CDN-Cache-Control',

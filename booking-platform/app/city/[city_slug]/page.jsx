@@ -69,28 +69,7 @@ function slugToName(slug) {
     .join(' ');
 }
 
-export const revalidate = 604800; // Cache flagship city hubs at Edge CDN for 7 days (slashes ISR writes)
-
-// Prerender top flagship cities at build time; remaining cities render cleanly via 7-day Edge ISR
-export async function generateStaticParams() {
-  return [
-    { city_slug: 'delhi' },
-    { city_slug: 'mumbai' },
-    { city_slug: 'bangalore' },
-    { city_slug: 'bengaluru' },
-    { city_slug: 'gurgaon' },
-    { city_slug: 'noida' },
-    { city_slug: 'jaipur' },
-    { city_slug: 'hyderabad' },
-    { city_slug: 'pune' },
-    { city_slug: 'lucknow' },
-    { city_slug: 'chandigarh' },
-    { city_slug: 'kolkata' },
-    { city_slug: 'ahmedabad' },
-    { city_slug: 'goa' },
-    { city_slug: 'chennai' },
-  ];
-}
+export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;

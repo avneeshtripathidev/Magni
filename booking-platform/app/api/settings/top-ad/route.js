@@ -22,7 +22,7 @@ const getCacheHeaders = {
   'CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800'
 };
 
-export const revalidate = 86400;
+export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h via Vercel-CDN-Cache-Control
 
 let memoryCache = { data: null, ts: 0 };
 const MEMORY_TTL_MS = 5 * 60 * 1000;

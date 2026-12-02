@@ -1,7 +1,7 @@
 import { getCachedArtistProfile, fetchArtistStageVideos } from '@/app/utils/artistProfileData';
 import ArtistProfileClient from './ArtistProfileClient';
 
-export const revalidate = 86400;
+export const dynamic = 'force-dynamic';
 
 export default async function ArtistProfilePage({ params }) {
   const awaitedParams = await params;

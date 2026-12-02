@@ -2,12 +2,8 @@ import { getCachedArtistProfile } from '@/app/utils/artistProfileData';
 import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import { permanentRedirect, notFound } from 'next/navigation';
 
-// Cache artist profiles via Edge ISR for 24 hours - avoids hourly ISR write churn & DB hits
-export const revalidate = 86400;
-
-export async function generateStaticParams() {
-  return [];
-}
+// Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;

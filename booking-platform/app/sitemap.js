@@ -1,8 +1,8 @@
 import { defaultBlogs } from '@/app/blog-post/data';
 import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 
-// Cache at Edge CDN for 24 hours - 0.1ms execution time, near-zero Fluid CPU
-export const revalidate = 86400;
+// Zero ISR writes; cached at Edge CDN via next.config.js headers
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap() {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in').replace(/\/+$/, '');
@@ -103,7 +103,7 @@ export default async function sitemap() {
           'apikey': anonKey,
           'Authorization': `Bearer ${anonKey}`
         },
-        next: { revalidate: 86400 }
+        cache: 'no-store'
       });
       if (!res.ok) {
         res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
@@ -111,7 +111,7 @@ export default async function sitemap() {
             'apikey': anonKey,
             'Authorization': `Bearer ${anonKey}`
           },
-          next: { revalidate: 86400 }
+          cache: 'no-store'
         });
       }
 

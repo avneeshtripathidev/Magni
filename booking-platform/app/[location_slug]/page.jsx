@@ -5,41 +5,10 @@ import { generateOverview, generateServices, generateFAQs, generateRelatedLinks,
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
 import { parseLocationSlug, MAJOR_CITIES_SET } from '@/app/utils/seoUrlParser';
 
-export const revalidate = 604800; // Cache at Edge CDN for 7 days (slashes ISR Write Units across long-tail city pages)
+export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
 
 const getCachedParsedSlug = cache((rawSlug) => parseLocationSlug(rawSlug));
 const getCachedRegionalData = cache((city) => getCityRegionalData(city));
-
-// Prerender top high-traffic ad & organic landing pages at build time (`0` runtime ISR writes); remaining routes cache 7 days on first hit
-export async function generateStaticParams() {
-  return [
-    { location_slug: 'singer-in-delhi' },
-    { location_slug: 'singer-in-mumbai' },
-    { location_slug: 'singer-in-bengaluru' },
-    { location_slug: 'singer-in-gurgaon' },
-    { location_slug: 'singer-in-noida' },
-    { location_slug: 'singer-in-jaipur' },
-    { location_slug: 'singer-in-lucknow' },
-    { location_slug: 'singer-in-chandigarh' },
-    { location_slug: 'singer-in-pune' },
-    { location_slug: 'singer-in-hyderabad' },
-    { location_slug: 'singer-in-kolkata' },
-    { location_slug: 'singer-in-ahmedabad' },
-    { location_slug: 'wedding-singer-in-delhi' },
-    { location_slug: 'wedding-singer-in-mumbai' },
-    { location_slug: 'wedding-singer-in-jaipur' },
-    { location_slug: 'dj-in-delhi' },
-    { location_slug: 'dj-in-mumbai' },
-    { location_slug: 'wedding-dj-in-delhi' },
-    { location_slug: 'live-band-in-delhi' },
-    { location_slug: 'live-band-in-mumbai' },
-    { location_slug: 'live-band-in-pune' },
-    { location_slug: 'wedding-singer-booking' },
-    { location_slug: 'singers-near-me' },
-    { location_slug: 'live-band-booking' },
-    { location_slug: 'sufi-singer-booking' },
-  ];
-}
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;

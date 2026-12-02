@@ -3,11 +3,7 @@ import { supabasePublic } from '@/app/utils/supabasePublic';
 import { defaultBlogs } from '../data';
 import { redirect } from 'next/navigation';
 
-export const revalidate = 604800; // Cache blog pages at Edge CDN for 7 days (slashes ISR writes)
-
-export function generateStaticParams() {
-  return [];
-}
+export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
 
 const getCachedBlog = cache(async (normalizedId) => {
   const staticBlog = defaultBlogs.find(b => b.slug === normalizedId || b.id === normalizedId);
