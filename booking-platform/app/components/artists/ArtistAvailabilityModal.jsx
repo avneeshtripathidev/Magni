@@ -43,11 +43,6 @@ export default function ArtistAvailabilityModal({
     };
   }, [isOpen, isInPage]);
 
-  // If it's a modal and not open, don't render anything
-  if (!isInPage && !isOpen) {
-    return null;
-  }
-
   const calYear = currentMonth.getFullYear();
   const calMonthIdx = currentMonth.getMonth();
 
@@ -56,7 +51,7 @@ export default function ArtistAvailabilityModal({
     year: 'numeric',
   });
 
-  // Extract blocked dates
+  // Extract blocked dates (hooks always called in consistent order before early return)
   const blockedDates = useMemo(() => {
     const raw =
       artist?.blocked_dates ||
@@ -96,6 +91,11 @@ export default function ArtistAvailabilityModal({
 
     return { days, leadingBlanks: firstDayOfWeek };
   }, [calYear, calMonthIdx, blockedDates]);
+
+  // If it's a modal and not open, don't render anything
+  if (!isInPage && !isOpen) {
+    return null;
+  }
 
   const artistName = formatArtistDisplayName(artist?.name, artist?.alias || artist?.stage_name);
   const category = artist?.category || artist?.sub_category || 'Live Performer';

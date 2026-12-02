@@ -31,11 +31,11 @@ export async function findArtistBySlugOrId(customSupabase, rawId, selectFields =
     if (data) return data;
   }
 
-  // 2. Direct artist_no or numbered endpoint lookup (e.g. "31", "artist1", "artist2", "artist-31", "abhishek-live-31")
+  // 2. Direct artist_no or numbered endpoint lookup (e.g. "31", "artist1", "artist-31", "abhishek-live-31", "rohit_j live 23")
   // Guarantees zero-collision disambiguation when multiple artists share the same name or alias
   const pureNumberMatch = decodedId.match(/^(\d+)$/);
-  const artistPrefixMatch = decodedId.match(/^artist[-_]?(\d+)$/i);
-  const trailingNumberMatch = decodedId.match(/[-_](\d+)$/);
+  const artistPrefixMatch = decodedId.match(/^artist[-_\s]?(\d+)$/i);
+  const trailingNumberMatch = decodedId.match(/[-_\s](\d+)$/);
 
   const candidateArtistNo = pureNumberMatch
     ? parseInt(pureNumberMatch[1], 10)
@@ -66,13 +66,13 @@ export async function findArtistBySlugOrId(customSupabase, rawId, selectFields =
     if (legacyBollywood) return legacyBollywood;
   }
 
-  // 2. Prepare normalized target slugs and search strings
+  // 3. Prepare normalized target slugs and sanitized ILIKE search strings (strip SQL wildcards % _ , ())
   const targetSlug = decodedId.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
   const suffixPattern = /-(live|band|singer|artist|dj|performer|official|musician)$/i;
   const strippedSlug = targetSlug.replace(suffixPattern, '');
 
-  const spaceSearch = decodedId.replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
-  const spaceSearchStripped = spaceSearch.replace(/\s+(live|band|singer|artist|dj|performer|official|musician)$/i, '').trim();
+  const spaceSearch = decodedId.replace(/[-_.,()]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const spaceSearchStripped = spaceSearch.replace(/\s+(live|band|singer|artist|dj|performer|official|musician|\d+)$/i, '').trim();
 
   // Attempt 1: Direct ILIKE match with spaceSearch (is_live: true)
   const { data: directData } = await client
@@ -98,14 +98,15 @@ export async function findArtistBySlugOrId(customSupabase, rawId, selectFields =
     if (strippedData) return strippedData;
   }
 
-  // Attempt 3: Match candidate live artists by slug generator
+  // Attempt 3: Match candidate live artists by slug generator (bounded to 20 rows for speed)
   const primaryToken = (spaceSearchStripped || targetSlug).split(/[\s-]/)[0];
   if (primaryToken && primaryToken.length >= 2) {
     const { data: candidates } = await client
       .from('artists')
       .select(selectFields)
       .eq('is_live', true)
-      .or(`alias.ilike.%${primaryToken}%,name.ilike.%${primaryToken}%`);
+      .or(`alias.ilike.%${primaryToken}%,name.ilike.%${primaryToken}%`)
+      .limit(20);
 
     if (candidates && candidates.length > 0) {
       const slugMatched = candidates.find(artist => {

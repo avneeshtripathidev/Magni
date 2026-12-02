@@ -1,24 +1,11 @@
-import { cache } from 'react';
-import { supabase } from '@database/connection/supabase';
-import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
+import { getCachedArtistProfile } from '@/app/utils/artistProfileData';
 import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import { permanentRedirect, notFound } from 'next/navigation';
 
-// Cache artist profiles via Edge ISR for 24 hours - eliminates repeated Fluid Compute execution
-export const revalidate = 86400;
+// Cache artist profiles via Edge ISR for 1 hour - avoids repeated DB lookups & runtime static-to-dynamic crashes
+export const revalidate = 3600;
 
-const ARTIST_LAYOUT_COLUMNS = 'id, name, alias, bio, artist_images(image_url), category, city, rating, successful_bookings, price_min, artist_no, is_live';
-
-const getCachedArtist = cache(async (decodedId) => {
-  try {
-    return await findArtistBySlugOrId(supabase, decodedId, ARTIST_LAYOUT_COLUMNS);
-  } catch (err) {
-    console.error('Error in getCachedArtist:', err);
-    return null;
-  }
-});
-
-// Use on-demand Edge ISR (revalidate = 86400) so deploys don't rebuild 30+ artist DB shells every push
+// Use on-demand Edge ISR (revalidate = 3600) so deploys don't rebuild 30+ artist DB shells every push
 export async function generateStaticParams() {
   return [];
 }
@@ -26,10 +13,15 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;
   const rawId = awaitedParams?.id || '';
-  const decodedId = decodeURIComponent(rawId).trim();
-  
+  let decodedId = '';
   try {
-    const data = await getCachedArtist(decodedId);
+    decodedId = decodeURIComponent(rawId).trim();
+  } catch {
+    decodedId = String(rawId).trim();
+  }
+
+  try {
+    const data = await getCachedArtistProfile(decodedId);
 
     if (!data) {
       return {
@@ -95,9 +87,14 @@ export async function generateMetadata({ params }) {
 export default async function ArtistLayout({ children, params }) {
   const awaitedParams = await params;
   const rawId = awaitedParams?.id || '';
-  const decodedId = decodeURIComponent(rawId).trim();
-  
-  const data = await getCachedArtist(decodedId);
+  let decodedId = '';
+  try {
+    decodedId = decodeURIComponent(rawId).trim();
+  } catch {
+    decodedId = String(rawId).trim();
+  }
+
+  const data = await getCachedArtistProfile(decodedId);
 
   // True HTTP 404 if artist does not exist (Eliminates Soft 404s and redirect chains)
   if (!data) {
