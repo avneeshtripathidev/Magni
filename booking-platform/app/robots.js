@@ -11,6 +11,11 @@ export default function robots() {
     '/dashboard/',
     '/private/',
     '/preview/',
+    '/sitemaps/all-1063-cities-sitemap.xml',
+    '/sitemaps/sitemap-weddings-tier2.xml',
+    '/sitemaps/sitemap-private-parties-tier2.xml',
+    '/sitemaps/artists-categories-sitemap.xml',
+    '/sitemaps/events-sitemap.xml',
   ];
 
   return {
@@ -97,9 +102,7 @@ export default function robots() {
       `${baseUrl}/sitemaps/sitemap-artists.xml`,
       `${baseUrl}/sitemaps/sitemap-seasonal-festivals.xml`,
       `${baseUrl}/sitemaps/sitemap-weddings-tier1.xml`,
-      `${baseUrl}/sitemaps/sitemap-weddings-tier2.xml`,
       `${baseUrl}/sitemaps/sitemap-private-parties-tier1.xml`,
-      `${baseUrl}/sitemaps/sitemap-private-parties-tier2.xml`,
       `${baseUrl}/sitemaps/sitemap-cities-general.xml`,
       `${baseUrl}/llms.txt`,
       `${baseUrl}/llms-full.txt`,

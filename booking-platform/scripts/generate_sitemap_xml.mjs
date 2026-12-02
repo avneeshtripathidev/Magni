@@ -75,17 +75,14 @@ function buildSitemapXml(urls) {
 
 function getCanonicalArtistSlug(artist) {
   if (!artist || typeof artist !== 'object') return '';
-  const rawCandidate = artist.slug || artist.stage_name || artist.alias || artist.name || '';
-  const rawBase = String(rawCandidate)
+  if (artist.slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(artist.slug).trim())) {
+    return String(artist.slug).trim();
+  }
+  const rawCandidate = artist.public_alias || artist.alias || '';
+  return String(rawCandidate)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)+/g, '');
-  if (!rawBase) return '';
-  const artistNo = artist.artist_no ? String(artist.artist_no) : null;
-  if (artistNo && !rawBase.endsWith(`-${artistNo}`) && rawBase !== artistNo) {
-    return `${rawBase}-${artistNo}`;
-  }
-  return rawBase;
 }
 
 function calculateSeasonalBoost(occasion) {
@@ -148,6 +145,7 @@ async function run() {
   const coreRoutes = [
     { route: '', priority: 1.0, changeFrequency: 'daily' },
     { route: '/artists', priority: 0.98, changeFrequency: 'daily' },
+    { route: '/weddings', priority: 0.96, changeFrequency: 'weekly' },
     { route: '/ai-search', priority: 0.90, changeFrequency: 'weekly' },
     { route: '/search', priority: 0.90, changeFrequency: 'weekly' },
     { route: '/book', priority: 0.90, changeFrequency: 'weekly' },
@@ -213,14 +211,23 @@ async function run() {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-    const res = (supabaseUrl && anonKey)
-      ? await fetch(`${supabaseUrl}/rest/v1/artists?select=id,slug,public_alias,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
+    let res = { ok: false };
+    if (supabaseUrl && anonKey) {
+      res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,slug,public_alias,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
+        headers: {
+          'apikey': anonKey,
+          'Authorization': `Bearer ${anonKey}`
+        }
+      });
+      if (!res.ok) {
+        res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
           headers: {
             'apikey': anonKey,
             'Authorization': `Bearer ${anonKey}`
           }
-        })
-      : { ok: false };
+        });
+      }
+    }
 
     if (res.ok) {
       const artists = await res.json();
@@ -350,26 +357,14 @@ async function run() {
   fs.writeFileSync(path.join(outDir, 'sitemap-weddings-tier1.xml'), buildSitemapXml(shard4WeddingTier1), 'utf-8');
   console.log(`  -> Shard 4 (Weddings Tier 1): ${shard4WeddingTier1.length} URLs`);
 
-  // Build Tier 2/3 Weddings (Top 13 essential wedding occasions across all Tier 2/3 Indian cities)
-  const coreWeddingRituals = weddingOccasions.filter(o => [
-    'sangeet', 'haldi', 'mehendi', 'wedding-reception', 'roka', 'baraat',
-    'ring-ceremony', 'garba-night', 'jaggo-night', 'anand-karaj',
-    'destination-wedding', 'varmala', 'pheras'
-  ].includes(o.slug));
-  for (const occ of coreWeddingRituals) {
-    for (const city of tier2CitiesList) {
-      const u = `${baseUrl}/${occ.slug}-singer-in-${city.slug}`;
-      if (!seenWedding.has(u)) {
-        seenWedding.add(u);
-        shard5WeddingTier2.push({ url: u, lastModified: now, changeFrequency: 'weekly', priority: 0.85 });
-      }
-    }
-  }
-  fs.writeFileSync(path.join(outDir, 'sitemap-weddings-tier2.xml'), buildSitemapXml(shard5WeddingTier2), 'utf-8');
-  console.log(`  -> Shard 5 (Weddings Tier 2): ${shard5WeddingTier2.length} URLs`);
+  // Tier-2 Weddings & Private Parties (1,063 small-town matrix) intentionally disabled
+  // to prevent crawler-driven Vercel Fluid CPU & ISR Write exhaustion.
+  shard5WeddingTier2.length = 0;
+  fs.writeFileSync(path.join(outDir, 'sitemap-weddings-tier2.xml'), buildSitemapXml([]), 'utf-8');
+  console.log(`  -> Shard 5 (Weddings Tier 2): 0 URLs (disabled to save crawl CPU)`);
 
   // -------------------------------------------------------------------------
-  // SHARD 6 & 7: PRIVATE PARTIES (Tier 1 vs Tier 2/3)
+  // SHARD 6 & 7: PRIVATE PARTIES (Tier 1 Metros Only)
   // -------------------------------------------------------------------------
   const partyOccasions = MASTER_OCCASIONS.filter(o => o.cluster === 'private-party');
   const shard6PartyTier1 = [];
@@ -393,23 +388,11 @@ async function run() {
   fs.writeFileSync(path.join(outDir, 'sitemap-private-parties-tier1.xml'), buildSitemapXml(shard6PartyTier1), 'utf-8');
   console.log(`  -> Shard 6 (Private Parties Tier 1): ${shard6PartyTier1.length} URLs`);
 
-  // Tier 2 Private Parties (house-party, birthday, anniversary across tier 2)
-  const corePartyRituals = partyOccasions.filter(o => ['house-party', '1st-birthday', 'wedding-anniversary'].includes(o.slug));
-  for (const occ of corePartyRituals) {
-    for (const city of tier2CitiesList) {
-      const u = `${baseUrl}/${occ.slug}-singer-in-${city.slug}`;
-      if (!seenParty.has(u)) {
-        seenParty.add(u);
-        shard7PartyTier2.push({ url: u, lastModified: now, changeFrequency: 'weekly', priority: 0.84 });
-      }
-    }
-  }
-  fs.writeFileSync(path.join(outDir, 'sitemap-private-parties-tier2.xml'), buildSitemapXml(shard7PartyTier2), 'utf-8');
-  console.log(`  -> Shard 7 (Private Parties Tier 2): ${shard7PartyTier2.length} URLs`);
+  fs.writeFileSync(path.join(outDir, 'sitemap-private-parties-tier2.xml'), buildSitemapXml([]), 'utf-8');
+  console.log(`  -> Shard 7 (Private Parties Tier 2): 0 URLs (disabled to save crawl CPU)`);
 
   // -------------------------------------------------------------------------
-  // SHARD 8: sitemap-cities-general.xml (100% RETENTION OF ALL EXISTING CITIES)
-  // Preserves existing city hubs & high-ranking general categories across all 1,063 cities
+  // SHARD 8: sitemap-cities-general.xml (Tier-1 Flagship Metros Only - no 1,063 town crawl)
   // -------------------------------------------------------------------------
   const PAN_PATTERNS = [
     { pattern: c => `/city/${c}`, priority: 0.92 },
@@ -431,7 +414,7 @@ async function run() {
   const shard8GeneralCityUrls = [];
   const seenGeneral = new Set();
 
-  for (const c of INDIAN_CITIES_1063) {
+  for (const c of tier1CitiesList) {
     for (const item of PAN_PATTERNS) {
       const pageUrl = `${baseUrl}${item.pattern(c.slug)}`;
       if (!seenGeneral.has(pageUrl)) {
@@ -446,7 +429,7 @@ async function run() {
     }
   }
   fs.writeFileSync(path.join(outDir, 'sitemap-cities-general.xml'), buildSitemapXml(shard8GeneralCityUrls), 'utf-8');
-  console.log(`  -> Shard 8 (General Cities - 100% Preserved): ${shard8GeneralCityUrls.length} URLs`);
+  console.log(`  -> Shard 8 (Tier-1 Cities): ${shard8GeneralCityUrls.length} URLs`);
 
   // -------------------------------------------------------------------------
   // MASTER SITEMAP INDEX (/sitemap-index.xml & root /sitemap.xml)
@@ -470,15 +453,7 @@ async function run() {
     <lastmod>${now}</lastmod>
   </sitemap>
   <sitemap>
-    <loc>${baseUrl}/sitemaps/sitemap-weddings-tier2.xml</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
     <loc>${baseUrl}/sitemaps/sitemap-private-parties-tier1.xml</loc>
-    <lastmod>${now}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemaps/sitemap-private-parties-tier2.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
   <sitemap>
@@ -492,8 +467,10 @@ async function run() {
   fs.writeFileSync(path.join(rootPublicDir, 'sitemap-index.xml'), sitemapIndexXml, 'utf-8');
   fs.writeFileSync(path.join(rootPublicDir, 'sitemap.xml'), sitemapIndexXml, 'utf-8');
 
-  // Also preserve backwards compatibility for existing paths
-  fs.writeFileSync(path.join(outDir, 'all-1063-cities-sitemap.xml'), buildSitemapXml(shard8GeneralCityUrls), 'utf-8');
+  // Empty legacy 1063-city & Tier-2/events/category redirect sitemaps so crawlers stop hitting them
+  fs.writeFileSync(path.join(outDir, 'all-1063-cities-sitemap.xml'), buildSitemapXml([]), 'utf-8');
+  fs.writeFileSync(path.join(outDir, 'artists-categories-sitemap.xml'), buildSitemapXml([]), 'utf-8');
+  fs.writeFileSync(path.join(outDir, 'events-sitemap.xml'), buildSitemapXml([]), 'utf-8');
 
   const totalUrls = shard1CoreUrls.length + shard2ArtistUrls.length + shard3SeasonalUrls.length +
                     shard4WeddingTier1.length + shard5WeddingTier2.length + shard6PartyTier1.length +

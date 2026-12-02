@@ -3,6 +3,17 @@ import { resolveAdKeywordToRoute, parseLocationSlug } from './app/utils/seoUrlPa
 
 const BLOCKED_SCRAPER_UA_REGEX = /AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Bytespider|Amazonbot|DataForSeoBot|CCBot|Baiduspider|YandexBot|BLEXBot|Scrapy|python-requests|aiohttp|Go-http-client|libwww-perl|curl\/|wget\/|Diffbot|ImagesiftBot|Omgilibot|Timpibot|VelenPublicWebCrawler|Webzio-Extended/i;
 const AI_BULK_CRAWLER_UA_REGEX = /GPTBot|ChatGPT-User|PerplexityBot|ClaudeBot|Claude-Web|anthropic-ai|OAI-SearchBot|meta-externalagent|FacebookBot/i;
+const GENERAL_CRAWLER_UA_REGEX = /bot|crawler|spider|slurp|duckduckbot|applebot|bingbot|googlebot|yandex|baidu/i;
+const PRIORITY_CRAWL_CITY_SLUGS = new Set([
+  'delhi', 'new-delhi', 'delhi-ncr', 'noida', 'greater-noida', 'gurgaon', 'gurugram', 'faridabad', 'ghaziabad',
+  'mumbai', 'navi-mumbai', 'thane', 'pune', 'pimpri-chinchwad', 'kalyan-dombivli', 'lonavala', 'alibaug',
+  'bangalore', 'bengaluru', 'hyderabad', 'secunderabad', 'chennai', 'kolkata',
+  'ahmedabad', 'gandhinagar', 'chandigarh', 'mohali', 'panchkula', 'zirakpur', 'jaipur', 'lucknow', 'bareilly',
+  'goa', 'north-goa', 'south-goa', 'panaji', 'indore', 'bhopal', 'surat', 'nagpur', 'cuttack',
+  'patna', 'varanasi', 'agra', 'kanpur', 'prayagraj', 'vadodara', 'rajkot', 'ludhiana', 'amritsar',
+  'jalandhar', 'dehradun', 'ranchi', 'bhubaneswar', 'raipur', 'guwahati', 'kochi',
+  'udaipur', 'jodhpur', 'pushkar', 'jaisalmer', 'mysore', 'mysuru', 'coimbatore', 'visakhapatnam'
+]);
 const EXPLOIT_PROBE_REGEX = /(\.php|\.asp|\.aspx|\.jsp|\.cgi|\.env|\.sql|\.bak|\.git|\/wp-admin|\/wp-login|\/wp-content|\/wp-includes|\/xmlrpc|\/phpmyadmin|\/apple-app-site-association|\/ads\.txt|\/security\.txt|\/autodiscover|\/cgi-bin|\/vendor\/|\/_profiler|\/actuator)/i;
 
 function mapLegacyArtistCategory(rawCategory) {
@@ -60,6 +71,23 @@ export function middleware(request) {
       status: 403,
       headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'public, max-age=86400' },
     });
+  }
+
+  // 0b3. Stop Tier-2/1063 small-town crawler loops at Edge (keeps Tier-1 metros & AdsBot/human browsers working cleanly)
+  if (userAgent && GENERAL_CRAWLER_UA_REGEX.test(userAgent) && !/AdsBot-Google/i.test(userAgent)) {
+    let townSlug = '';
+    if (pathname.startsWith('/city/')) {
+      townSlug = pathname.slice(6).split('/')[0].toLowerCase().trim();
+    } else if (pathname.includes('-in-')) {
+      const idx = pathname.lastIndexOf('-in-');
+      if (idx > 0) townSlug = pathname.slice(idx + 4).split('/')[0].toLowerCase().trim();
+    }
+    if (townSlug && !PRIORITY_CRAWL_CITY_SLUGS.has(townSlug)) {
+      return new NextResponse('Gone', {
+        status: 410,
+        headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'public, max-age=86400' },
+      });
+    }
   }
 
   // 0c. Direct Origin Bypass Protection (*.vercel.app Lockdown):
