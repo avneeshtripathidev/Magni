@@ -1,11 +1,10 @@
 import { getCachedArtistProfile } from '@/app/utils/artistProfileData';
-import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
+import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import { permanentRedirect, notFound } from 'next/navigation';
 
 // Cache artist profiles via Edge ISR for 1 hour - avoids repeated DB lookups & runtime static-to-dynamic crashes
 export const revalidate = 3600;
 
-// Use on-demand Edge ISR (revalidate = 3600) so deploys don't rebuild 30+ artist DB shells every push
 export async function generateStaticParams() {
   return [];
 }
@@ -37,11 +36,11 @@ export async function generateMetadata({ params }) {
       };
     }
 
-    const name = formatArtistDisplayName(data?.name, data?.alias) || 'Live Artist';
-    const description = data?.bio 
-      ? data.bio.substring(0, 160) 
+    const name = data.public_alias || 'VIP Live';
+    const description = data.bio
+      ? data.bio.substring(0, 160)
       : `Book ${name} (${data?.category || 'Live Performer'}) for your next event in ${data?.city || 'India'}. Direct artist booking with 0% middleman fees via Magnevents.`;
-    const image = data?.artist_images?.[0]?.image_url || '/icon-512.png';
+    const image = data?.artist_images?.[0]?.image_url || data?.cover_image_url || '/icon-512.png';
     const canonicalSlug = getCanonicalArtistSlug(data) || decodedId;
 
     return {
@@ -108,9 +107,9 @@ export default async function ArtistLayout({ children, params }) {
     permanentRedirect(`/artist/${canonicalSlug}`);
   }
 
-  const name = formatArtistDisplayName(data?.name, data?.alias) || 'Live Artist';
-  const image = data?.artist_images?.[0]?.image_url || '/icon-512.png';
-  const bio = data?.bio || `Hire ${name}, a professional ${data?.category || 'artist'} from ${data?.city || 'India'} for your next event.`;
+  const name = data.public_alias || 'VIP Live';
+  const image = data?.artist_images?.[0]?.image_url || data?.cover_image_url || '/icon-512.png';
+  const bio = data.bio || `Hire ${name}, a verified ${data?.category || 'live performer'} from ${data?.city || 'India'} for your next event.`;
 
   const isBand = data?.category?.toLowerCase().includes('band') || false;
   const entityType = isBand ? 'PerformingGroup' : 'Person';

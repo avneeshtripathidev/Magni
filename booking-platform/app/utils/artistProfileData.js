@@ -1,9 +1,7 @@
 import { cache } from 'react';
 import { supabasePublic } from '@/app/utils/supabasePublic';
 import { findArtistBySlugOrId } from '@/app/utils/artistLookup';
-
-export const ARTIST_PUBLIC_PROFILE_COLUMNS =
-  'id, artist_no, name, alias, category, sub_category, sub_categories, city, state, performing_language, languages, price_min, price_max, original_price, exclusive_price, rating, successful_bookings, bio, cover_image_url, cloudflare_video_url, video_url, is_featured, is_trending, is_live, artist_images(image_url)';
+import { sanitizePublicArtistRow } from '@/app/utils/publicArtistQuery';
 
 const CLOUDFLARE_BASE =
   process.env.NEXT_PUBLIC_CLOUDFLARE_BASE_URL ||
@@ -17,12 +15,13 @@ function constructCloudflareUrl(url) {
 
 /**
  * Deduplicated per-request lookup shared between ArtistLayout (`generateMetadata` + layout)
- * and ArtistProfilePage so Supabase is queried only once for the artist record.
+ * and ArtistProfilePage. Returns ONLY PII-free sanitized artist fields (`public_alias`, `slug`, scrubbed `bio`).
  */
 export const getCachedArtistProfile = cache(async (rawId) => {
   if (!rawId) return null;
   try {
-    return await findArtistBySlugOrId(supabasePublic, rawId, ARTIST_PUBLIC_PROFILE_COLUMNS);
+    const raw = await findArtistBySlugOrId(supabasePublic, rawId);
+    return sanitizePublicArtistRow(raw);
   } catch (err) {
     console.error('[artistProfileData] getCachedArtistProfile error:', err?.message || err);
     return null;
@@ -30,8 +29,7 @@ export const getCachedArtistProfile = cache(async (rawId) => {
 });
 
 /**
- * Fetches performance videos for the resolved artist using actual `service_videos` columns
- * (`user_name`, `artistName`) with a strict cap for fast SSR.
+ * Fetches performance videos for the resolved artist with a strict cap for fast SSR.
  */
 export async function fetchArtistStageVideos(artist) {
   if (!artist) return [];
@@ -47,7 +45,7 @@ export async function fetchArtistStageVideos(artist) {
     });
   }
 
-  const searchTerm = (artist.alias || artist.name || '')
+  const searchTerm = (artist.public_alias || artist.alias || '')
     .replace(/[%_,()]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -57,7 +55,7 @@ export async function fetchArtistStageVideos(artist) {
     try {
       const { data, error } = await supabasePublic
         .from('service_videos')
-        .select('id, topic, category, user_name, artistName, video_url')
+        .select('id, topic, category, video_url')
         .or(`user_name.ilike.%${searchTerm}%,artistName.ilike.%${searchTerm}%`)
         .limit(12);
 

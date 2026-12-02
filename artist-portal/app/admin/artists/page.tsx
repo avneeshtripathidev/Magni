@@ -10,6 +10,7 @@ import { WhatsAppShareActions } from '../../../components/shared/WhatsAppShareAc
 import { ArtistDetailModal } from '../../../components/admin/ArtistDetailModal';
 import { getArtistRankMap } from '../../../lib/artistTiers';
 import { getLiveArtistProfileUrl } from '../../../lib/utils';
+import { buildPublicAliasBase } from '../../../lib/utils/publicAliasGenerator';
 import { 
   Search, 
   Filter, 
@@ -72,6 +73,8 @@ export default function AdminArtistsDirectoryPage() {
         const q = search.toLowerCase();
         return (
           a.name.toLowerCase().includes(q) ||
+          (a.public_alias || '').toLowerCase().includes(q) ||
+          (a.alias || '').toLowerCase().includes(q) ||
           (a.stage_name || '').toLowerCase().includes(q) ||
           (a.city || '').toLowerCase().includes(q) ||
           (a.category || '').toLowerCase().includes(q)
@@ -352,8 +355,17 @@ export default function AdminArtistsDirectoryPage() {
                 {/* Card Body */}
                 <div className="p-2 sm:p-3.5 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
                   <div className="space-y-1.5 sm:space-y-2.5">
-                    {/* Identity */}
+                    {/* Identity (Real Name for Admin + Public Alias Badge visible on Website) */}
                     <div className="min-w-0">
+                      <div className="flex items-center justify-between gap-1.5 mb-1">
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-black tracking-wide truncate"
+                          title="Anonymized Public Alias visible on magnevents.in"
+                        >
+                          <span>Public:</span>
+                          <span>{artist.public_alias || artist.alias || buildPublicAliasBase(artist.name)}</span>
+                        </span>
+                      </div>
                       <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug truncate group-hover/card:text-sky-600 transition-colors" title={artist.name}>
                         {artist.name}
                       </h3>

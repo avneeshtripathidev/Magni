@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArtistProfile } from '../../types/artist';
 import { useAdminAuth } from '../../lib/auth/adminAuthContext';
 import { ArtistTierBadge, ArtistTierCard } from '../shared/ArtistTierBadge';
@@ -9,6 +9,7 @@ import { ModalPortal } from '../shared/ModalPortal';
 import { getArtistRankMap, getArtistTierProgress } from '../../lib/artistTiers';
 import { getLiveArtistProfileUrl } from '../../lib/utils';
 import { getSecureKycUrl } from '../../lib/security/kycEncryption';
+import { buildPublicAliasBase } from '../../lib/utils/publicAliasGenerator';
 import {
   Users,
   Search,
@@ -64,10 +65,16 @@ interface ArtistDetailModalProps {
 }
 
 export function ArtistDetailModal({ artist, onClose }: ArtistDetailModalProps) {
-  const { artists, updateArtistStatus, deleteArtist, toggleArtistLive } = useAdminAuth();
+  const { artists, updateArtistStatus, deleteArtist, toggleArtistLive, updateArtistPublicAlias } = useAdminAuth();
   const [modalTab, setModalTab] = useState<'overview' | 'all-details' | 'pricing' | 'media' | 'kyc'>('overview');
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [showRawJson, setShowRawJson] = useState(false);
+  const [aliasDraft, setAliasDraft] = useState('');
+  const [savingAlias, setSavingAlias] = useState(false);
+
+  useEffect(() => {
+    setAliasDraft('');
+  }, [artist?.id]);
 
   const copyToClipboard = (text: string, label: string) => {
     if (!text) return;
@@ -248,6 +255,9 @@ export function ArtistDetailModal({ artist, onClose }: ArtistDetailModalProps) {
                   <span className="px-2 py-0.5 rounded-full bg-white/10 text-white/70 text-[10px] font-mono font-semibold">
                     #{artist.id}
                   </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-black tracking-wide">
+                    Public Alias: {currentArtist.public_alias || currentArtist.alias || buildPublicAliasBase(currentArtist.name)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -385,6 +395,49 @@ export function ArtistDetailModal({ artist, onClose }: ArtistDetailModalProps) {
           {/* TAB 1: OVERVIEW & RANK */}
           {modalTab === 'overview' && (
             <div className="space-y-5 animate-in fade-in">
+              {/* Public Alias Control (Editable by Super Admins; public sees only this anonymized monogram) */}
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
+                    Public Website Alias (Shown on magnevents.in)
+                  </span>
+                  <p className="text-xs text-slate-700 mt-0.5">
+                    Real Name (Internal Only): <strong className="text-slate-900">{currentArtist.name}</strong>
+                    {currentArtist.stage_name ? ` • Stage: ${currentArtist.stage_name}` : ''}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={aliasDraft || currentArtist.public_alias || currentArtist.alias || buildPublicAliasBase(currentArtist.name)}
+                    onChange={(e) => setAliasDraft(e.target.value)}
+                    placeholder="e.g. VIP Live"
+                    className="w-36 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-amber-500"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingAlias}
+                    onClick={async () => {
+                      const nextVal = (aliasDraft || currentArtist.public_alias || currentArtist.alias || buildPublicAliasBase(currentArtist.name)).trim();
+                      setSavingAlias(true);
+                      const res = await updateArtistPublicAlias(currentArtist.id, nextVal);
+                      setSavingAlias(false);
+                      if (res.success) {
+                        setAliasDraft(res.public_alias || nextVal);
+                        setActionNotice(`Public Alias updated to "${res.public_alias || nextVal}".`);
+                        setTimeout(() => setActionNotice(null), 3500);
+                      } else if (res.error) {
+                        setActionNotice(res.error);
+                        setTimeout(() => setActionNotice(null), 4000);
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all disabled:opacity-50"
+                  >
+                    {savingAlias ? 'Saving...' : 'Save Alias'}
+                  </button>
+                </div>
+              </div>
+
               {/* KPI Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                 <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">

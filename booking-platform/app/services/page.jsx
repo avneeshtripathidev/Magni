@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@database/connection/supabase';
 import Link from 'next/link';
 import Image from 'next/image';
+import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import '../styles/pages/ServicesPage.css';
 
 // SVG Icons
@@ -317,21 +318,21 @@ export default function ServicesPage() {
                   <button className="h-14 px-10 bg-gradient-to-r from-[#FF3D5E] to-[#FF758C] hover:scale-105 text-white font-black rounded-full transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,61,94,0.4)] text-lg w-full sm:w-auto">
                     Book {
                       (() => {
+                        let raw = selectedVideo.user_name || 'Featured Artist';
                         try {
-                          return JSON.parse(selectedVideo.user_name).name;
-                        } catch(e) {
-                          return selectedVideo.user_name || 'Featured Artist';
-                        }
+                          raw = JSON.parse(selectedVideo.user_name).name || raw;
+                        } catch (e) {}
+                        return formatArtistDisplayName(raw);
                       })()
                     }
                   </button>
-                  <Link href={`/artist/${((() => {
+                  <Link href={`/artist/${(() => {
+                      let raw = selectedVideo.user_name || 'Artist';
                       try {
-                        return JSON.parse(selectedVideo.user_name).name;
-                      } catch(e) {
-                        return selectedVideo.user_name || 'Artist';
-                      }
-                    })() || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')}`} target={isMobile ? "_self" : "_blank"} rel={isMobile ? undefined : "noopener noreferrer"} className="w-full sm:w-auto">
+                        raw = JSON.parse(selectedVideo.user_name).name || raw;
+                      } catch (e) {}
+                      return getCanonicalArtistSlug({ public_alias: formatArtistDisplayName(raw) });
+                    })()}`} target={isMobile ? "_self" : "_blank"} rel={isMobile ? undefined : "noopener noreferrer"} className="w-full sm:w-auto">
                     <button className="h-14 px-10 bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold rounded-full transition-all w-full sm:w-auto flex items-center justify-center whitespace-nowrap">
                       View Profile
                     </button>

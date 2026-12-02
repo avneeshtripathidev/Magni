@@ -3,6 +3,7 @@ import { randomBytes, scryptSync, timingSafeEqual, randomUUID } from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { buildPublicAliasBase, slugifyPublicAlias } from '../utils/publicAliasGenerator';
 
 export interface StoredLocalArtistAccount {
   id: string;
@@ -87,20 +88,20 @@ export function buildNewArtistRecord(input: {
   email: string;
   phone: string;
   passwordHash: string;
+  publicAlias?: string;
 }) {
   const cleanName = input.fullName.trim();
   const cleanEmail = input.email.trim().toLowerCase();
   const cleanPhone = input.phone.trim();
-  const slugBase = cleanName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'artist';
-  const slug = `${slugBase}-${Date.now().toString().slice(-5)}`;
+  const publicAlias = input.publicAlias || buildPublicAliasBase(cleanName);
+  const slug = slugifyPublicAlias(publicAlias, Date.now().toString().slice(-4));
   const now = new Date().toISOString();
 
   return {
     name: cleanName,
     stage_name: '',
+    public_alias: publicAlias,
+    alias: publicAlias,
     slug,
     email: cleanEmail,
     phone_no: cleanPhone,

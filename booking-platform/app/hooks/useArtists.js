@@ -1,12 +1,16 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@database/connection/supabase';
-import { buildCityFilter, isNearbyLocation } from '@/app/utils/cityProximity';
-import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
+import { buildCityFilter } from '@/app/utils/cityProximity';
+import {
+  runSafeArtistQuery,
+  sanitizePublicArtistRow,
+  SAFE_PUBLIC_ARTIST_COLUMNS_V2,
+} from '@/app/utils/publicArtistQuery';
 
 const CLOUDFLARE_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_BASE_URL || 'https://customer-placeholder.cloudflarestream.com/';
 
-// Safe public column whitelist - STRICTLY EXCLUDES phone_no, phone_no_alt, contact_person, email, address, locality, KYC documents
-export const SAFE_ARTIST_PUBLIC_COLUMNS = 'id, artist_no, name, alias, category, sub_category, city, state, performing_language, languages, price_min, price_max, original_price, exclusive_price, successful_bookings, rating, bio, cover_image_url, cloudflare_video_url, video_url, is_featured, is_trending, created_at, artist_images(image_url)';
+// Strict PII-free column whitelist — NEVER fetches name, stage_name, email, phone, address, or social handles
+export const SAFE_ARTIST_PUBLIC_COLUMNS = SAFE_PUBLIC_ARTIST_COLUMNS_V2;
 
 const clientArtistsCache = new Map();
 const featuredCache = new Map();
@@ -22,7 +26,7 @@ function getCategoryOrQuery(category) {
   if (!category || category === 'All') return null;
   const c = category.toLowerCase().trim();
   if (c.includes('dj')) {
-    return 'category.ilike.%dj%,sub_category.ilike.%dj%,name.ilike.%dj%,alias.ilike.%dj%';
+    return 'category.ilike.%dj%,sub_category.ilike.%dj%';
   }
   if (c.includes('rap') || c.includes('hip-hop') || c.includes('hiphop')) {
     return 'category.ilike.%rap%,sub_category.ilike.%rap%,category.ilike.%hip%,sub_category.ilike.%hip%';
@@ -49,41 +53,43 @@ function getCategoryOrQuery(category) {
   return `category.ilike.%${clean}%,sub_category.ilike.%${clean}%`;
 }
 
-function formatArtistRecord(artist, selectedCity, isTravelFallback = false) {
+function formatArtistRecord(artist, selectedCity) {
+  const safe = sanitizePublicArtistRow(artist);
   const isCitySelected = selectedCity && selectedCity !== 'All Cities';
-  const artistCity = artist.city || '';
+  const artistCity = safe.city || '';
   const isExactLocal = isCitySelected && (artistCity.toLowerCase().includes(selectedCity.toLowerCase()) || selectedCity.toLowerCase().includes(artistCity.toLowerCase()));
 
   return {
-    id: artist.id,
-    artist_no: artist.artist_no,
-    name: formatArtistDisplayName(artist.name, artist.stage_name || artist.alias),
-    slug: artist.slug || (artist.stage_name || artist.alias || artist.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
-    category: artist.category,
-    subCategory: artist.sub_category,
-    city: artist.city,
-    state: artist.state,
-    languages: artist.performing_language || (Array.isArray(artist.languages) ? artist.languages.join(', ') : (artist.languages || 'Hindi, English')),
-    priceMin: artist.price_min,
-    priceMax: artist.price_max,
-    originalPrice: artist.original_price,
-    exclusivePrice: artist.exclusive_price,
-    price: artist.price_min,
-    successful_bookings: artist.successful_bookings,
-    rating: artist.rating,
+    id: safe.id,
+    artist_no: safe.artist_no,
+    public_alias: safe.public_alias,
+    alias: safe.public_alias,
+    name: safe.public_alias,
+    slug: safe.slug,
+    category: safe.category,
+    subCategory: safe.sub_category,
+    city: safe.city,
+    state: safe.state,
+    languages: safe.performing_language || (Array.isArray(safe.languages) ? safe.languages.join(', ') : (safe.languages || 'Hindi, English')),
+    priceMin: safe.price_min,
+    priceMax: safe.price_max,
+    originalPrice: safe.original_price,
+    exclusivePrice: safe.exclusive_price,
+    price: safe.price_min,
+    successful_bookings: safe.successful_bookings,
+    rating: safe.rating,
     isLocal: isExactLocal,
     isNearby: false,
     isTravelReady: false,
     travelNotice: null,
-    img: artist.cover_image_url || artist.profile_image_url || artist.artist_images?.[0]?.image_url || null,
+    img: safe.cover_image_url || safe.artist_images?.[0]?.image_url || null,
     galleryImages: [
-      ...(artist.cover_image_url ? [artist.cover_image_url] : []),
-      ...(artist.profile_image_url && artist.profile_image_url !== artist.cover_image_url ? [artist.profile_image_url] : []),
-      ...(artist.artist_images?.map(img => img.image_url).filter(Boolean) || [])
+      ...(safe.cover_image_url ? [safe.cover_image_url] : []),
+      ...(safe.artist_images?.map(img => img.image_url).filter(Boolean) || [])
     ],
-    cloudflareVideoUrls: artist.cloudflare_video_url ? artist.cloudflare_video_url.split(',').map(url => constructCloudflareUrl(url.trim())).filter(Boolean) : [],
-    videoUrls: artist.video_url ? artist.video_url.split(',').map(url => url.trim()).filter(Boolean) : [],
-    quote: artist.bio || '',
+    cloudflareVideoUrls: safe.cloudflare_video_url ? safe.cloudflare_video_url.split(',').map(url => constructCloudflareUrl(url.trim())).filter(Boolean) : [],
+    videoUrls: safe.video_url ? safe.video_url.split(',').map(url => url.trim()).filter(Boolean) : [],
+    quote: safe.bio,
   };
 }
 
@@ -113,51 +119,41 @@ export const useArtists = (itemsPerPage = 15) => {
       const catOr = getCategoryOrQuery(category);
       const cityOr = buildCityFilter(city);
 
-      // --- TIER 1: Exact city + 100km nearby locations ---
-      let query = supabase
-        .from('artists')
-        .select(SAFE_ARTIST_PUBLIC_COLUMNS, { count: 'exact' })
-        .eq('is_live', true);
-
-      if (catOr) {
-        query = query.or(catOr);
-      }
-
-      if (cityOr) {
-        query = query.or(cityOr);
-      }
-
       const from = (page - 1) * itemsPerPage;
       const to = from + itemsPerPage - 1;
 
-      let { data, count, error: queryError } = await query
-        .order('is_featured', { ascending: false, nullsLast: true })
-        .order('is_trending', { ascending: false, nullsLast: true })
-        .order('created_at', { ascending: false })
-        .range(from, to);
+      let { data, count, error: queryError } = await runSafeArtistQuery(supabase, (cols) => {
+        let q = supabase
+          .from('artists')
+          .select(cols, { count: 'exact' })
+          .eq('is_live', true);
+        if (catOr) q = q.or(catOr);
+        if (cityOr) q = q.or(cityOr);
+        return q
+          .order('is_featured', { ascending: false, nullsLast: true })
+          .order('is_trending', { ascending: false, nullsLast: true })
+          .order('created_at', { ascending: false })
+          .range(from, to);
+      });
 
       if (queryError) {
         throw queryError;
       }
 
-      let activeNotice = null;
-
       // --- TIER 2: If 0 artists found in selected city & 100km radius, fallback to nationwide performers ---
       if ((!data || data.length === 0) && city !== 'All Cities') {
-        let fallbackQuery = supabase
-          .from('artists')
-          .select(SAFE_ARTIST_PUBLIC_COLUMNS, { count: 'exact' })
-          .eq('is_live', true);
-
-        if (catOr) {
-          fallbackQuery = fallbackQuery.or(catOr);
-        }
-
-        const fallbackRes = await fallbackQuery
-          .order('is_featured', { ascending: false, nullsLast: true })
-          .order('is_trending', { ascending: false, nullsLast: true })
-          .order('created_at', { ascending: false })
-          .range(from, to);
+        const fallbackRes = await runSafeArtistQuery(supabase, (cols) => {
+          let fq = supabase
+            .from('artists')
+            .select(cols, { count: 'exact' })
+            .eq('is_live', true);
+          if (catOr) fq = fq.or(catOr);
+          return fq
+            .order('is_featured', { ascending: false, nullsLast: true })
+            .order('is_trending', { ascending: false, nullsLast: true })
+            .order('created_at', { ascending: false })
+            .range(from, to);
+        });
 
         if (!fallbackRes.error && fallbackRes.data && fallbackRes.data.length > 0) {
           data = fallbackRes.data;
@@ -206,45 +202,54 @@ export const useFeaturedArtists = (limit = 6) => {
 
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('artists')
-        .select(SAFE_ARTIST_PUBLIC_COLUMNS)
-        .eq('is_featured', true)
-        .eq('is_live', true)
-        .limit(limit);
+      const { data, error } = await runSafeArtistQuery(supabase, (cols) =>
+        supabase
+          .from('artists')
+          .select(cols)
+          .eq('is_featured', true)
+          .eq('is_live', true)
+          .limit(limit)
+      );
 
       if (error) {
         console.warn('Failed to fetch featured artists from DB, using fallback.', error.message);
         return;
       }
 
-      const formatArtistData = (artists) => artists.map(artist => ({
-        id: artist.id,
-        artist_no: artist.artist_no,
-        name: formatArtistDisplayName(artist.name, artist.stage_name || artist.alias),
-        slug: artist.slug || (artist.stage_name || artist.alias || artist.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
-        category: artist.category,
-        subCategory: artist.sub_category,
-        city: artist.city,
-        state: artist.state,
-        languages: artist.performing_language || (Array.isArray(artist.languages) ? artist.languages.join(', ') : (artist.languages || 'Hindi, English')),
-        successful_bookings: artist.successful_bookings,
-        rating: artist.rating,
-        bio: artist.bio || '',
-        description: artist.bio ? (artist.bio.length > 95 ? artist.bio.substring(0, 92) + '...' : artist.bio) : 'Verified live performer available for private and corporate event bookings.',
-        img: artist.cover_image_url || artist.profile_image_url || artist.artist_images?.[0]?.image_url || null,
-      }));
+      const formatArtistData = (artists) => artists.map(artist => {
+        const safe = sanitizePublicArtistRow(artist);
+        return {
+          id: safe.id,
+          artist_no: safe.artist_no,
+          public_alias: safe.public_alias,
+          alias: safe.public_alias,
+          name: safe.public_alias,
+          slug: safe.slug,
+          category: safe.category,
+          subCategory: safe.sub_category,
+          city: safe.city,
+          state: safe.state,
+          languages: safe.performing_language || (Array.isArray(safe.languages) ? safe.languages.join(', ') : (safe.languages || 'Hindi, English')),
+          successful_bookings: safe.successful_bookings,
+          rating: safe.rating,
+          bio: safe.bio,
+          description: safe.bio ? (safe.bio.length > 95 ? safe.bio.substring(0, 92) + '...' : safe.bio) : 'Verified live performer available for private and corporate event bookings.',
+          img: safe.cover_image_url || safe.artist_images?.[0]?.image_url || null,
+        };
+      });
 
       if (data && data.length > 0) {
         const formatted = formatArtistData(data);
         setFeaturedArtists(formatted);
         featuredCache.set(limit, { data: formatted, timestamp: Date.now() });
       } else {
-        const { data: anyData } = await supabase
-          .from('artists')
-          .select(SAFE_ARTIST_PUBLIC_COLUMNS)
-          .eq('is_live', true)
-          .limit(limit);
+        const { data: anyData } = await runSafeArtistQuery(supabase, (cols) =>
+          supabase
+            .from('artists')
+            .select(cols)
+            .eq('is_live', true)
+            .limit(limit)
+        );
           
         if (anyData && anyData.length > 0) {
           const formatted = formatArtistData(anyData);

@@ -1,18 +1,21 @@
-import { supabase } from '@database/connection/supabase';
+import { supabasePublic } from '@/app/utils/supabasePublic';
+import { runSafeArtistQuery } from '@/app/utils/publicArtistQuery';
+import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 
 /**
- * Robust artist lookup helper that resolves artist profiles by UUID, name, alias, or slug.
- * Handles space/hyphen mismatches, URL encodings (%20), trailing SEO terms (-live, -band, -singer, etc.),
- * and candidate slug verification.
+ * Safe public artist lookup helper.
+ * Resolves live artist profiles by UUID, artist_no, anonymized `slug`, or `public_alias`/`alias`
+ * WITHOUT selecting `name`, `stage_name`, email, phone, or social PII columns.
+ * Also supports legacy SEO numbered slugs (e.g. `/artist/abhishek-live-31` -> 301 `/artist/abs-live`).
  */
-export async function findArtistBySlugOrId(customSupabase, rawId, selectFields = '*, artist_images(image_url)') {
-  const client = customSupabase || supabase;
+export async function findArtistBySlugOrId(customSupabase, rawId) {
+  const client = customSupabase || supabasePublic;
   if (!rawId) return null;
 
   let decodedId = '';
   try {
     decodedId = decodeURIComponent(rawId).trim();
-  } catch (e) {
+  } catch {
     decodedId = String(rawId).trim();
   }
 
@@ -22,17 +25,13 @@ export async function findArtistBySlugOrId(customSupabase, rawId, selectFields =
 
   // 1. Direct UUID Lookup
   if (isUUID) {
-    const { data } = await client
-      .from('artists')
-      .select(selectFields)
-      .eq('id', decodedId)
-      .limit(1)
-      .maybeSingle();
+    const { data } = await runSafeArtistQuery(client, (cols) =>
+      client.from('artists').select(cols).eq('id', decodedId).limit(1).maybeSingle()
+    );
     if (data) return data;
   }
 
-  // 2. Direct artist_no or numbered endpoint lookup (e.g. "31", "artist1", "artist-31", "abhishek-live-31", "rohit_j live 23")
-  // Guarantees zero-collision disambiguation when multiple artists share the same name or alias
+  // 2. Direct artist_no or legacy numbered slug lookup (e.g. "31", "rohit_j live 23", "abhishek-live-31")
   const pureNumberMatch = decodedId.match(/^(\d+)$/);
   const artistPrefixMatch = decodedId.match(/^artist[-_\s]?(\d+)$/i);
   const trailingNumberMatch = decodedId.match(/[-_\s](\d+)$/);
@@ -46,99 +45,70 @@ export async function findArtistBySlugOrId(customSupabase, rawId, selectFields =
         : null;
 
   if (candidateArtistNo && candidateArtistNo > 0) {
-    const { data: noData } = await client
-      .from('artists')
-      .select(selectFields)
-      .eq('artist_no', candidateArtistNo)
-      .limit(1)
-      .maybeSingle();
+    const { data: noData } = await runSafeArtistQuery(client, (cols) =>
+      client.from('artists').select(cols).eq('artist_no', candidateArtistNo).limit(1).maybeSingle()
+    );
     if (noData) return noData;
   }
 
-  // Backward compatibility alias for legacy bookmark /artist/bollywood -> Abhishek Singh (#31)
+  // Legacy bookmark compatibility
   if (decodedId.toLowerCase() === 'bollywood') {
-    const { data: legacyBollywood } = await client
-      .from('artists')
-      .select(selectFields)
-      .eq('artist_no', 31)
-      .limit(1)
-      .maybeSingle();
+    const { data: legacyBollywood } = await runSafeArtistQuery(client, (cols) =>
+      client.from('artists').select(cols).eq('artist_no', 31).limit(1).maybeSingle()
+    );
     if (legacyBollywood) return legacyBollywood;
   }
 
-  // 3. Prepare normalized target slugs and sanitized ILIKE search strings (strip SQL wildcards % _ , ())
-  const targetSlug = decodedId.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-  const suffixPattern = /-(live|band|singer|artist|dj|performer|official|musician)$/i;
-  const strippedSlug = targetSlug.replace(suffixPattern, '');
-
+  // 3. Normalized anonymized slug / public_alias lookup
+  const targetSlug = decodedId
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
   const spaceSearch = decodedId.replace(/[-_.,()]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const spaceSearchStripped = spaceSearch.replace(/\s+(live|band|singer|artist|dj|performer|official|musician|\d+)$/i, '').trim();
+  const token = (spaceSearch.split(/\s+/)[0] || '').replace(/[^A-Za-z0-9]/g, '');
 
-  // Attempt 1: Direct ILIKE match with spaceSearch (is_live: true)
-  const { data: directData } = await client
-    .from('artists')
-    .select(selectFields)
-    .eq('is_live', true)
-    .or(`alias.ilike.%${spaceSearch}%,name.ilike.%${spaceSearch}%`)
-    .limit(1)
-    .maybeSingle();
-
-  if (directData) return directData;
-
-  // Attempt 2: ILIKE match with stripped suffix terms (is_live: true)
-  if (spaceSearchStripped && spaceSearchStripped !== spaceSearch) {
-    const { data: strippedData } = await client
-      .from('artists')
-      .select(selectFields)
-      .eq('is_live', true)
-      .or(`alias.ilike.%${spaceSearchStripped}%,name.ilike.%${spaceSearchStripped}%`)
-      .limit(1)
-      .maybeSingle();
-
-    if (strippedData) return strippedData;
+  // Attempt A: Exact `slug` match when v2 schema is active
+  if (targetSlug) {
+    const { data: slugData, error: slugErr } = await runSafeArtistQuery(client, (cols) =>
+      cols.includes('slug')
+        ? client.from('artists').select(cols).eq('is_live', true).eq('slug', targetSlug).limit(1).maybeSingle()
+        : Promise.resolve({ data: null, error: null })
+    );
+    if (!slugErr && slugData) return slugData;
   }
 
-  // Attempt 3: Match candidate live artists by slug generator (bounded to 20 rows for speed)
-  const primaryToken = (spaceSearchStripped || targetSlug).split(/[\s-]/)[0];
-  if (primaryToken && primaryToken.length >= 2) {
-    const { data: candidates } = await client
-      .from('artists')
-      .select(selectFields)
-      .eq('is_live', true)
-      .or(`alias.ilike.%${primaryToken}%,name.ilike.%${primaryToken}%`)
-      .limit(20);
+  // Attempt B: Match against `public_alias` or anonymized `alias`
+  if (spaceSearch) {
+    const { data: aliasData } = await runSafeArtistQuery(client, (cols) => {
+      const col = cols.includes('public_alias') ? 'public_alias' : 'alias';
+      return client
+        .from('artists')
+        .select(cols)
+        .eq('is_live', true)
+        .ilike(col, `%${spaceSearch}%`)
+        .limit(1)
+        .maybeSingle();
+    });
+    if (aliasData) return aliasData;
+  }
+
+  // Attempt C: Bounded scan of anonymized aliases matching the first token
+  if (token && token.length >= 2) {
+    const { data: candidates } = await runSafeArtistQuery(client, (cols) => {
+      const col = cols.includes('public_alias') ? 'public_alias' : 'alias';
+      return client
+        .from('artists')
+        .select(cols)
+        .eq('is_live', true)
+        .ilike(col, `%${token}%`)
+        .limit(20);
+    });
 
     if (candidates && candidates.length > 0) {
-      const slugMatched = candidates.find(artist => {
-        const artistName = artist.alias || artist.name || '';
-        const artistSlug = artistName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-        const artistSlugStripped = artistSlug.replace(suffixPattern, '');
-
-        return (
-          artistSlug === targetSlug ||
-          artistSlug === strippedSlug ||
-          artistSlugStripped === strippedSlug ||
-          artistSlugStripped === targetSlug
-        );
-      });
-
-      if (slugMatched) return slugMatched;
-
+      const exactSlug = candidates.find((c) => getCanonicalArtistSlug(c) === targetSlug);
+      if (exactSlug) return exactSlug;
       if (candidates.length === 1) return candidates[0];
     }
-  }
-
-  // Attempt 4: Fallback search including non-live artists (in case profile is hidden in DB)
-  const fallbackTerm = spaceSearchStripped || spaceSearch;
-  if (fallbackTerm) {
-    const { data: hiddenData } = await client
-      .from('artists')
-      .select(selectFields)
-      .or(`alias.ilike.%${fallbackTerm}%,name.ilike.%${fallbackTerm}%`)
-      .limit(1)
-      .maybeSingle();
-
-    if (hiddenData) return hiddenData;
   }
 
   return null;

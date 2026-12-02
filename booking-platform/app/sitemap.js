@@ -92,18 +92,27 @@ export default async function sitemap() {
     priority: 0.85,
   }));
 
-  // 4. Live Active Artists from Supabase (Strict canonical slugs - zero UUIDs)
+  // 4. Live Active Artists from Supabase (Strict canonical anonymized slugs - zero PII / UUIDs)
   let liveArtistUrls = [];
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ecwaqfsjajeidhslybdi.supabase.co';
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVjd2FxZnNqYWplaWRoc2x5YmRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNzg1MjYsImV4cCI6MjA5MTc1NDUyNn0.0gUXo6hBYYwO94u6tsRYU33pfWOJiTHs8oQ5nG519eA';
-    const res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,name,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
+    let res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,slug,public_alias,artist_no,is_live,updated_at&is_live=eq.true`, {
       headers: {
         'apikey': anonKey,
         'Authorization': `Bearer ${anonKey}`
       },
       next: { revalidate: 86400 }
     });
+    if (!res.ok) {
+      res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
+        headers: {
+          'apikey': anonKey,
+          'Authorization': `Bearer ${anonKey}`
+        },
+        next: { revalidate: 86400 }
+      });
+    }
 
     if (res.ok) {
       const artists = await res.json();

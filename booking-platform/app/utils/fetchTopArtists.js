@@ -1,6 +1,6 @@
-import { supabase } from '@database/connection/supabase';
+import { supabasePublic } from '@/app/utils/supabasePublic';
 import { isNearbyLocation } from '@/app/utils/cityProximity';
-import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
+import { runSafeArtistQuery, sanitizePublicArtistRow } from '@/app/utils/publicArtistQuery';
 
 // In-memory cache for SEO artist results (1 hour TTL)
 const seoArtistCache = new Map();
@@ -11,13 +11,13 @@ let liveArtistsPool = null;
 let lastPoolFetchTime = 0;
 const POOL_TTL_MS = 60 * 60 * 1000;
 
-// Guaranteed verified live performers fallback roster
+// Guaranteed verified live performers fallback roster (STRICTLY ANONYMIZED — ZERO PII)
 export const VERIFIED_FALLBACK_ARTISTS = [
   {
     id: 'be552746-943a-4c52-ae62-639cbee5ee47',
-    name: 'Rohit.j Live',
-    rawName: 'Singer Rohit Joshi',
-    alias: 'Rohit.j Live',
+    name: 'ROH Live',
+    public_alias: 'ROH Live',
+    alias: 'ROH Live',
     category: 'Singer',
     subCategory: 'Bollywood, Retro, Sufi',
     city: 'Delhi',
@@ -30,12 +30,12 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/1aebea4e-76c8-428b-97e1-38db4bb57eca.jpeg',
     galleryImages: [],
     isFromCity: false,
-    slug: 'rohit-j-live'
+    slug: 'roh-live'
   },
   {
     id: '8d6b7e3b-4b2a-4924-98d6-a133f2910cb2',
     name: 'RDM Live',
-    rawName: 'Ridam',
+    public_alias: 'RDM Live',
     alias: 'RDM Live',
     category: 'Singer',
     subCategory: 'Bollywood, Sufi, Acoustic',
@@ -53,9 +53,9 @@ export const VERIFIED_FALLBACK_ARTISTS = [
   },
   {
     id: '3d4ea4a1-545d-4d5c-8297-d4c28fabbf21',
-    name: 'NIIL',
-    rawName: 'Nilesh',
-    alias: 'NIIL',
+    name: 'NIL Live',
+    public_alias: 'NIL Live',
+    alias: 'NIL Live',
     category: 'Singer',
     subCategory: 'Bollywood, Retro, Western',
     city: 'New Delhi',
@@ -68,13 +68,13 @@ export const VERIFIED_FALLBACK_ARTISTS = [
     img: 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/talent-track/artists/1aebea4e-76c8-428b-97e1-38db4bb57eca.jpeg',
     galleryImages: [],
     isFromCity: false,
-    slug: 'niil'
+    slug: 'nil-live'
   },
   {
     id: 'dc8e3224-fee3-4fdb-bff2-5bfb25d694cd',
-    name: 'AAA live',
-    rawName: 'Aatir',
-    alias: 'AAA live',
+    name: 'AAA Live',
+    public_alias: 'AAA Live',
+    alias: 'AAA Live',
     category: 'Singer',
     subCategory: 'Bollywood, Retro, Indie',
     city: 'New Delhi',
@@ -92,7 +92,7 @@ export const VERIFIED_FALLBACK_ARTISTS = [
   {
     id: '8af68290-60b8-4ced-bb9e-4bcd8bea9c92',
     name: 'VB Live',
-    rawName: 'Vaibhav Kundra',
+    public_alias: 'VB Live',
     alias: 'VB Live',
     category: 'Singer',
     subCategory: 'Bollywood, Punjabi, Sufi',
@@ -111,35 +111,32 @@ export const VERIFIED_FALLBACK_ARTISTS = [
 ];
 
 function formatArtist(artist, isFromCity = false) {
-  const alias = artist.alias ? artist.alias.trim() : '';
-  const name = artist.name ? artist.name.trim() : '';
-  const displayName = formatArtistDisplayName(name, alias);
-  const slug = (alias || name || artist.id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-  const img = artist.cover_image_url || artist.artist_images?.[0]?.image_url || null;
+  const safe = sanitizePublicArtistRow(artist);
+  const img = safe.cover_image_url || safe.artist_images?.[0]?.image_url || null;
   const galleryImages = [
-    ...(artist.cover_image_url ? [artist.cover_image_url] : []),
-    ...((artist.artist_images || []).map(i => i.image_url).filter(Boolean))
+    ...(safe.cover_image_url ? [safe.cover_image_url] : []),
+    ...((safe.artist_images || []).map(i => i.image_url).filter(Boolean))
   ];
 
   return {
-    id: artist.id,
-    artist_no: artist.artist_no,
-    name: displayName,
-    rawName: name,
-    alias: alias,
-    category: artist.category || 'Performer',
-    subCategory: artist.sub_category || '',
-    city: artist.city || 'India',
-    state: artist.state || '',
-    rating: artist.rating ? Number(artist.rating) : 5.0,
-    successful_bookings: artist.successful_bookings ? Number(artist.successful_bookings) : 25,
-    price_min: artist.price_min ? Number(artist.price_min) : 10000,
-    price_max: artist.price_max ? Number(artist.price_max) : 25000,
-    bio: artist.bio || '',
+    id: safe.id,
+    artist_no: safe.artist_no,
+    name: safe.public_alias,
+    public_alias: safe.public_alias,
+    alias: safe.public_alias,
+    category: safe.category || 'Performer',
+    subCategory: safe.sub_category || '',
+    city: safe.city || 'India',
+    state: safe.state || '',
+    rating: safe.rating ? Number(safe.rating) : 5.0,
+    successful_bookings: safe.successful_bookings ? Number(safe.successful_bookings) : 25,
+    price_min: safe.price_min ? Number(safe.price_min) : 10000,
+    price_max: safe.price_max ? Number(safe.price_max) : 25000,
+    bio: safe.bio || '',
     img,
     galleryImages,
     isFromCity,
-    slug
+    slug: safe.slug
   };
 }
 
@@ -151,11 +148,13 @@ async function getLiveArtistsPool() {
   }
 
   try {
-    const { data, error } = await supabase
-      .from('artists')
-      .select('id, artist_no, name, alias, category, sub_category, city, state, rating, successful_bookings, price_min, price_max, bio, cover_image_url, artist_images(image_url)')
-      .eq('is_live', true)
-      .order('rating', { ascending: false });
+    const { data, error } = await runSafeArtistQuery(supabasePublic, (cols) =>
+      supabasePublic
+        .from('artists')
+        .select(cols)
+        .eq('is_live', true)
+        .order('rating', { ascending: false })
+    );
 
     if (!error && data && data.length > 0) {
       liveArtistsPool = data.map(a => formatArtist(a, false));

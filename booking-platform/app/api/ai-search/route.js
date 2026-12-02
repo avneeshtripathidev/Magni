@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
+import { runSafeArtistQuery, sanitizePublicArtistRow } from '@/app/utils/publicArtistQuery';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,8 +13,8 @@ const DEFAULT_TOP_ARTISTS = [
   {
     id: "top-artist-1",
     artist_no: "MAG-001",
-    name: "Aryan Sharma",
-    rawName: "Aryan Sharma",
+    name: "AAR Live",
+    public_alias: "AAR Live",
     category: "Live Singer",
     subCategory: "Bollywood, Sufi & Acoustic Live Performance",
     city: "Delhi NCR",
@@ -25,13 +25,13 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 85,
     bio: "Versatile Bollywood & Sufi vocalist performing soulful acoustics and upbeat party tracks.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "aryan-sharma"
+    slug: "aar-live"
   },
   {
     id: "top-artist-2",
     artist_no: "MAG-002",
-    name: "Riya Mukherjee",
-    rawName: "Riya Mukherjee",
+    name: "RIY Live",
+    public_alias: "RIY Live",
     category: "Ghazal & Sufi Artist",
     subCategory: "Classical Ghazals, Romantic Melodies & Semi-Classical",
     city: "Bhubaneswar",
@@ -42,13 +42,13 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 62,
     bio: "Soulful Ghazal and Sufi specialist with 10+ years of stage experience.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "riya-mukherjee"
+    slug: "riy-live"
   },
   {
     id: "top-artist-3",
     artist_no: "MAG-003",
-    name: "The Acoustic Collective",
-    rawName: "The Acoustic Collective",
+    name: "ACO Live",
+    public_alias: "ACO Live",
     category: "Live Music Band",
     subCategory: "Retro Bollywood, Pop Rock & Medleys",
     city: "Mumbai",
@@ -59,13 +59,13 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 110,
     bio: "4-piece high energy live band with complete sound and instruments.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "the-acoustic-collective"
+    slug: "aco-live"
   },
   {
     id: "top-artist-4",
     artist_no: "MAG-004",
-    name: "DJ Karan & Percussion",
-    rawName: "DJ Karan & Percussion",
+    name: "KAR Live",
+    public_alias: "KAR Live",
     category: "Club & Wedding DJ",
     subCategory: "Commercial EDM, Punjabi Dhol & Bollywood Remixes",
     city: "Bangalore",
@@ -76,13 +76,13 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 95,
     bio: "Dynamic DJ with live percussionist for corporate galas and wedding sangeet.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "dj-karan-percussion"
+    slug: "kar-live"
   },
   {
     id: "top-artist-5",
     artist_no: "MAG-005",
-    name: "Kabir & Strings",
-    rawName: "Kabir & Strings",
+    name: "KAB Live",
+    public_alias: "KAB Live",
     category: "Acoustic Duo",
     subCategory: "Unplugged Bollywood, Indie & English Classics",
     city: "Varanasi",
@@ -93,7 +93,7 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 48,
     bio: "Intimate acoustic guitar and vocal duo for private parties and cafe gigs.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "kabir-and-strings"
+    slug: "kab-live"
   }
 ];
 
@@ -115,41 +115,39 @@ export async function POST(req) {
     const groqApiKey = process.env.GROQ_API_KEY || '';
     const groqModel = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
-    // 1. Fetch live candidate artists from Supabase
+    // 1. Fetch live candidate artists from Supabase (ZERO PII columns queried or returned)
     let candidateArtists = [];
     try {
-      const { data: artistsData, error: dbError } = await supabase
-        .from('artists')
-        .select('id, artist_no, name, alias, category, sub_category, city, state, price_min, price_max, rating, successful_bookings, bio, cover_image_url, artist_images(image_url)')
-        .eq('is_live', true)
-        .order('rating', { ascending: false })
-        .limit(30);
+      const { data: artistsData, error: dbError } = await runSafeArtistQuery(supabase, (cols) =>
+        supabase
+          .from('artists')
+          .select(cols)
+          .eq('is_live', true)
+          .order('rating', { ascending: false })
+          .limit(30)
+      );
 
       if (artistsData && !dbError && artistsData.length > 0) {
         candidateArtists = artistsData.map(a => {
-          const alias = a.alias ? a.alias.trim() : '';
-          const name = a.name ? a.name.trim() : '';
-          const stageName = a.stage_name ? a.stage_name.trim() : '';
-          const displayName = formatArtistDisplayName(name, stageName || alias);
-          const slug = a.slug || (stageName || alias || name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-          const img = a.cover_image_url || a.profile_image_url || a.artist_images?.[0]?.image_url || null;
+          const safe = sanitizePublicArtistRow(a);
+          const img = safe.cover_image_url || safe.artist_images?.[0]?.image_url || null;
 
           return {
-            id: a.id,
-            artist_no: a.artist_no,
-            name: displayName,
-            rawName: name,
-            category: a.category || 'Singer',
-            subCategory: a.sub_category || 'Bollywood, Live Music',
-            city: a.city || 'India',
-            state: a.state || '',
-            price_min: a.price_min ? Number(a.price_min) : 10000,
-            price_max: a.price_max ? Number(a.price_max) : 35000,
-            rating: a.rating ? Number(a.rating) : 5.0,
-            successful_bookings: a.successful_bookings ? Number(a.successful_bookings) : 25,
-            bio: a.bio || '',
+            id: safe.id,
+            artist_no: safe.artist_no,
+            name: safe.public_alias,
+            public_alias: safe.public_alias,
+            category: safe.category || 'Singer',
+            subCategory: safe.sub_category || 'Bollywood, Live Music',
+            city: safe.city || 'India',
+            state: safe.state || '',
+            price_min: safe.price_min ? Number(safe.price_min) : 10000,
+            price_max: safe.price_max ? Number(safe.price_max) : 35000,
+            rating: safe.rating ? Number(safe.rating) : 5.0,
+            successful_bookings: safe.successful_bookings ? Number(safe.successful_bookings) : 25,
+            bio: safe.bio || '',
             img,
-            slug
+            slug: safe.slug
           };
         });
       }

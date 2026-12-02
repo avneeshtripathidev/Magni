@@ -11,6 +11,13 @@ import {
   saveAllowedAdminEmails,
 } from './adminWhitelist';
 
+import {
+  buildPublicAliasBase,
+  generateUniquePublicAliasInSet,
+  isValidAnonymizedPublicAlias,
+  slugifyPublicAlias,
+} from '../utils/publicAliasGenerator';
+
 export interface AdminUser {
   id: string;
   name: string;
@@ -37,6 +44,7 @@ interface AdminAuthContextType {
     reason?: string
   ) => Promise<void>;
   toggleArtistLive: (artistId: string, makeLive: boolean) => Promise<void>;
+  updateArtistPublicAlias: (artistId: string, newPublicAlias: string) => Promise<{ success: boolean; public_alias?: string; error?: string }>;
   addArtist: (
     artist: ArtistProfile,
     galleryImages?: string[]
@@ -398,14 +406,38 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         updated_at: new Date().toISOString(),
       };
       const currentA = artists.find((a) => a.id === artistId);
+      const existingAliases = new Set(
+        artists
+          .filter((a) => a.id !== artistId)
+          .map((a) => String(a.public_alias || a.alias || '').trim().toLowerCase())
+          .filter(Boolean)
+      );
+      const safeAlias =
+        currentA && isValidAnonymizedPublicAlias(currentA.public_alias || currentA.alias)
+          ? (currentA.public_alias || currentA.alias)!
+          : generateUniquePublicAliasInSet(currentA?.name || 'Artist', existingAliases);
+      const safeSlug = slugifyPublicAlias(safeAlias);
+
       if (makeLive) {
         updates.verification_status = 'approved';
         updates.verified_at = new Date().toISOString();
-        if (currentA && (currentA.stage_name || currentA.name)) {
-          updates.alias = currentA.stage_name || currentA.name;
-        }
+        updates.alias = safeAlias;
       }
       await supabase.from('artists').update(updates).eq('id', artistId);
+
+      // Update local artist alias/slug immediately too
+      setArtists((prev) =>
+        prev.map((a) =>
+          a.id === artistId
+            ? {
+                ...a,
+                public_alias: a.public_alias || safeAlias,
+                alias: a.public_alias || safeAlias,
+                slug: a.slug && /-live/.test(a.slug) ? a.slug : safeSlug,
+              }
+            : a
+        )
+      );
 
       // 4. Ensure artist_images has a primary entry for backward compatibility
       if (makeLive && currentA) {
@@ -609,6 +641,55 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const updateArtistPublicAlias = async (artistId: string, rawPublicAlias: string) => {
+    const cleaned = String(rawPublicAlias || '').replace(/\s+/g, ' ').trim();
+    if (!cleaned || cleaned.length < 3 || cleaned.startsWith('@')) {
+      return { success: false, error: 'Public Alias must be formatted like "[XXX] Live" (no @handles).' };
+    }
+
+    const formatted = /live$/i.test(cleaned)
+      ? `${cleaned.replace(/\s+live$/i, '').toUpperCase()} Live`
+      : `${buildPublicAliasBase(cleaned)}`;
+    const nextSlug = slugifyPublicAlias(formatted);
+    const currentA = artists.find((a) => a.id === artistId);
+
+    setArtists((prev) =>
+      prev.map((a) =>
+        a.id === artistId
+          ? { ...a, public_alias: formatted, alias: formatted, slug: nextSlug, updated_at: new Date().toISOString() }
+          : a
+      )
+    );
+
+    try {
+      let { error } = await supabase
+        .from('artists')
+        .update({ public_alias: formatted, alias: formatted, slug: nextSlug, updated_at: new Date().toISOString() })
+        .eq('id', artistId);
+      if (error && String(error.code || '') === '42703') {
+        await supabase
+          .from('artists')
+          .update({ alias: formatted, slug: nextSlug, updated_at: new Date().toISOString() })
+          .eq('id', artistId);
+      }
+
+      if (currentA?.is_live) {
+        await fetch('/api/admin/artists/sync-live', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            artistId,
+            makeLive: true,
+            artist: { ...currentA, public_alias: formatted, alias: formatted, slug: nextSlug },
+          }),
+        });
+      }
+      return { success: true, public_alias: formatted };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Failed updating public alias.' };
+    }
+  };
+
   return (
     <AdminAuthContext.Provider
       value={{
@@ -623,6 +704,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         logoutAdmin,
         updateArtistStatus,
         toggleArtistLive,
+        updateArtistPublicAlias,
         addArtist,
         bulkAddArtists,
         deleteArtist,

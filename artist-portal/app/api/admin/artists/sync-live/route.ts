@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { formatArtistDisplayName } from '@/lib/utils/nameFormatter';
+import {
+  generateUniquePublicAliasInDb,
+  sanitizePublicBio,
+  slugifyPublicAlias,
+} from '@/lib/utils/publicAliasGenerator';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,9 +29,16 @@ export async function POST(req: NextRequest) {
 
     if (makeLive) {
       const art = artist || {};
-      const rawStageName = art.stage_name || art.alias || art.name || 'Performer';
-      const cleanName = art.name || rawStageName;
-      const stageName = formatArtistDisplayName(cleanName, rawStageName);
+      const cleanName = art.name || art.stage_name || art.alias || 'Performer';
+
+      // Always assign a collision-safe anonymized `[3-Letter Monogram] Live` public alias
+      const publicAlias = await generateUniquePublicAliasInDb(
+        mainClient,
+        cleanName,
+        artistId,
+        art.public_alias || art.alias
+      );
+      const anonymizedSlug = slugifyPublicAlias(publicAlias);
       const photoUrl = art.cover_image_url || art.profile_image_url || '';
 
       const minPrice = Number(art.price_min) || Number(art.submitted_pricing?.starting_price) || 15000;
@@ -36,13 +47,15 @@ export async function POST(req: NextRequest) {
       const mainPayload: Record<string, any> = {
         id: artistId,
         name: cleanName,
-        alias: stageName,
+        public_alias: publicAlias,
+        alias: publicAlias,
+        slug: anonymizedSlug,
         category: art.category || 'Performer',
         sub_category: art.sub_category || '',
         sub_categories: Array.isArray(art.genres) && art.genres.length > 0 ? art.genres : (art.sub_category ? [art.sub_category] : ['Live Music']),
         performing_language: Array.isArray(art.languages) && art.languages.length > 0 ? art.languages.join(', ') : (art.languages || 'Hindi, English'),
         languages: Array.isArray(art.languages) && art.languages.length > 0 ? art.languages : ['Hindi', 'English'],
-        bio: art.bio || `${stageName} is a verified live performer available for bookings across weddings, concerts, and corporate galas.`,
+        bio: sanitizePublicBio(art.bio, cleanName, publicAlias) || `${publicAlias} is a verified live performer available for bookings across weddings, concerts, and corporate galas.`,
         price_min: minPrice,
         price_max: maxPrice,
         price_range: `${minPrice}-${maxPrice}`,
@@ -64,11 +77,23 @@ export async function POST(req: NextRequest) {
         updated_at: new Date().toISOString(),
       };
 
-      const { data: upsertData, error: upsertErr } = await mainClient
+      let { data: upsertData, error: upsertErr } = await mainClient
         .from('artists')
         .upsert([mainPayload])
         .select()
         .single();
+
+      // Pre-018 fallback: if Main DB hasn't added `public_alias` / `slug` columns yet, retry cleanly with anonymized `alias`
+      if (upsertErr && (String(upsertErr.code || '') === '42703' || String(upsertErr.message || '').includes('public_alias') || String(upsertErr.message || '').includes('slug'))) {
+        const { public_alias: _pa, slug: _sl, ...legacyPayload } = mainPayload;
+        const retry = await mainClient
+          .from('artists')
+          .upsert([legacyPayload])
+          .select()
+          .single();
+        upsertData = retry.data;
+        upsertErr = retry.error;
+      }
 
       if (upsertErr) {
         console.warn('Sync to Main DB artists table error:', upsertErr.message);
@@ -100,11 +125,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: true,
         is_live: true,
-        message: `Artist ${stageName} successfully published live to Main Website booking platform!`,
+        public_alias: publicAlias,
+        slug: anonymizedSlug,
+        message: `Artist published live as ${publicAlias} on Magnevents!`,
         artist: upsertData || mainPayload,
       });
     } else {
-      // Take off live from Main DB
       const { error: hideErr } = await mainClient
         .from('artists')
         .update({ is_live: false, updated_at: new Date().toISOString() })
@@ -122,6 +148,6 @@ export async function POST(req: NextRequest) {
     }
   } catch (err: any) {
     console.error('sync-live route error:', err);
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: err?.message || 'Internal Server Error' }, { status: 500 });
   }
 }

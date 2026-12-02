@@ -4,8 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import '@/app/styles/pages/ArtistProfile.css';
-import ArtistAvailabilityModal from '@/app/components/artists/ArtistAvailabilityModal';
-import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
+import { formatArtistDisplayName, getCanonicalArtistSlug, sanitizePublicBio } from '@/app/utils/nameFormatter';
 
 const StarRating = ({ rating }) => {
   return (
@@ -187,7 +186,6 @@ const ExpandableBio = ({ bio }) => {
 
 export default function ArtistProfileClient({ initialArtist, initialVideos = [] }) {
   const [selectedImage, setSelectedImage] = useState(null);
-  const [showAvailabilityModal, setShowAvailabilityModal] = useState(false);
   const artist = initialArtist;
   const videos = initialVideos;
 
@@ -246,7 +244,8 @@ export default function ArtistProfileClient({ initialArtist, initialVideos = [] 
     );
   }
 
-  const name = formatArtistDisplayName(artist.name, artist.stage_name || artist.alias);
+  const name = artist.public_alias || formatArtistDisplayName(artist.alias);
+  const safeBio = sanitizePublicBio(artist.bio);
   const rawCategories = [
     artist.category,
     artist.sub_category,
@@ -293,15 +292,6 @@ export default function ArtistProfileClient({ initialArtist, initialVideos = [] 
     }
   };
 
-  const handleCheckDates = () => {
-    const scheduleEl = document.getElementById('artist-schedule-section');
-    if (scheduleEl) {
-      scheduleEl.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      setShowAvailabilityModal(true);
-    }
-  };
-
   return (
     <main className="artist-profile-wrapper">
       <div className="artist-container">
@@ -333,14 +323,6 @@ export default function ArtistProfileClient({ initialArtist, initialVideos = [] 
               <div className="hero-actions">
                 <button type="button" className="btn-primary-elegant" onClick={() => handleOpenBooking()}>
                   Book Performance
-                </button>
-                <button
-                  type="button"
-                  className="btn-secondary-elegant"
-                  style={{ borderColor: 'rgba(52, 211, 153, 0.5)', color: '#34d399', background: 'rgba(52, 211, 153, 0.08)' }}
-                  onClick={handleCheckDates}
-                >
-                  📅 Check Free Dates
                 </button>
               </div>
             </div>
@@ -451,7 +433,7 @@ export default function ArtistProfileClient({ initialArtist, initialVideos = [] 
             )}
           </div>
 
-          <ExpandableBio bio={artist.bio} />
+          <ExpandableBio bio={safeBio} />
         </section>
 
         {galleryList.length > 0 && (
@@ -541,16 +523,6 @@ export default function ArtistProfileClient({ initialArtist, initialVideos = [] 
           </div>,
           document.body
         )}
-
-      <ArtistAvailabilityModal
-        isOpen={showAvailabilityModal}
-        onClose={() => setShowAvailabilityModal(false)}
-        artist={artist}
-        onSelectDate={(selectedDate) => {
-          setShowAvailabilityModal(false);
-          handleOpenBooking(selectedDate);
-        }}
-      />
     </main>
   );
 }

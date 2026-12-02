@@ -8,6 +8,7 @@ import { artistService } from '../../services/artistService';
 import { supabase } from '../../lib/supabase/client';
 import { compressImageFile } from '../../lib/imageCompressor';
 import { ArtistProfile } from '../../types/artist';
+import { buildPublicAliasBase, slugifyPublicAlias } from '../../lib/utils/publicAliasGenerator';
 import {
   validateStep1,
   validateStep2,
@@ -942,9 +943,9 @@ export default function ArtistOnboardingPage() {
             user_id: user?.id && !user.id.startsWith('local-') && !user.id.startsWith('demo-') ? user.id : null,
             name: formData.name.trim(),
             stage_name: formData.stage_name.trim() || formData.name.trim(),
-            slug: (artist?.slug && !artist.slug.includes('undefined'))
+            slug: (artist?.slug && !artist.slug.includes('undefined') && /-live/.test(artist.slug))
               ? artist.slug
-              : `${(formData.stage_name || formData.name).toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now().toString().slice(-5)}`,
+              : slugifyPublicAlias(buildPublicAliasBase(formData.name), Date.now().toString().slice(-4)),
             email: formData.email.trim() || user?.email || null,
             phone_no: formData.phone_no.trim(),
             category: formData.category,

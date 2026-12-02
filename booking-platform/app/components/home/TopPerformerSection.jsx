@@ -6,7 +6,8 @@ import FadeSection from '@/app/components/common/FadeSection';
 import Stars from '@/app/components/common/Stars';
 import { formatINR } from '@helpers/formatters';
 import { supabase } from '@database/connection/supabase';
-import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
+import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
+import { runSafeArtistQuery, sanitizePublicArtistRow } from '@/app/utils/publicArtistQuery';
 
 // Module-level in-memory cache for instant re-render across navigations
 let cachedArtistOfMonth = null;
@@ -34,25 +35,28 @@ function TopPerformerSection() {
 
     const fetchArtistOfMonth = async () => {
       try {
-        const SAFE_TOP_COLUMNS = 'id, artist_no, name, alias, category, sub_category, sub_categories, city, state, performing_language, rating, successful_bookings, price_min, exclusive_price, cover_image_url, cloudflare_video_url, video_url, artist_images(image_url)';
-        const { data, error } = await supabase
-          .from('artists')
-          .select(SAFE_TOP_COLUMNS)
-          .eq('is_artist_of_month', true)
-          .eq('is_live', true)
-          .limit(1)
-          .single();
+        const { data, error } = await runSafeArtistQuery(supabase, (cols) =>
+          supabase
+            .from('artists')
+            .select(cols)
+            .eq('is_artist_of_month', true)
+            .eq('is_live', true)
+            .limit(1)
+            .single()
+        );
 
         let topArtist = data;
 
         if (error || !data) {
-          const { data: fallbackData } = await supabase
-            .from('artists')
-            .select(SAFE_TOP_COLUMNS)
-            .eq('is_live', true)
-            .limit(1)
-            .single();
-            
+          const { data: fallbackData } = await runSafeArtistQuery(supabase, (cols) =>
+            supabase
+              .from('artists')
+              .select(cols)
+              .eq('is_live', true)
+              .limit(1)
+              .single()
+          );
+
           if (fallbackData) {
             topArtist = fallbackData;
           } else {
@@ -62,26 +66,25 @@ function TopPerformerSection() {
         }
 
         if (topArtist) {
+          const safe = sanitizePublicArtistRow(topArtist);
           let genres = [];
-          if (topArtist.sub_categories && topArtist.sub_categories.length > 0) {
-             genres = topArtist.sub_categories;
-          } else if (topArtist.sub_category) {
-             genres = topArtist.sub_category.split(',').map(g => g.trim().toUpperCase());
+          if (safe.sub_categories && safe.sub_categories.length > 0) {
+             genres = safe.sub_categories;
+          } else if (safe.sub_category) {
+             genres = safe.sub_category.split(',').map(g => g.trim().toUpperCase());
           }
 
-          const rawStageName = topArtist.stage_name || topArtist.alias;
-          const cleanDisplayName = formatArtistDisplayName(topArtist.name, rawStageName);
-
           const parsedArtist = {
-            name: cleanDisplayName,
-            alias: cleanDisplayName,
-            image: topArtist.cover_image_url || topArtist.profile_image_url || topArtist.artist_images?.[0]?.image_url || '/placeholder.png',
+            name: safe.public_alias,
+            public_alias: safe.public_alias,
+            alias: safe.public_alias,
+            image: safe.cover_image_url || safe.artist_images?.[0]?.image_url || '/placeholder.png',
             genres: genres,
-            originalPrice: topArtist.original_price || topArtist.price_max || 0,
-            exclusivePrice: topArtist.exclusive_price || topArtist.price_min || 0,
-            rating: topArtist.rating || 0,
-            bookings: topArtist.successful_bookings || 0,
-            slug: topArtist.slug || cleanDisplayName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
+            originalPrice: safe.original_price || safe.price_max || 0,
+            exclusivePrice: safe.exclusive_price || safe.price_min || 0,
+            rating: safe.rating || 0,
+            bookings: safe.successful_bookings || 0,
+            slug: getCanonicalArtistSlug(safe),
           };
 
           cachedArtistOfMonth = parsedArtist;

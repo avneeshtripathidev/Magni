@@ -1,118 +1,93 @@
-const FORBIDDEN_GENERIC_ALIASES = new Set([
-  'bollywood', 'bollywood night', 'bollywood retro', 'singer', 'solo singer',
-  'live band', 'band', 'dj', 'musician', 'instrumentalist', 'anchor', 'comedian',
-  'dancer', 'magician', 'performer', 'artist', 'live artist', 'rock', 'sufi',
-  'ghazal', 'acoustic', 'unplugged', 'classical', 'retro', 'punjabi', 'western pop',
-  'edm', 'hip-hop', 'commercial', 'hindi', 'english', 'music', 'live music'
+/**
+ * Sanitizes free-text artist bios before public rendering or SEO emission.
+ * Strips phone/WhatsApp numbers, email addresses, @social handles, and external URLs
+ * to prevent disintermediation.
+ */
+export function sanitizePublicBio(rawBio) {
+  if (!rawBio || typeof rawBio !== 'string') return '';
+  return rawBio
+    // Strip URLs and domain links (Instagram, YouTube, Spotify, WhatsApp, personal sites)
+    .replace(/https?:\/\/[^\s)]+/gi, '')
+    .replace(/\b(?:www\.)?(?:instagram\.com|instagr\.am|youtube\.com|youtu\.be|facebook\.com|fb\.com|open\.spotify\.com|wa\.me|t\.me|twitter\.com|x\.com)\/[^\s)]*/gi, '')
+    // Strip social handle labels without full URL (e.g. "Instagram:- dj_chinna_1109", "IG: @foo")
+    .replace(/\b(?:instagram|insta|ig|facebook|fb|youtube|yt|snapchat|snap|twitter|telegram|whatsapp|wa)\s*[:-]+\s*@?[A-Za-z0-9_.-]{2,}/gi, '')
+    // Strip email addresses
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '')
+    // Strip @social handles
+    .replace(/(^|\s)@[A-Za-z0-9_.]{2,}/g, '$1')
+    // Strip phone / WhatsApp numbers (8+ digits with optional +, spaces, dashes, brackets)
+    .replace(/(?:\+?\d[\d\s\-()]{6,}\d)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+const VALID_SHORT_MONOGRAM_RE = /^[A-Z0-9]{2,4}(?:\.?[A-Z0-9])*\s+Live$/i;
+const LEAKING_NAME_TOKENS = new Set([
+  'rohit', 'abhishek', 'vishall', 'karan', 'balaji', 'alfaiz',
+  'vishnu', 'chetan', 'sumantra', 'killerbot', 'rajvi', 'akum',
+  'sumit', 'rufian', 'aishh', 'ustad', 'abhi', 'niil', 'azmi',
+  'sumitprakash', 'alrufian', 'chetanlive',
 ]);
 
 /**
- * Formats and protects artist stage names to prevent client disintermediation / privacy breaches.
- * Ensures that full personal names/surnames are masked to safe single first names or moniker + suffix
- * (e.g. "Vishall Live", "Vishall", "Rajvi") without exposing surnames or surname initials (e.g. no "P." or "Pandey"),
- * while preserving valid single stage names ("Rajvi", "Dhruv"), band names ("Euphonic Band", "The Local Train"),
- * and DJ titles ("DJ Chinna", "DJ Rahul").
- *
- * @param {string} rawName - Legal or personal name of the artist (e.g., "VISHALL PANDEY")
- * @param {string} rawAlias - Stage name or alias (e.g., "Vishall pandey live", "Rajvi", "VIP Live")
- * @returns {string} - Safe display name (e.g., "Vishall Live", "Rajvi", "DJ Chinna")
+ * Generates a deterministic `[3-Letter Monogram] Live` public alias from any string.
  */
-export function formatArtistDisplayName(rawName, rawAlias) {
-  // Reject forbidden generic genre/category terms mistakenly entered as stage names/aliases
-  let safeAlias = rawAlias && rawAlias.trim();
-  if (safeAlias && FORBIDDEN_GENERIC_ALIASES.has(safeAlias.toLowerCase())) {
-    safeAlias = null;
+export function buildMonogramLiveAlias(seedText) {
+  const cleaned = String(seedText || '')
+    .replace(/^(singer|mr|ms|mrs|dr)\.?\s+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const alphaOnly = cleaned.replace(/[^A-Za-z]/g, '').toUpperCase();
+  let code = 'ART';
+  if (alphaOnly.length >= 3) {
+    code = alphaOnly.slice(0, 3);
+  } else if (alphaOnly.length > 0) {
+    code = alphaOnly.padEnd(3, 'X');
   }
-
-  let candidate = safeAlias || (rawName && rawName.trim()) || 'Performer';
-  
-  // Collapse whitespace
-  candidate = candidate.replace(/\s+/g, ' ').trim();
-
-  // If already single word (e.g. "Rajvi", "Akum", "Dhruv", "Abhi")
-  const parts = candidate.split(' ');
-  if (parts.length === 1) {
-    if (parts[0].length <= 4 && parts[0] === parts[0].toUpperCase()) {
-      return parts[0]; // e.g. "AAA", "RDM", "VB", "NIIL"
-    }
-    return parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase();
-  }
-
-  // Check if candidate starts with DJ / MC / RJ
-  const firstLower = parts[0].toLowerCase();
-  if (firstLower === 'dj' || firstLower === 'mc' || firstLower === 'rj') {
-    const prefix = parts[0].toUpperCase();
-    if (parts.length === 2) {
-      const rest = parts[1].length <= 3 ? parts[1].toUpperCase() : parts[1].charAt(0).toUpperCase() + parts[1].slice(1).toLowerCase();
-      return `${prefix} ${rest}`;
-    } else {
-      // E.g. "DJ Rahul Sharma" -> minimize to "DJ Rahul"
-      const first = parts[1].charAt(0).toUpperCase() + parts[1].slice(1).toLowerCase();
-      return `${prefix} ${first}`;
-    }
-  }
-
-  // Preserve established band names: "The ...", "... Band", "... Collective", "... Project", "... Trio", "... Quartet", "... Orchestra", "... Group"
-  const isBand = /^(the\s|.*(band|collective|project|trio|quartet|orchestra|group)$)/i.test(candidate);
-  if (isBand && !candidate.toLowerCase().includes('live')) {
-    return parts.map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-  }
-
-  const suffixes = ['live', 'band', 'unplugged', 'music', 'acoustic', 'official', 'singer', 'session'];
-  const lastLower = parts[parts.length - 1].toLowerCase();
-  const hasSuffix = suffixes.includes(lastLower);
-
-  // Preserve established dotted stage monikers like "M.D. Live", "H24 Live", "Rohit.j Live"
-  // but NOT single initials like "P." or "Vishall P. Live"
-  const isSingleInitial = parts.some(p => /^[A-Za-z]\.?$/.test(p) && p.toLowerCase() !== 'dj' && p.toLowerCase() !== 'mc');
-  if (candidate.includes('.') && !isSingleInitial) {
-    return candidate;
-  }
-
-  // If hasSuffix (e.g. "Vishall pandey live", "Vishall P. Live", "Vishall Live", "Aman Live", "VIP Live")
-  if (hasSuffix) {
-    const firstWord = parts[0];
-    const first = (firstWord.length <= 3 && firstWord === firstWord.toUpperCase()) 
-      ? firstWord 
-      : firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
-    
-    // Find suffix words at the end
-    const suffixWords = parts.slice(1).filter(w => suffixes.includes(w.toLowerCase()));
-    const suffixStr = suffixWords.length > 0 
-      ? suffixWords.map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ')
-      : parts[parts.length - 1].charAt(0).toUpperCase() + parts[parts.length - 1].slice(1).toLowerCase();
-
-    return `${first} ${suffixStr}`;
-  }
-
-  // No suffix, multiple words (e.g. "VISHALL PANDEY", "Vishall P.", "Rajvi Jigneshkumar Prajapati", "Sarvesh Gawas")
-  const firstWord = parts[0];
-  if (firstWord.length <= 4 && firstWord === firstWord.toUpperCase()) {
-    return firstWord;
-  }
-  return firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+  return `${code} Live`;
 }
 
 /**
- * Generates the strictly normalized lowercase kebab-case canonical slug for any artist.
- * Ensures a single deterministic URL format across internal links, sitemaps, and redirects:
- * https://www.magnevents.in/artist/{slug}
- *
- * @param {object} artist - Artist data object with slug, alias, stage_name, name, artist_no
- * @returns {string} - Clean canonical kebab-case slug (e.g. "rdm-live-21", "aaa-live-9")
+ * Enforces that ONLY an anonymized `[XXX] Live` public alias is displayed publicly.
+ * Never returns personal full names, stage handles (`@...`), or raw PII.
+ */
+export function formatArtistDisplayName(publicAliasOrRaw, legacyAlias) {
+  // Handle object passed directly or positional (public_alias / alias)
+  let candidate = '';
+  if (publicAliasOrRaw && typeof publicAliasOrRaw === 'object') {
+    candidate = String(publicAliasOrRaw.public_alias || publicAliasOrRaw.alias || '').trim();
+  } else {
+    // Strictly prefer explicit alias over legacy raw name when two args are supplied
+    candidate = String(legacyAlias || publicAliasOrRaw || '').trim();
+  }
+
+  candidate = candidate.replace(/\s+/g, ' ').trim();
+  if (!candidate) return 'VIP Live';
+
+  if (!candidate.startsWith('@') && VALID_SHORT_MONOGRAM_RE.test(candidate)) {
+    const firstWord = candidate.split(' ')[0];
+    const firstLower = firstWord.toLowerCase();
+    if (!LEAKING_NAME_TOKENS.has(firstLower)) {
+      return `${firstWord.toUpperCase()} Live`;
+    }
+  }
+
+  // Fallback: force any non-monogram or leaked name into clean `[3-Letter] Live`
+  return buildMonogramLiveAlias(candidate.replace(/^@/, ''));
+}
+
+/**
+ * Returns the canonical kebab-case public URL slug strictly from anonymized `slug` / `public_alias`.
+ * Never uses real `name` or unmasked `stage_name`.
  */
 export function getCanonicalArtistSlug(artist) {
   if (!artist || typeof artist !== 'object') return '';
-  const rawCandidate = artist.slug || artist.stage_name || artist.alias || artist.name || '';
-  const rawBase = String(rawCandidate)
+  if (artist.slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(artist.slug).trim())) {
+    return String(artist.slug).trim();
+  }
+  const safeAlias = formatArtistDisplayName(artist.public_alias || artist.alias || artist.name, artist.public_alias || artist.alias);
+  return safeAlias
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)+/g, '');
-  if (!rawBase) return '';
-  const artistNo = artist.artist_no ? String(artist.artist_no) : null;
-  if (artistNo && !rawBase.endsWith(`-${artistNo}`) && rawBase !== artistNo) {
-    return `${rawBase}-${artistNo}`;
-  }
-  return rawBase;
 }
-

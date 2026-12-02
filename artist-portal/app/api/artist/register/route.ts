@@ -8,6 +8,10 @@ import {
   sanitizeArtistForClient,
   writeLocalAccounts,
 } from '../../../../lib/auth/artistDirectAuthServer';
+import {
+  generateUniquePublicAliasInDb,
+  slugifyPublicAlias,
+} from '../../../../lib/utils/publicAliasGenerator';
 
 /**
  * Direct Database Artist Registration — NO confirmation email sent.
@@ -52,14 +56,15 @@ export async function POST(request: NextRequest) {
     }
 
     const passwordHash = hashPassword(password);
+    const supabase = getServerSupabase();
+    const uniqueAlias = await generateUniquePublicAliasInDb(supabase, fullName);
     const newRecord = buildNewArtistRecord({
       fullName,
       email,
       phone,
       passwordHash,
+      publicAlias: uniqueAlias,
     });
-
-    const supabase = getServerSupabase();
     let storedInSupabase = false;
     let savedArtist: Record<string, any> | null = null;
 
@@ -84,11 +89,24 @@ export async function POST(request: NextRequest) {
         }
 
         // Insert directly into Supabase `public.artists` — NO confirmation email sent
-        const { data: inserted, error: insertErr } = await supabase
+        let { data: inserted, error: insertErr } = await supabase
           .from('artists')
           .insert([newRecord])
           .select('*')
           .single();
+
+        // Fallback if Artist Portal table hasn't had migration 018 (`public_alias`) applied yet
+        if (insertErr && String(insertErr.code || '') === '42703') {
+          const { public_alias: _pa, alias: _al, ...legacyRecord } = newRecord;
+          legacyRecord.slug = slugifyPublicAlias(uniqueAlias, Date.now().toString().slice(-4));
+          const retry = await supabase
+            .from('artists')
+            .insert([legacyRecord])
+            .select('*')
+            .single();
+          inserted = retry.data;
+          insertErr = retry.error;
+        }
 
         if (!insertErr && inserted) {
           storedInSupabase = true;

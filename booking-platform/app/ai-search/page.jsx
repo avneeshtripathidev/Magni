@@ -193,7 +193,8 @@ const DEFAULT_TOP_ARTISTS = [
   {
     id: "top-artist-1",
     artist_no: "MAG-001",
-    name: "Aryan Sharma",
+    name: "AAR Live",
+    public_alias: "AAR Live",
     category: "Live Singer",
     subCategory: "Bollywood, Sufi & Acoustic Live Performance",
     city: "Delhi NCR",
@@ -203,12 +204,13 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 85,
     bio: "Versatile Bollywood & Sufi vocalist performing soulful acoustics and upbeat party tracks.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "aryan-sharma"
+    slug: "aar-live"
   },
   {
     id: "top-artist-2",
     artist_no: "MAG-002",
-    name: "Riya Mukherjee",
+    name: "RIY Live",
+    public_alias: "RIY Live",
     category: "Ghazal & Sufi Artist",
     subCategory: "Classical Ghazals, Romantic Melodies & Semi-Classical",
     city: "Bhubaneswar",
@@ -218,12 +220,13 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 62,
     bio: "Soulful Ghazal and Sufi specialist with 10+ years of stage experience.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "riya-mukherjee"
+    slug: "riy-live"
   },
   {
     id: "top-artist-3",
     artist_no: "MAG-003",
-    name: "The Acoustic Collective",
+    name: "ACO Live",
+    public_alias: "ACO Live",
     category: "Live Music Band",
     subCategory: "Retro Bollywood, Pop Rock & Medleys",
     city: "Mumbai",
@@ -233,12 +236,13 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 110,
     bio: "4-piece high energy live band with complete sound and instruments.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "the-acoustic-collective"
+    slug: "aco-live"
   },
   {
     id: "top-artist-4",
     artist_no: "MAG-004",
-    name: "DJ Karan & Percussion",
+    name: "KAR Live",
+    public_alias: "KAR Live",
     category: "Club & Wedding DJ",
     subCategory: "Commercial EDM, Punjabi Dhol & Bollywood Remixes",
     city: "Bangalore",
@@ -248,12 +252,13 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 95,
     bio: "Dynamic DJ with live percussionist for corporate galas and wedding sangeet.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "dj-karan-percussion"
+    slug: "kar-live"
   },
   {
     id: "top-artist-5",
     artist_no: "MAG-005",
-    name: "Kabir & Strings",
+    name: "KAB Live",
+    public_alias: "KAB Live",
     category: "Acoustic Duo",
     subCategory: "Unplugged Bollywood, Indie & English Classics",
     city: "Varanasi",
@@ -263,7 +268,7 @@ const DEFAULT_TOP_ARTISTS = [
     successful_bookings: 48,
     bio: "Intimate acoustic guitar and vocal duo for private parties and cafe gigs.",
     img: "https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp",
-    slug: "kabir-and-strings"
+    slug: "kab-live"
   }
 ];
 
