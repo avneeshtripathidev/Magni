@@ -5,6 +5,20 @@ import { pathToFileURL } from 'url';
 
 // Support running from either root or booking-platform directory
 const cwd = process.cwd();
+for (const envCandidate of [
+  path.join(cwd, '.env.local'),
+  path.join(cwd, '.env'),
+  path.join(cwd, 'booking-platform', '.env.local'),
+  path.join(cwd, 'booking-platform', '.env'),
+]) {
+  if (!fs.existsSync(envCandidate)) continue;
+  for (const line of fs.readFileSync(envCandidate, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && !process.env[m[1]]) {
+      process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '').trim();
+    }
+  }
+}
 const citiesFilePath = fs.existsSync(path.join(cwd, 'app/constants/indianCities1063.js'))
   ? path.join(cwd, 'app/constants/indianCities1063.js')
   : path.join(cwd, 'booking-platform/app/constants/indianCities1063.js');
@@ -197,14 +211,16 @@ async function run() {
   // -------------------------------------------------------------------------
   let shard2ArtistUrls = [];
   try {
-    const supabaseUrl = 'https://ecwaqfsjajeidhslybdi.supabase.co';
-    const anonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVjd2FxZnNqYWplaWRoc2x5YmRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNzg1MjYsImV4cCI6MjA5MTc1NDUyNn0.0gUXo6hBYYwO94u6tsRYU33pfWOJiTHs8oQ5nG519eA';
-    const res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,name,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
-      headers: {
-        'apikey': anonKey,
-        'Authorization': `Bearer ${anonKey}`
-      }
-    });
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+    const res = (supabaseUrl && anonKey)
+      ? await fetch(`${supabaseUrl}/rest/v1/artists?select=id,slug,public_alias,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
+          headers: {
+            'apikey': anonKey,
+            'Authorization': `Bearer ${anonKey}`
+          }
+        })
+      : { ok: false };
 
     if (res.ok) {
       const artists = await res.json();

@@ -95,38 +95,40 @@ export default async function sitemap() {
   // 4. Live Active Artists from Supabase (Strict canonical anonymized slugs - zero PII / UUIDs)
   let liveArtistUrls = [];
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ecwaqfsjajeidhslybdi.supabase.co';
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVjd2FxZnNqYWplaWRoc2x5YmRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxNzg1MjYsImV4cCI6MjA5MTc1NDUyNn0.0gUXo6hBYYwO94u6tsRYU33pfWOJiTHs8oQ5nG519eA';
-    let res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,slug,public_alias,artist_no,is_live,updated_at&is_live=eq.true`, {
-      headers: {
-        'apikey': anonKey,
-        'Authorization': `Bearer ${anonKey}`
-      },
-      next: { revalidate: 86400 }
-    });
-    if (!res.ok) {
-      res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+    if (supabaseUrl && anonKey) {
+      let res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,slug,public_alias,artist_no,is_live,updated_at&is_live=eq.true`, {
         headers: {
           'apikey': anonKey,
           'Authorization': `Bearer ${anonKey}`
         },
         next: { revalidate: 86400 }
       });
-    }
+      if (!res.ok) {
+        res = await fetch(`${supabaseUrl}/rest/v1/artists?select=id,alias,artist_no,is_live,updated_at&is_live=eq.true`, {
+          headers: {
+            'apikey': anonKey,
+            'Authorization': `Bearer ${anonKey}`
+          },
+          next: { revalidate: 86400 }
+        });
+      }
 
-    if (res.ok) {
-      const artists = await res.json();
-      const seen = new Set();
-      for (const artist of artists) {
-        const slug = getCanonicalArtistSlug(artist);
-        if (slug && !seen.has(slug)) {
-          seen.add(slug);
-          liveArtistUrls.push({
-            url: `${baseUrl}/artist/${slug}`,
-            lastModified: artist.updated_at || now,
-            changeFrequency: 'weekly',
-            priority: 0.92,
-          });
+      if (res.ok) {
+        const artists = await res.json();
+        const seen = new Set();
+        for (const artist of artists) {
+          const slug = getCanonicalArtistSlug(artist);
+          if (slug && !seen.has(slug)) {
+            seen.add(slug);
+            liveArtistUrls.push({
+              url: `${baseUrl}/artist/${slug}`,
+              lastModified: artist.updated_at || now,
+              changeFrequency: 'weekly',
+              priority: 0.92,
+            });
+          }
         }
       }
     }

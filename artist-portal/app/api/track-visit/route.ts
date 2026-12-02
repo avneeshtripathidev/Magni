@@ -4,14 +4,15 @@ import { createClient } from '@supabase/supabase-js';
 export const dynamic = 'force-dynamic';
 
 function getSupabaseAdmin() {
-  const url =
-    process.env.MAIN_SUPABASE_URL ||
-    process.env.SUPABASE_URL ||
-    'https://ecwaqfsjajeidhslybdi.supabase.co';
+  const url = process.env.MAIN_SUPABASE_URL || process.env.SUPABASE_URL || '';
   const serviceKey =
     process.env.MAIN_SUPABASE_SERVICE_ROLE_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVjd2FxZnNqYWplaWRoc2x5YmRpIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NjE3ODUyNiwiZXhwIjoyMDkxNzU0NTI2fQ.Pcanl1WQDZgXXXbpKdEqnK5xBQSBqFdWnegdVo9bV9Q';
+    '';
+
+  if (!url || !serviceKey) {
+    throw new Error('Missing MAIN_SUPABASE_URL or MAIN_SUPABASE_SERVICE_ROLE_KEY in environment');
+  }
 
   return createClient(url, serviceKey, { auth: { persistSession: false } });
 }

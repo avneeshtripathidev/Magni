@@ -170,10 +170,18 @@ export default function RootLayout({ children }) {
     <html lang="en-IN" className={inter.variable}>
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
-        <link rel="preconnect" href="https://ecwaqfsjajeidhslybdi.supabase.co" />
-        <link rel="dns-prefetch" href="https://ecwaqfsjajeidhslybdi.supabase.co" />
-        <link rel="preconnect" href="https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev" />
+        {process.env.NEXT_PUBLIC_SUPABASE_URL && (
+          <>
+            <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} />
+            <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_SUPABASE_URL} />
+          </>
+        )}
+        {process.env.NEXT_PUBLIC_R2_PUBLIC_URL && (
+          <>
+            <link rel="preconnect" href={process.env.NEXT_PUBLIC_R2_PUBLIC_URL} crossOrigin="anonymous" />
+            <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_R2_PUBLIC_URL} />
+          </>
+        )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script

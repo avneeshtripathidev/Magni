@@ -9,10 +9,11 @@ import {
 export const dynamic = 'force-dynamic';
 
 function getMainSupabase() {
-  const mainUrl = process.env.MAIN_SUPABASE_URL || 'https://ecwaqfsjajeidhslybdi.supabase.co';
-  const mainKey =
-    process.env.MAIN_SUPABASE_SERVICE_ROLE_KEY ||
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVjd2FxZnNqYWplaWRoc2x5YmRpIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NjE3ODUyNiwiZXhwIjoyMDkxNzU0NTI2fQ.Pcanl1WQDZgXXXbpKdEqnK5xBQSBqFdWnegdVo9bV9Q';
+  const mainUrl = process.env.MAIN_SUPABASE_URL || '';
+  const mainKey = process.env.MAIN_SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!mainUrl || !mainKey) {
+    throw new Error('Missing MAIN_SUPABASE_URL or MAIN_SUPABASE_SERVICE_ROLE_KEY in environment');
+  }
   return createClient(mainUrl, mainKey, { auth: { persistSession: false } });
 }
 
