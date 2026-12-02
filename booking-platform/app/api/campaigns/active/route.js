@@ -4,9 +4,9 @@ import { createClient } from '@supabase/supabase-js';
 export const dynamic = 'force-dynamic';
 
 const CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
-  'Vercel-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-  'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+  'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800',
+  'Vercel-CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
+  'CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800'
 };
 
 let supabaseSingleton = null;

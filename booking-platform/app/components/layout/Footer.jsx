@@ -45,7 +45,7 @@ function FooterLink({ to, children }) {
       </a>
     );
   }
-  return <Link href={to}>{children}</Link>
+  return <Link href={to} prefetch={false}>{children}</Link>
 }
 
 function SocialLink({ href, label, icon, platform }) {
@@ -92,7 +92,7 @@ export default function Footer() {
 
         <section className="lux-footer-grid reveal-child">
           <div className="lux-footer-brand-col">
-            <Link href="/" aria-label="Magnevents Home" className="lux-footer-brand-wrap" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+            <Link href="/" prefetch={false} aria-label="Magnevents Home" className="lux-footer-brand-wrap" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
               <BrandMark size="sm" light={false} hideText={true} />
               <span className="lux-footer-brand-name">Magnevents</span>
             </Link>

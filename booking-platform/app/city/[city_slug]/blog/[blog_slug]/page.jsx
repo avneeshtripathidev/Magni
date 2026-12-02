@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
-import { supabase } from '@database/connection/supabase';
+import { supabasePublic } from '@/app/utils/supabasePublic';
 import Link from 'next/link';
 import SEOLandingHero from '@/app/components/common/SEOLandingHero';
 import SEOArtistsGrid from '@/app/components/common/SEOArtistsGrid';
@@ -11,7 +11,7 @@ import ContactSection from '@/app/components/home/ContactSection';
 import AllCitiesSection from '@/app/components/common/AllCitiesSection';
 import '../../../../seo-pages.css';
 
-export const revalidate = 86400; // Cache at Edge CDN for 24 hours
+export const revalidate = 604800; // Cache at Edge CDN for 7 days (slashes ISR writes)
 
 export function generateStaticParams() {
   return [];
@@ -19,7 +19,7 @@ export function generateStaticParams() {
 
 const getCachedCityBlog = cache(async (decodedBlogSlug, normalizedBlogSlug) => {
   try {
-    const { data } = await supabase
+    const { data } = await supabasePublic
       .from('seo_blogs')
       .select('*, seo_cities(id, slug, name)')
       .or(`slug.eq."${decodedBlogSlug}",slug.eq."${normalizedBlogSlug}"`)
@@ -146,7 +146,7 @@ export default async function CityBlogPage({ params }) {
   let relatedBlogs = [];
   if (blog.city_id || blog.seo_cities?.id) {
     const cityId = blog.city_id || blog.seo_cities?.id;
-    const { data: relData } = await supabase
+    const { data: relData } = await supabasePublic
       .from('seo_blogs')
       .select('title, slug, featured_image_url, created_at')
       .eq('city_id', cityId)

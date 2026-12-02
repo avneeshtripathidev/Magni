@@ -104,46 +104,11 @@ export default function TopOfferAnnouncementStrip() {
   }, [isVisible]);
 
   useEffect(() => {
+    // Passive strip view analytics beacon disabled to preserve Vercel Fluid CPU; conversion clicks remain tracked below.
     if (isVisible && !hasFiredViewRef.current) {
-      try {
-        if (typeof window === 'undefined' || window.innerWidth <= 768) return;
-        hasFiredViewRef.current = true;
-        const ua = window.navigator?.userAgent || '';
-        if (window.navigator?.webdriver || /bot|crawler|spider|headless|puppeteer|playwright|selenium|lighthouse|pagespeed|preview/i.test(ua)) {
-          return;
-        }
-        // Only record offer_strip_view once per session to prevent API CPU storms on multi-page browsing
-        const viewKey = 'magnevents_offer_strip_viewed';
-        if (sessionStorage.getItem(viewKey)) return;
-        sessionStorage.setItem(viewKey, '1');
-
-        const attribution = getGoogleAdsAttribution();
-        fetch('/api/campaigns/event', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            eventName: 'offer_strip_view',
-            campaignId: 'diwali-special',
-            campaignName: 'Diwali Special Gift (DIW100)',
-            sessionId: attribution.session_id,
-            metadata: {
-              couponCode: config.couponCode,
-              discountPercent: config.discountPercent
-            },
-            attribution
-          }),
-          keepalive: true
-        }).catch(() => {});
-
-        if (typeof window.gtag === 'function') {
-          window.gtag('event', 'offer_strip_view', {
-            event_category: 'diwali_campaign',
-            event_label: config.couponCode
-          });
-        }
-      } catch (e) {}
+      hasFiredViewRef.current = true;
     }
-  }, [isVisible, config.couponCode, config.discountPercent]);
+  }, [isVisible]);
 
   const effectiveCoupon = (config.couponCode && config.couponCode !== 'DIW100') ? config.couponCode : 'XMAS15';
 

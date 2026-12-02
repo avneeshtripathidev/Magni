@@ -1,11 +1,7 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import { parseLocationSlug } from '@/app/utils/seoUrlParser';
 
-export const revalidate = 86400; // Cache at Edge CDN for 24 hours
-
-export async function generateStaticParams() {
-  return [];
-}
+export const dynamic = 'force-dynamic'; // Primary redirect runs at Edge in middleware.js (zero ISR writes)
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;
@@ -25,5 +21,5 @@ export default async function EventDiscoveryPage({ params }) {
   const parsed = parseLocationSlug(rawSlug);
 
   // Consolidate to primary canonical landing route
-  redirect(`/${parsed.slug}`);
+  permanentRedirect(`/${parsed.slug}`);
 }

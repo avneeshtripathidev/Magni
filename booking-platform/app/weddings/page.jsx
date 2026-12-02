@@ -1,7 +1,7 @@
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import WeddingsExperience from '@/app/components/weddings/WeddingsExperience';
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
-import { supabase } from '@database/connection/supabase';
+import { supabasePublic } from '@/app/utils/supabasePublic';
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -18,7 +18,7 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-export const revalidate = 3600;
+export const revalidate = 86400; // 24h Edge ISR cache (eliminates hourly ISR writes)
 
 export const metadata = {
   title: 'Royal Indian Wedding Live Singers, Sufi Mehfil & Sangeet Bands | Magnevents',
@@ -73,7 +73,7 @@ const FALLBACK_WEDDING_REELS = [
 export default async function WeddingsPage() {
   const [artistsRes, videosRes] = await Promise.allSettled([
     getTopArtistsForSEO({ category: 'All', limit: 18 }),
-    supabase
+    supabasePublic
       .from('service_videos')
       .select('id, topic, category, artistName, video_url')
       .order('created_at', { ascending: false })

@@ -78,7 +78,7 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
     <>
       <aside className={`lux-mobile-panel ${isOpen ? 'open' : ''} ${isLight ? 'is-light' : 'is-dark'}`}>
         <div className="lux-mobile-panel-head">
-          <Link href="/" onClick={onClose} aria-label="Magnevents Home" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+          <Link href="/" prefetch={false} onClick={onClose} aria-label="Magnevents Home" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
             <BrandMark size="sm" light={false} />
           </Link>
           <button
@@ -128,6 +128,7 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
                     <div className="lux-mobile-submenu">
                       <Link
                         href="/artists"
+                        prefetch={false}
                         onClick={onClose}
                         style={{
                           fontWeight: 'bold',
@@ -141,7 +142,7 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
                         All Categories 📑
                       </Link>
                       {link.children.map(child => (
-                        <Link key={child.path} href={child.path} onClick={onClose}>
+                        <Link key={child.path} href={child.path} prefetch={false} onClick={onClose}>
                           {child.label}
                         </Link>
                       ))}
@@ -156,6 +157,7 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
                 <div>
                   <Link
                     href={link.label === 'Contact Us' ? '#' : link.path}
+                    prefetch={false}
                     className={`lux-mobile-link ${isLinkActive(link.path) ? 'is-active' : ''}`}
                     onClick={(e) => {
                       if (link.label === 'Contact Us') {
@@ -175,6 +177,7 @@ export default function MobilePanel({ isOpen, onClose, isLight, pathname, onOpen
                   <div>
                     <Link
                       href="/ai-search"
+                      prefetch={false}
                       className={`lux-mobile-link ${isLinkActive('/ai-search') ? 'is-active' : ''}`}
                       onClick={onClose}
                       style={{ display: 'flex', alignItems: 'center', gap: '8px' }}

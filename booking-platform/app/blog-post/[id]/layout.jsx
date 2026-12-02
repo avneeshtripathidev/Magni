@@ -1,9 +1,9 @@
 import { cache } from 'react';
-import { supabase } from '@database/connection/supabase';
+import { supabasePublic } from '@/app/utils/supabasePublic';
 import { defaultBlogs } from '../data';
 import { redirect } from 'next/navigation';
 
-export const revalidate = 86400; // Cache blog pages at Edge CDN for 24 hours
+export const revalidate = 604800; // Cache blog pages at Edge CDN for 7 days (slashes ISR writes)
 
 export function generateStaticParams() {
   return [];
@@ -14,12 +14,12 @@ const getCachedBlog = cache(async (normalizedId) => {
   if (staticBlog) return staticBlog;
 
   try {
-    const { data } = await supabase.from('blogs').select('*').eq('slug', normalizedId).single();
+    const { data } = await supabasePublic.from('blogs').select('*').eq('slug', normalizedId).single();
     if (data) return data;
 
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (uuidRegex.test(normalizedId)) {
-      const { data: dataById } = await supabase.from('blogs').select('*').eq('id', normalizedId).single();
+      const { data: dataById } = await supabasePublic.from('blogs').select('*').eq('id', normalizedId).single();
       if (dataById) return dataById;
     }
   } catch (err) {

@@ -1,11 +1,6 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
-export const revalidate = 86400; // Cache at Edge CDN for 24 hours
-
-// Redirects to canonical /[category]-in-[city] on first hit via Edge ISR
-export async function generateStaticParams() {
-  return [];
-}
+export const dynamic = 'force-dynamic'; // Primary redirect runs at Edge in middleware.js (zero ISR writes)
 
 function formatCategory(rawCategory) {
   const cat = (rawCategory || '').toLowerCase();
@@ -40,5 +35,5 @@ export default async function CategoryCityArtistPage({ params }) {
   const targetCat = formatCategory(categoryRaw);
   const targetSlug = `${targetCat}-in-${cityRaw.toLowerCase()}`;
 
-  redirect(`/${targetSlug}`);
+  permanentRedirect(`/${targetSlug}`);
 }

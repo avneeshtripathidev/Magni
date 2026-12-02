@@ -17,12 +17,12 @@ const corsHeaders = {
 
 const getCacheHeaders = {
   ...corsHeaders,
-  'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
-  'Vercel-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-  'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+  'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800',
+  'Vercel-CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
+  'CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800'
 };
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 let memoryCache = { data: null, ts: 0 };
 const MEMORY_TTL_MS = 5 * 60 * 1000;

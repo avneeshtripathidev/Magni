@@ -1,22 +1,26 @@
 import { NextResponse } from 'next/server';
 import { S3Client, ListObjectsV2Command } from '@aws-sdk/client-s3';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400; // 24h cache (eliminates repeated R2 S3 SDK Fluid CPU)
+
+const HERO_CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800',
+  'Vercel-CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
+  'CDN-Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
+};
 
 let memoryCache = {
   data: null,
   cachedAt: 0,
 };
-const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export async function GET() {
   try {
     const now = Date.now();
     if (memoryCache.data && (now - memoryCache.cachedAt < CACHE_TTL_MS)) {
       return NextResponse.json(memoryCache.data, {
-        headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-        },
+        headers: HERO_CACHE_HEADERS,
       });
     }
 
@@ -64,9 +68,7 @@ export async function GET() {
     };
 
     return NextResponse.json(videos, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-      },
+      headers: HERO_CACHE_HEADERS,
     });
   } catch (error) {
     console.error('Error fetching R2 videos:', error);

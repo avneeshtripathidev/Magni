@@ -1,8 +1,20 @@
 import { NextResponse } from 'next/server';
-import { resolveAdKeywordToRoute } from './app/utils/seoUrlParser.js';
+import { resolveAdKeywordToRoute, parseLocationSlug } from './app/utils/seoUrlParser.js';
 
-const BLOCKED_SCRAPER_UA_REGEX = /AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Bytespider|Amazonbot|DataForSeoBot|CCBot|Baiduspider|YandexBot|BLEXBot|Scrapy/i;
-const EXPLOIT_PROBE_REGEX = /(\.php|\.asp|\.aspx|\.jsp|\.cgi|\.env|\.sql|\.bak|\.git|\/wp-admin|\/wp-login|\/wp-content|\/wp-includes|\/xmlrpc|\/phpmyadmin)/i;
+const BLOCKED_SCRAPER_UA_REGEX = /AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Bytespider|Amazonbot|DataForSeoBot|CCBot|Baiduspider|YandexBot|BLEXBot|Scrapy|python-requests|aiohttp|Go-http-client|libwww-perl|curl\/|wget\/|Diffbot|ImagesiftBot|Omgilibot|Timpibot|VelenPublicWebCrawler|Webzio-Extended/i;
+const AI_BULK_CRAWLER_UA_REGEX = /GPTBot|ChatGPT-User|PerplexityBot|ClaudeBot|Claude-Web|anthropic-ai|OAI-SearchBot|meta-externalagent|FacebookBot/i;
+const EXPLOIT_PROBE_REGEX = /(\.php|\.asp|\.aspx|\.jsp|\.cgi|\.env|\.sql|\.bak|\.git|\/wp-admin|\/wp-login|\/wp-content|\/wp-includes|\/xmlrpc|\/phpmyadmin|\/apple-app-site-association|\/ads\.txt|\/security\.txt|\/autodiscover|\/cgi-bin|\/vendor\/|\/_profiler|\/actuator)/i;
+
+function mapLegacyArtistCategory(rawCategory) {
+  const cat = (rawCategory || '').toLowerCase();
+  if (cat.includes('dj')) return 'dj';
+  if (cat.includes('band')) return 'live-band';
+  if (cat.includes('comedian') || cat.includes('standup')) return 'comedian';
+  if (cat.includes('magician')) return 'magician';
+  if (cat.includes('anchor') || cat.includes('emcee')) return 'anchor';
+  if (cat.includes('instrumentalist') || cat.includes('guitarist') || cat.includes('violinist')) return 'musician';
+  return 'singer';
+}
 
 /**
  * Enterprise SEO & Edge Routing Middleware for Magnevents (https://www.magnevents.in)
@@ -29,9 +41,22 @@ export function middleware(request) {
     });
   }
 
-  // 0b. Instant Edge block for aggressive non-search SEO scrapers that ignore robots.txt
+  // 0b. Instant Edge block for aggressive non-search SEO scrapers & headless scripts
   if (userAgent && BLOCKED_SCRAPER_UA_REGEX.test(userAgent)) {
     return new NextResponse('Access Denied', {
+      status: 403,
+      headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'public, max-age=86400' },
+    });
+  }
+
+  // 0b2. Keep core pages open for AI search while blocking bulk programmatic city crawls (prevents massive ISR write spikes)
+  const isProgrammaticLongTail =
+    pathname.includes('-in-') ||
+    pathname.startsWith('/city/') ||
+    pathname.startsWith('/events/') ||
+    (pathname.startsWith('/artists/') && pathname.length > 9);
+  if (isProgrammaticLongTail && userAgent && AI_BULK_CRAWLER_UA_REGEX.test(userAgent)) {
+    return new NextResponse('Programmatic pages restricted for bulk AI crawlers', {
       status: 403,
       headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'public, max-age=86400' },
     });
@@ -160,20 +185,32 @@ export function middleware(request) {
     url.pathname = pathname.replace('/hire-singer-in-', '/singer-in-');
     return NextResponse.redirect(url, 301);
   }
-  if (pathname.startsWith('/artists/singers/')) {
-    const url = cloneUrl();
-    url.pathname = pathname.replace('/artists/singers/', '/singer-in-');
-    return NextResponse.redirect(url, 301);
+  if (pathname.startsWith('/artists/')) {
+    const parts = pathname.slice(9).split('/').filter(Boolean);
+    if (parts.length === 2) {
+      const targetCat = mapLegacyArtistCategory(parts[0]);
+      const targetCity = parts[1].toLowerCase();
+      const url = cloneUrl();
+      url.pathname = `/${targetCat}-in-${targetCity}`;
+      return NextResponse.redirect(url, {
+        status: 301,
+        headers: { 'Cache-Control': 'public, max-age=86400' },
+      });
+    }
   }
-  if (pathname.startsWith('/artists/djs/')) {
-    const url = cloneUrl();
-    url.pathname = pathname.replace('/artists/djs/', '/dj-in-');
-    return NextResponse.redirect(url, 301);
-  }
-  if (pathname.startsWith('/artists/live-bands/')) {
-    const url = cloneUrl();
-    url.pathname = pathname.replace('/artists/live-bands/', '/live-band-in-');
-    return NextResponse.redirect(url, 301);
+  if (pathname.startsWith('/events/')) {
+    const rawEventSlug = pathname.slice(8);
+    if (rawEventSlug && !rawEventSlug.includes('/')) {
+      const parsed = parseLocationSlug(rawEventSlug);
+      if (parsed?.slug) {
+        const url = cloneUrl();
+        url.pathname = `/${parsed.slug}`;
+        return NextResponse.redirect(url, {
+          status: 301,
+          headers: { 'Cache-Control': 'public, max-age=86400' },
+        });
+      }
+    }
   }
 
   // 5. Artist Slug Normalization at Edge: /artist/AAA%20live -> /artist/aaa-live
@@ -235,6 +272,6 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico, sitemaps, robots.txt, assets
      */
-    '/((?!_next/static|_next/image|favicon.ico|sitemaps|robots.txt|icon.png|sw.js).*)',
+    '/((?!_next/static|_next/image|favicon.ico|sitemaps|robots.txt|sitemap.*|.*\\.(?:webp|png|jpg|jpeg|gif|svg|ico|mp4|woff|woff2|css|js|xml|txt|webmanifest|json)$).*)',
   ],
 };

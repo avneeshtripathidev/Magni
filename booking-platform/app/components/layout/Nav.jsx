@@ -83,7 +83,7 @@ export default function Nav() {
         <div className="lux-nav-glow" aria-hidden="true" />
         <div className="lux-nav-inner">
 
-          <Link href="/" className="lux-nav-brand">
+          <Link href="/" prefetch={false} className="lux-nav-brand">
             <BrandMark size="md" light={false} />
           </Link>
 
@@ -95,6 +95,7 @@ export default function Nav() {
                   <div className={`lux-nav-dropdown-wrap ${link.isMega ? 'is-mega' : ''}`}>
                     <Link
                       href={link.path || '#'}
+                      prefetch={false}
                       className={`lux-nav-link ${pathname === link.path ? 'is-active' : ''}`}
                     >
                       {link.label} {link.children && <span className="lux-dropdown-icon">▾</span>}
@@ -104,7 +105,7 @@ export default function Nav() {
                       <div className={`lux-nav-dropdown ${link.isMega ? 'lux-mega-menu' : ''}`}>
                         <div className="lux-dropdown-grid">
                           {link.children.map(child => (
-                            <Link key={child.path} href={child.path} className="lux-nav-dropdown-link">
+                            <Link key={child.path} href={child.path} prefetch={false} className="lux-nav-dropdown-link">
                               <span>{child.label}</span>
                             </Link>
                           ))}
@@ -117,6 +118,7 @@ export default function Nav() {
                   {isArtists && (
                     <Link
                       href="/ai-search"
+                      prefetch={false}
                       className={`lux-nav-ai-btn ${pathname === '/ai-search' ? 'is-active' : ''}`}
                       aria-label="Open Full AI Search Page"
                     >

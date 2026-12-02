@@ -546,7 +546,7 @@ export default function WeddingsExperience({ initialArtists = [], stageReels = [
             </div>
 
             <div className="wed-ribbon-actions">
-              <Link href="/ai-search" className="wed-gold-outline-pill">
+              <Link href="/ai-search" prefetch={false} className="wed-gold-outline-pill">
                 <Sparkles size={13} aria-hidden="true" />
                 <span>AI Artist Match</span>
               </Link>

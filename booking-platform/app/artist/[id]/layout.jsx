@@ -2,8 +2,8 @@ import { getCachedArtistProfile } from '@/app/utils/artistProfileData';
 import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import { permanentRedirect, notFound } from 'next/navigation';
 
-// Cache artist profiles via Edge ISR for 1 hour - avoids repeated DB lookups & runtime static-to-dynamic crashes
-export const revalidate = 3600;
+// Cache artist profiles via Edge ISR for 24 hours - avoids hourly ISR write churn & DB hits
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   return [];

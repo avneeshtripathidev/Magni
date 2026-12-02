@@ -16,7 +16,7 @@ export const supabasePublic = createClient(supabaseUrl, supabaseAnonKey, {
     fetch: (url, options = {}) => {
       return fetch(url, {
         ...options,
-        next: { revalidate: 3600 },
+        next: { revalidate: 86400 },
       });
     },
   },

@@ -15,6 +15,7 @@ function Tab({ path, icon, label, isActive, isHighlight = false, badgeText = nul
   return (
     <Link
       href={path}
+      prefetch={false}
       onClick={handleClick}
       className={`bnav-tab ${isActive ? 'is-active' : ''} ${isHighlight ? 'is-ai' : ''}`}
       aria-label={label}

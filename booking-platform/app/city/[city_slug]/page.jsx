@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { redirect, notFound } from 'next/navigation';
-import { supabase } from '@database/connection/supabase';
+import { supabasePublic } from '@/app/utils/supabasePublic';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import SEOArtistsGrid from '@/app/components/common/SEOArtistsGrid';
@@ -12,7 +12,7 @@ import '../../seo-pages.css';
 
 const getCachedSeoCity = cache(async (normalizedCitySlug) => {
   try {
-    const { data } = await supabase
+    const { data } = await supabasePublic
       .from('seo_cities')
       .select('*')
       .eq('slug', normalizedCitySlug)
@@ -69,17 +69,26 @@ function slugToName(slug) {
     .join(' ');
 }
 
-export const revalidate = 86400; // Cache at Edge CDN for 24 hours
+export const revalidate = 604800; // Cache flagship city hubs at Edge CDN for 7 days (slashes ISR writes)
 
-// Prerender top flagship cities at build time; remaining cities render cleanly via 24h Edge ISR
+// Prerender top flagship cities at build time; remaining cities render cleanly via 7-day Edge ISR
 export async function generateStaticParams() {
   return [
     { city_slug: 'delhi' },
     { city_slug: 'mumbai' },
     { city_slug: 'bangalore' },
+    { city_slug: 'bengaluru' },
     { city_slug: 'gurgaon' },
+    { city_slug: 'noida' },
     { city_slug: 'jaipur' },
     { city_slug: 'hyderabad' },
+    { city_slug: 'pune' },
+    { city_slug: 'lucknow' },
+    { city_slug: 'chandigarh' },
+    { city_slug: 'kolkata' },
+    { city_slug: 'ahmedabad' },
+    { city_slug: 'goa' },
+    { city_slug: 'chennai' },
   ];
 }
 
@@ -171,7 +180,7 @@ export default async function CityLandingPage({ params }) {
   // 2. Fetch SEO Blogs & Fallback Top Artists for this city in parallel
   const [blogsResult, topArtists] = await Promise.all([
     city.id
-      ? supabase
+      ? supabasePublic
           .from('seo_blogs')
           .select('title, slug, created_at, featured_image_url')
           .eq('city_id', city.id)

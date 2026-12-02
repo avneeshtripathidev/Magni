@@ -30,9 +30,11 @@ export default function Tracker() {
       return;
     }
 
-    // Skip automated headless crawlers, bots, synthetic monitors, and test runners
+    // Skip automated headless crawlers, bots, synthetic monitors, and empty UAs
     const ua = window.navigator?.userAgent || '';
     if (
+      !ua ||
+      ua.length < 20 ||
       window.navigator?.webdriver ||
       /bot|crawler|spider|slurp|headless|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|curl|wget|python|ahrefs|semrush|mj12|bytespider|petalbot|gptbot|claudebot|bingbot|googlebot|yandex|applebot|facebookexternalhit|twitterbot|whatsapp|preview|prerender/i.test(ua)
     ) {
@@ -65,12 +67,12 @@ export default function Tracker() {
 
     const currentFullPath = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : '');
 
-    // Deduplicate identical path views within 60s to prevent duplicate analytics pings
+    // Deduplicate identical path views within 5 minutes (300s) to minimize Node Serverless CPU invocations
     try {
       const lastPingRaw = sessionStorage.getItem('magnevents_last_analytics_ping');
       if (lastPingRaw) {
         const lastPing = JSON.parse(lastPingRaw);
-        if (lastPing.path === currentFullPath && (Date.now() - lastPing.ts < 60000)) {
+        if (lastPing.path === currentFullPath && (Date.now() - lastPing.ts < 300000)) {
           return;
         }
       }
