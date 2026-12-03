@@ -35,6 +35,7 @@ import {
   User,
   PencilLine,
   Activity,
+  Cloud,
 } from 'lucide-react';
 import useEmblaCarousel from 'embla-carousel-react';
 import { CreateArtistModal } from '@/components/artists/CreateArtistModal';
@@ -106,6 +107,7 @@ export default function DashboardOverview() {
   const [recentArtists, setRecentArtists] = useState<any[]>([]);
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
   const [dailyTrafficOverview, setDailyTrafficOverview] = useState<any[]>([]);
+  const [cloudwatchData, setCloudwatchData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [currentUserData, setCurrentUserData] = useState<{ id: string, canViewAll: boolean } | null>(null);
   const [spotlightArtists, setSpotlightArtists] = useState<any[]>([]);
@@ -301,6 +303,11 @@ export default function DashboardOverview() {
       } catch (e) {
         // Non-blocking
       }
+
+      fetch('/api/admin/cloudwatch', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((cw) => { if (cw) setCloudwatchData(cw); })
+        .catch(() => {});
 
       // Store in memory cache
       setDashboardCache({
@@ -867,6 +874,101 @@ export default function DashboardOverview() {
           )}
         </div>
       </div>
+
+      {/* AWS CloudWatch Infrastructure Summary (Super Admin) */}
+      {userRole === 'super_admin' && (
+        <div className="luxe-card p-6 border-white/40">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className={cn(
+                "w-10 h-10 rounded-xl flex items-center justify-center",
+                (cloudwatchData?.snapshot?.alarmSummary?.alarm || 0) > 0
+                  ? "bg-rose-50 text-rose-600"
+                  : "bg-emerald-50 text-emerald-600"
+              )}>
+                <Cloud size={20} strokeWidth={2.5} />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-black text-slate-900 text-lg">AWS CloudWatch &amp; Server Health</h3>
+                  {cloudwatchData?.snapshot?.alarmSummary && (
+                    <span className={cn(
+                      "px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border",
+                      cloudwatchData.snapshot.alarmSummary.alarm > 0
+                        ? "bg-rose-50 text-rose-700 border-rose-200"
+                        : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    )}>
+                      {cloudwatchData.snapshot.alarmSummary.alarm > 0
+                        ? `${cloudwatchData.snapshot.alarmSummary.alarm} Alarm`
+                        : `${cloudwatchData.snapshot.alarmSummary.ok}/${cloudwatchData.snapshot.alarmSummary.total} Alarms OK`}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  EC2 t4g.micro ({cloudwatchData?.snapshot?.region || 'ap-southeast-2'}) · Live Alarms, CPU/RAM &amp; 30/hr Rate Guard
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/dashboard/cloudwatch"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition shadow-sm self-start sm:self-auto"
+            >
+              <span>Open CloudWatch Panel</span>
+              <ChevronRight size={14} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Link href="/dashboard/cloudwatch" className="p-3.5 rounded-xl border bg-white border-slate-100 hover:border-slate-300 hover:shadow-sm transition-all block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">CPU &amp; Credits</span>
+              <div className="flex items-baseline gap-1.5 mt-1">
+                <span className="text-xl font-black text-slate-900">
+                  {cloudwatchData?.snapshot?.current?.cpuPct != null ? `${cloudwatchData.snapshot.current.cpuPct}%` : '—'}
+                </span>
+                <span className="text-[11px] text-slate-400 font-semibold">
+                  {cloudwatchData?.snapshot?.current?.cpuCredits != null ? `${cloudwatchData.snapshot.current.cpuCredits} cr` : ''}
+                </span>
+              </div>
+            </Link>
+
+            <Link href="/dashboard/cloudwatch" className="p-3.5 rounded-xl border bg-white border-slate-100 hover:border-slate-300 hover:shadow-sm transition-all block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">RAM &amp; Disk</span>
+              <div className="flex items-baseline gap-1.5 mt-1">
+                <span className="text-xl font-black text-slate-900">
+                  {cloudwatchData?.snapshot?.current?.memPct != null ? `${cloudwatchData.snapshot.current.memPct}%` : '—'}
+                </span>
+                <span className="text-[11px] text-slate-400 font-semibold">
+                  Disk {cloudwatchData?.snapshot?.resources?.disk?.usedPct ?? '—'}%
+                </span>
+              </div>
+            </Link>
+
+            <Link href="/dashboard/cloudwatch" className="p-3.5 rounded-xl border bg-white border-slate-100 hover:border-slate-300 hover:shadow-sm transition-all block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">24h 429 / 5xx</span>
+              <div className="flex items-baseline gap-1.5 mt-1">
+                <span className="text-xl font-black text-slate-900">
+                  {cloudwatchData?.snapshot?.traffic24h ? `${cloudwatchData.snapshot.traffic24h.s429}` : '—'}
+                </span>
+                <span className="text-[11px] text-slate-400 font-semibold">
+                  blocked · {cloudwatchData?.snapshot?.traffic24h?.s5xx ?? 0} 5xx
+                </span>
+              </div>
+            </Link>
+
+            <Link href="/dashboard/cloudwatch" className="p-3.5 rounded-xl border bg-emerald-50/40 border-emerald-200/70 hover:border-emerald-300 hover:shadow-sm transition-all block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Origin Live</span>
+              <div className="flex items-baseline gap-1.5 mt-1">
+                <span className="text-xl font-black text-slate-900">
+                  {cloudwatchData?.originProbe ? (cloudwatchData.originProbe.ok ? `${cloudwatchData.originProbe.latencyMs}ms` : 'Down') : '—'}
+                </span>
+                <span className="text-[11px] text-emerald-700 font-semibold">
+                  SSL {cloudwatchData?.snapshot?.current?.sslDaysLeft ?? '—'}d
+                </span>
+              </div>
+            </Link>
+          </div>
+        </div>
+      )}
 
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-2">

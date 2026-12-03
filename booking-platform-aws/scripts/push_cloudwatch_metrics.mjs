@@ -35,6 +35,7 @@ export function buildSigV4Headers({
   credentials,
   targetHeader = null,
   contentType = 'application/x-www-form-urlencoded; charset=utf-8',
+  includeContentSha256 = false,
   now = new Date(),
 }) {
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
@@ -46,6 +47,9 @@ export function buildSigV4Headers({
     host,
     'x-amz-date': amzDate,
   };
+  if (includeContentSha256 || service === 's3') {
+    headerMap['x-amz-content-sha256'] = payloadHash;
+  }
   if (credentials.Token) {
     headerMap['x-amz-security-token'] = credentials.Token;
   }
@@ -87,6 +91,7 @@ export function buildSigV4Headers({
     'X-Amz-Date': amzDate,
     Authorization: auth,
   };
+  if (includeContentSha256 || service === 's3') outHeaders['x-amz-content-sha256'] = payloadHash;
   if (credentials.Token) outHeaders['X-Amz-Security-Token'] = credentials.Token;
   if (targetHeader) outHeaders['X-Amz-Target'] = targetHeader;
   return outHeaders;
@@ -286,6 +291,369 @@ async function pushErrorLogs({ credentials, instanceId }) {
   return { pushed: logEvents.length };
 }
 
+function decodeXmlEntities(text = '') {
+  return String(text)
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function extractXmlTag(block, tag) {
+  const m = block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
+  return m ? decodeXmlEntities(m[1].trim()) : '';
+}
+
+function extractTopLevelMembers(sectionXml) {
+  const members = [];
+  const tokenRe = /<(\/?)member>/g;
+  let depth = 0;
+  let startIdx = -1;
+  let match;
+  while ((match = tokenRe.exec(sectionXml)) !== null) {
+    const isClose = match[1] === '/';
+    if (!isClose) {
+      if (depth === 0) startIdx = match.index + match[0].length;
+      depth += 1;
+    } else {
+      depth -= 1;
+      if (depth === 0 && startIdx !== -1) {
+        members.push(sectionXml.slice(startIdx, match.index));
+        startIdx = -1;
+      }
+    }
+  }
+  return members;
+}
+
+export function parseDescribeAlarmsXml(xml = '') {
+  const sectionMatch = String(xml).match(/<MetricAlarms>([\s\S]*?)<\/MetricAlarms>/);
+  if (!sectionMatch) return [];
+  return extractTopLevelMembers(sectionMatch[1]).map((block) => ({
+    name: extractXmlTag(block, 'AlarmName'),
+    description: extractXmlTag(block, 'AlarmDescription'),
+    state: extractXmlTag(block, 'StateValue') || 'INSUFFICIENT_DATA',
+    reason: extractXmlTag(block, 'StateReason'),
+    updatedAt: extractXmlTag(block, 'StateUpdatedTimestamp'),
+    metricName: extractXmlTag(block, 'MetricName'),
+    namespace: extractXmlTag(block, 'Namespace'),
+    threshold: Number(extractXmlTag(block, 'Threshold') || 0),
+    comparisonOperator: extractXmlTag(block, 'ComparisonOperator'),
+  }));
+}
+
+export function parseGetMetricStatisticsXml(xml = '') {
+  const sectionMatch = String(xml).match(/<Datapoints>([\s\S]*?)<\/Datapoints>/);
+  if (!sectionMatch) return [];
+  return extractTopLevelMembers(sectionMatch[1])
+    .map((block) => ({
+      timestamp: extractXmlTag(block, 'Timestamp'),
+      average: extractXmlTag(block, 'Average') ? Number(extractXmlTag(block, 'Average')) : null,
+      maximum: extractXmlTag(block, 'Maximum') ? Number(extractXmlTag(block, 'Maximum')) : null,
+      minimum: extractXmlTag(block, 'Minimum') ? Number(extractXmlTag(block, 'Minimum')) : null,
+      sum: extractXmlTag(block, 'Sum') ? Number(extractXmlTag(block, 'Sum')) : null,
+      unit: extractXmlTag(block, 'Unit'),
+    }))
+    .filter((d) => Boolean(d.timestamp))
+    .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+}
+
+async function queryCloudWatchApi({ credentials, paramsObj }) {
+  const cwHost = `monitoring.${AWS_REGION}.amazonaws.com`;
+  const params = new URLSearchParams(paramsObj);
+  const body = params.toString();
+  const headers = buildSigV4Headers({
+    method: 'POST',
+    host: cwHost,
+    service: 'monitoring',
+    region: AWS_REGION,
+    body,
+    credentials,
+  });
+  const res = await fetch(`https://${cwHost}/`, {
+    method: 'POST',
+    headers,
+    body,
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`CloudWatch API HTTP ${res.status}`);
+  return res.text();
+}
+
+async function fetchMetricSeries({ credentials, namespace, metricName, instanceId, stat = 'Average', hours = 6 }) {
+  const end = new Date();
+  const start = new Date(end.getTime() - hours * 3600 * 1000);
+  const xml = await queryCloudWatchApi({
+    credentials,
+    paramsObj: {
+      Action: 'GetMetricStatistics',
+      Version: '2010-08-01',
+      Namespace: namespace,
+      MetricName: metricName,
+      'Dimensions.member.1.Name': 'InstanceId',
+      'Dimensions.member.1.Value': instanceId,
+      StartTime: start.toISOString(),
+      EndTime: end.toISOString(),
+      Period: '300',
+      'Statistics.member.1': stat,
+    },
+  });
+  const key = stat.toLowerCase();
+  return parseGetMetricStatisticsXml(xml).map((pt) => ({
+    ts: pt.timestamp,
+    value: pt[key] ?? pt.average ?? pt.maximum ?? pt.minimum ?? pt.sum ?? 0,
+  }));
+}
+
+function collectTrafficAndContainers() {
+  const run = (cmd) => {
+    try {
+      return execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    } catch {
+      return '';
+    }
+  };
+
+  const containers = run("docker stats --no-stream --format '{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}|{{.NetIO}}'")
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((line) => {
+      const [name, cpuPct, memUsage, memPct, netIo] = line.split('|');
+      return {
+        name,
+        cpuPct,
+        memUsage,
+        memPct,
+        netIo,
+        health: run(`docker inspect -f '{{.State.Health.Status}}' ${name}`) || 'unknown',
+      };
+    });
+
+  const memParts = run("free -m | awk '/Mem:/ {print $2,$3,$7}'").split(/\s+/);
+  const swapParts = run("free -m | awk '/Swap:/ {print $2,$3,$4}'").split(/\s+/);
+  const diskParts = run("df -h / | awk 'NR==2 {print $2,$3,$4,$5}'").split(/\s+/);
+
+  const traffic24h = { total: 0, s2xx: 0, s3xx: 0, s404: 0, s429: 0, s5xx: 0 };
+  const rateLimitIps = new Map();
+  if (fs.existsSync(AUDIT_LOG_PATH)) {
+    const cutoffSec = Date.now() / 1000 - 24 * 3600;
+    const lines = fs.readFileSync(AUDIT_LOG_PATH, 'utf8').split(/\r?\n/).slice(-35000);
+    for (const line of lines) {
+      if (!line.includes('|')) continue;
+      const parts = line.split('|');
+      const ip = (parts[0] || '').trim();
+      const status = Number(parts[1] || 0);
+      const ts = Number(parts[5] || 0);
+      if (ts && ts < cutoffSec) continue;
+      traffic24h.total += 1;
+      if (status >= 200 && status < 300) traffic24h.s2xx += 1;
+      else if (status >= 300 && status < 400) traffic24h.s3xx += 1;
+      else if (status === 404) traffic24h.s404 += 1;
+      else if (status === 429) {
+        traffic24h.s429 += 1;
+        if (ip) rateLimitIps.set(ip, (rateLimitIps.get(ip) || 0) + 1);
+      } else if (status >= 500) traffic24h.s5xx += 1;
+    }
+  }
+
+  const topRateLimitedIps = [...rateLimitIps.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([ip, hits]) => ({ ip, hits }));
+
+  const recentErrors = fs.existsSync(ERROR_LOG_PATH)
+    ? fs
+        .readFileSync(ERROR_LOG_PATH, 'utf8')
+        .split(/\r?\n/)
+        .filter((l) => /\[(error|crit|alert|emerg|warn)\]/i.test(l))
+        .slice(-20)
+        .reverse()
+    : [];
+
+  return {
+    uptimeSeconds: Math.round(os.uptime()),
+    memoryMb: {
+      total: Number(memParts[0] || 0),
+      used: Number(memParts[1] || 0),
+      available: Number(memParts[2] || 0),
+    },
+    swapMb: {
+      total: Number(swapParts[0] || 0),
+      used: Number(swapParts[1] || 0),
+      free: Number(swapParts[2] || 0),
+    },
+    disk: {
+      size: diskParts[0] || '29G',
+      used: diskParts[1] || '0',
+      avail: diskParts[2] || '0',
+      usedPct: Number(String(diskParts[3] || '0').replace('%', '')) || 0,
+    },
+    containers,
+    traffic24h,
+    topRateLimitedIps,
+    recentLocalErrors: recentErrors,
+  };
+}
+
+async function fetchRecentCloudWatchLogs({ credentials, instanceId }) {
+  try {
+    const logsHost = `logs.${AWS_REGION}.amazonaws.com`;
+    const body = JSON.stringify({
+      logGroupName: LOG_GROUP,
+      logStreamName: `${instanceId}-nginx-errors`,
+      limit: 25,
+      startFromHead: false,
+    });
+    const headers = buildSigV4Headers({
+      method: 'POST',
+      host: logsHost,
+      service: 'logs',
+      region: AWS_REGION,
+      body,
+      credentials,
+      targetHeader: 'Logs_20140328.GetLogEvents',
+      contentType: 'application/x-amz-json-1.1',
+    });
+    const res = await fetch(`https://${logsHost}/`, {
+      method: 'POST',
+      headers,
+      body,
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data.events || [])
+      .map((e) => ({ ts: new Date(e.timestamp).toISOString(), message: e.message }))
+      .reverse();
+  } catch {
+    return [];
+  }
+}
+
+async function uploadSnapshotToR2(snapshot) {
+  const endpoint = process.env.R2_S3_ENDPOINT;
+  const bucket = process.env.R2_BUCKET_NAME;
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+  if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) {
+    return { uploaded: false, reason: 'R2 credentials not set' };
+  }
+
+  const cleanEndpoint = String(endpoint).replace(/\/+$/, '');
+  const urlObj = new URL(`${cleanEndpoint}/${bucket}/telemetry/ec2-cloudwatch-snapshot.json`);
+  const body = JSON.stringify(snapshot);
+  const headers = buildSigV4Headers({
+    method: 'PUT',
+    host: urlObj.host,
+    path: urlObj.pathname,
+    service: 's3',
+    region: 'auto',
+    body,
+    credentials: { AccessKeyId: accessKeyId, SecretAccessKey: secretAccessKey },
+    contentType: 'application/json',
+    includeContentSha256: true,
+  });
+
+  const res = await fetch(urlObj.toString(), {
+    method: 'PUT',
+    headers,
+    body,
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`R2 snapshot upload failed HTTP ${res.status}: ${errText.slice(0, 160)}`);
+  }
+  return { uploaded: true, key: 'telemetry/ec2-cloudwatch-snapshot.json', bytes: body.length };
+}
+
+async function buildAndPublishSnapshot({ credentials, instanceId, telemetry }) {
+  const [
+    alarmsXml,
+    cpuSeries,
+    creditsSeries,
+    memSeries,
+    diskSeries,
+    netOutSeries,
+    rateLimitSeries,
+    err5xxSeries,
+    cwLogs,
+  ] = await Promise.all([
+    queryCloudWatchApi({
+      credentials,
+      paramsObj: { Action: 'DescribeAlarms', Version: '2010-08-01', MaxRecords: '50' },
+    }).catch(() => ''),
+    fetchMetricSeries({ credentials, namespace: 'AWS/EC2', metricName: 'CPUUtilization', instanceId, stat: 'Average', hours: 6 }).catch(() => []),
+    fetchMetricSeries({ credentials, namespace: 'AWS/EC2', metricName: 'CPUCreditBalance', instanceId, stat: 'Average', hours: 6 }).catch(() => []),
+    fetchMetricSeries({ credentials, namespace: NAMESPACE, metricName: 'MemoryUsedPct', instanceId, stat: 'Average', hours: 6 }).catch(() => []),
+    fetchMetricSeries({ credentials, namespace: NAMESPACE, metricName: 'DiskUsedPct', instanceId, stat: 'Maximum', hours: 6 }).catch(() => []),
+    fetchMetricSeries({ credentials, namespace: 'AWS/EC2', metricName: 'NetworkOut', instanceId, stat: 'Sum', hours: 6 }).catch(() => []),
+    fetchMetricSeries({ credentials, namespace: NAMESPACE, metricName: 'RateLimit429Count', instanceId, stat: 'Maximum', hours: 6 }).catch(() => []),
+    fetchMetricSeries({ credentials, namespace: NAMESPACE, metricName: 'Http5xxCount', instanceId, stat: 'Maximum', hours: 6 }).catch(() => []),
+    fetchRecentCloudWatchLogs({ credentials, instanceId }),
+  ]);
+
+  const alarms = parseDescribeAlarmsXml(alarmsXml);
+  const hostDetails = collectTrafficAndContainers();
+  const okCount = alarms.filter((a) => a.state === 'OK').length;
+  const alarmCount = alarms.filter((a) => a.state === 'ALARM').length;
+
+  const snapshot = {
+    schemaVersion: 1,
+    generatedAt: new Date().toISOString(),
+    region: AWS_REGION,
+    instance: {
+      instanceId,
+      instanceType: 't4g.micro',
+      architecture: 'ARM64 (Graviton2)',
+      publicIp: '54.66.238.47',
+      domain: 'www.magnevents.in',
+      ebsVolume: 'vol-0ddc035002ec7201f (30 GiB gp3)',
+      uptimeSeconds: hostDetails.uptimeSeconds,
+      estimatedMonthlyUsd: 14.27,
+    },
+    current: {
+      ...telemetry,
+      cpuPct: cpuSeries.length ? Number(cpuSeries[cpuSeries.length - 1].value.toFixed(2)) : null,
+      cpuCredits: creditsSeries.length ? Number(creditsSeries[creditsSeries.length - 1].value.toFixed(2)) : null,
+      rateLimitMaxPerHour: Number(process.env.IP_RATE_LIMIT_MAX_PER_HOUR || 30),
+    },
+    resources: {
+      memoryMb: hostDetails.memoryMb,
+      swapMb: hostDetails.swapMb,
+      disk: hostDetails.disk,
+      containers: hostDetails.containers,
+    },
+    alarmSummary: {
+      total: alarms.length,
+      ok: okCount,
+      alarm: alarmCount,
+      insufficientData: alarms.length - okCount - alarmCount,
+    },
+    alarms,
+    series: {
+      cpuPct: cpuSeries.slice(-48),
+      cpuCredits: creditsSeries.slice(-48),
+      memoryUsedPct: memSeries.slice(-48),
+      diskUsedPct: diskSeries.slice(-48),
+      networkOutMb: netOutSeries.slice(-48).map((p) => ({ ts: p.ts, value: Number((p.value / (1024 * 1024)).toFixed(2)) })),
+      rateLimit429Count: rateLimitSeries.slice(-48),
+      http5xxCount: err5xxSeries.slice(-48),
+    },
+    traffic24h: hostDetails.traffic24h,
+    topRateLimitedIps: hostDetails.topRateLimitedIps,
+    cloudwatchLogs: cwLogs.length ? cwLogs : hostDetails.recentLocalErrors.map((message) => ({ ts: null, message })),
+  };
+
+  try {
+    fs.writeFileSync('/tmp/magnevents-cloudwatch-snapshot.json', JSON.stringify(snapshot));
+  } catch {}
+
+  const r2Result = await uploadSnapshotToR2(snapshot).catch((err) => ({ uploaded: false, error: err.message }));
+  return { r2Result, alarmSummary: snapshot.alarmSummary };
+}
+
 async function main() {
   const { instanceId, credentials } = await fetchImdsCredentials();
   const telemetry = collectHostTelemetry();
@@ -318,8 +686,9 @@ async function main() {
   }
 
   const logResult = await pushErrorLogs({ credentials, instanceId });
+  const snapshotResult = await buildAndPublishSnapshot({ credentials, instanceId, telemetry });
   if (!process.argv.includes('--quiet')) {
-    console.log(JSON.stringify({ ok: true, instanceId, namespace: NAMESPACE, telemetry, logsPushed: logResult.pushed }));
+    console.log(JSON.stringify({ ok: true, instanceId, namespace: NAMESPACE, telemetry, logsPushed: logResult.pushed, snapshot: snapshotResult }));
   }
 }
 

@@ -34,7 +34,7 @@ AWS_CMD=(aws --profile "${AWS_PROFILE_NAME}" --region "${REGION}")
 
 echo "[1/5] Ensuring IAM Role & Instance Profile (${ROLE_NAME})..."
 TRUST_DOC='{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ec2.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
-POLICY_DOC="{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"cloudwatch:PutMetricData\"],\"Resource\":\"*\",\"Condition\":{\"StringEquals\":{\"cloudwatch:namespace\":\"${NAMESPACE}\"}}},{\"Effect\":\"Allow\",\"Action\":[\"logs:CreateLogGroup\",\"logs:CreateLogStream\",\"logs:PutLogEvents\",\"logs:DescribeLogStreams\"],\"Resource\":\"arn:aws:logs:${REGION}:*:log-group:${LOG_GROUP}*\"}]}"
+POLICY_DOC="{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"cloudwatch:PutMetricData\"],\"Resource\":\"*\",\"Condition\":{\"StringEquals\":{\"cloudwatch:namespace\":\"${NAMESPACE}\"}}},{\"Effect\":\"Allow\",\"Action\":[\"cloudwatch:DescribeAlarms\",\"cloudwatch:GetMetricStatistics\",\"cloudwatch:GetMetricData\",\"cloudwatch:ListMetrics\",\"ec2:DescribeInstances\",\"ec2:DescribeVolumes\"],\"Resource\":\"*\"},{\"Effect\":\"Allow\",\"Action\":[\"logs:CreateLogGroup\",\"logs:CreateLogStream\",\"logs:PutLogEvents\",\"logs:DescribeLogStreams\",\"logs:GetLogEvents\",\"logs:FilterLogEvents\"],\"Resource\":\"arn:aws:logs:${REGION}:*:log-group:${LOG_GROUP}*\"}]}"
 
 if ! "${AWS_CMD[@]}" iam get-role --role-name "${ROLE_NAME}" >/dev/null 2>&1; then
   "${AWS_CMD[@]}" iam create-role --role-name "${ROLE_NAME}" --assume-role-policy-document "${TRUST_DOC}" >/dev/null

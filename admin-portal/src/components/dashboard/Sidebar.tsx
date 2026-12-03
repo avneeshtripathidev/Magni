@@ -26,7 +26,8 @@ import {
   Globe,
   FileText,
   Target,
-  Sparkles
+  Sparkles,
+  Cloud
 } from 'lucide-react';
 
 export const navSections = [
@@ -84,6 +85,7 @@ export const navSections = [
     title: 'System Administration',
     items: [
       { name: 'Admins', href: '/dashboard/admins', icon: ShieldAlert },
+      { name: 'AWS CloudWatch', href: '/dashboard/cloudwatch', icon: Cloud },
       {
         name: 'Developer Options',
         icon: Terminal,
@@ -254,7 +256,7 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
       <nav className="px-3 space-y-6 flex-1 pt-2 pb-6">
         {navSections.map((section, idx) => {
           const visibleItems = section.items.filter(item => {
-            const restricted = ['Admins', 'Developer Options'];
+            const restricted = ['Admins', 'AWS CloudWatch', 'Developer Options'];
             if (restricted.includes(item.name)) {
               return userRole === 'super_admin';
             }
