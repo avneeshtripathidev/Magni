@@ -27,6 +27,10 @@ if [ -z "${CRON_SECRET:-}" ]; then
 fi
 
 PAYLOAD_JSON="$(node "${PROJECT_DIR}/scripts/build_ec2_5h_payload.mjs")"
+if [ -z "${PAYLOAD_JSON}" ]; then
+  echo "ERROR: Empty telemetry payload generated" >&2
+  exit 1
+fi
 
 RESPONSE="$(
   curl -sk --max-time 30 -w "\n%{http_code}" \
