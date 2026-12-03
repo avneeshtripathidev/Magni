@@ -33,12 +33,10 @@ Dedicated, isolated AWS production hosting package for **Magnevents Booking Plat
 |  |  |  |  1. Port 80 -> /.well-known/acme-challenge/ (Certbot) & 301 -> https://aws...   |  |  |  |
 |  |  |  |  2. Port 443 -> TLSv1.2/1.3 Termination (Let's Encrypt YE1, auto-renewed)       |  |  |  |
 |  |  |  |  3. Injects Host, X-Real-IP, X-Forwarded-For, X-Forwarded-Proto headers         |  |  |  |
-|  |  |  |  4. Evaluates Bot Protection (nginx/conf.d/00-bot-protection.conf):             |  |  |  |
+|  |  |  |  4. Passive Log Telemetry (IP Blocking & Rate Limiting DISABLED for 5-10d review): |  |  |  |
 |  |  |  |     - Verified Googlebot/Bingbot CIDRs          -> ALLOW (Unlimited)            |  |  |  |
-|  |  |  |     - Auth/OTP/Bookings/Contact/Artist/AI Search -> ALLOW (Unlimited)           |  |  |  |
-|  |  |  |     - Normal Human Browsers                     -> ALLOW (Unlimited)            |  |  |  |
-|  |  |  |     - Unverified Bots / Scripts                 -> 2r/s burst=10 -> HTTP 429    |  |  |  |
-|  |  |  |     - Expiring Malicious Bot Blocklist          -> Temporary HTTP 403           |  |  |  |
+|  |  |  |     - All Humans, Bots, Auth, OTP, Bookings     -> ALLOW (Unlimited)            |  |  |  |
+|  |  |  |     - Audit Feed Only                           -> bot_audit.log / bot-sync.log |  |  |  |
 |  |  |  +----------------------------------------+----------------------------------------+  |  |  |
 |  |  |                                           |  http://nextjs:3000 (Docker DNS)          |  |  |
 |  |  |                                           v                                           |  |  |

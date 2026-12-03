@@ -100,6 +100,8 @@ function writeNginxMaps({ googleCidrs, bingCidrs, activeBlocks }) {
   fs.writeFileSync(path.join(GENERATED_DIR, 'blocked_bots.conf'), blockedLines.join('\n'));
 }
 
+const ENABLE_IP_BLOCKING = process.env.ENABLE_IP_BLOCKING === 'true';
+
 async function analyzeLogsAndSyncBlocks(ranges) {
   const store = new ExpiringBotBlockStore(BLOCK_STORE_PATH);
   const stats = {
@@ -223,18 +225,20 @@ async function analyzeLogsAndSyncBlocks(ranges) {
         stats.suspicious_bot += 1;
       } else if (verdict.category === 'malicious_bot') {
         stats.blocked_malicious_bot += 1;
-        store.recordTempBlock(rec.ip, {
-          ttlSeconds: verdict.retryAfterSeconds,
-          category: verdict.category,
-          reasons: verdict.reasons,
-        });
+        if (ENABLE_IP_BLOCKING) {
+          store.recordTempBlock(rec.ip, {
+            ttlSeconds: verdict.retryAfterSeconds,
+            category: verdict.category,
+            reasons: verdict.reasons,
+          });
+        }
       }
     }
   }
 
-  const activeBlocks = store.readActiveBlocks();
+  const activeBlocks = ENABLE_IP_BLOCKING ? store.readActiveBlocks() : {};
   writeNginxMaps({ ...ranges, activeBlocks });
-  console.log(JSON.stringify({ timestamp: new Date().toISOString(), activeTempBlocks: Object.keys(activeBlocks).length, stats }));
+  console.log(JSON.stringify({ timestamp: new Date().toISOString(), mode: ENABLE_IP_BLOCKING ? 'enforcing' : 'monitor_only', activeTempBlocks: Object.keys(activeBlocks).length, stats }));
 }
 
 const ranges = await loadOfficialCrawlerRanges();
