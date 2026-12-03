@@ -36,6 +36,9 @@ server {
     }
 
     location / {
+        if ($host ~* "^\d+\.\d+\.\d+\.\d+$") {
+            return 301 https://aws.magnevents.in$request_uri;
+        }
         return 301 https://$host$request_uri;
     }
 }
@@ -136,6 +139,9 @@ server {
     }
 
     location / {
+        if ($host ~* "^\d+\.\d+\.\d+\.\d+$") {
+            return 301 https://aws.magnevents.in$request_uri;
+        }
         limit_req zone=bot_only_zone burst=10 nodelay;
 
         proxy_pass http://nextjs_upstream;
