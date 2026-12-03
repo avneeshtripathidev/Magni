@@ -11,7 +11,7 @@ describe('Intelligent Bot Detection & Bot-Only Rate Limiting Tests', async () =>
     isIpInCidrList,
     classifyTraffic,
     ExpiringBotBlockStore,
-  } = await import('../lib/security/botDetector.js');
+  } = await import('../lib/security/botDetector.mjs');
 
   const verifiedLists = {
     googleCidrs: ['66.249.64.0/19', '2001:4860:4801::/48'],

@@ -13,11 +13,15 @@ import {
   classifyTraffic,
   verifySearchBotByDns,
   ExpiringBotBlockStore,
-} from '../lib/security/botDetector.js';
+} from '../lib/security/botDetector.mjs';
 
 const ROOT_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const GENERATED_DIR = process.env.NGINX_GENERATED_DIR || path.join(ROOT_DIR, 'nginx', 'generated');
-const ACCESS_LOG_PATH = process.env.NGINX_ACCESS_LOG || '/var/log/nginx/access.log';
+const ACCESS_LOG_PATH = process.env.NGINX_ACCESS_LOG || (
+  fs.existsSync('/var/log/magnevents-nginx/bot_audit.log')
+    ? '/var/log/magnevents-nginx/bot_audit.log'
+    : '/var/log/nginx/bot_audit.log'
+);
 const BLOCK_STORE_PATH = process.env.BOT_BLOCK_STORE || '/tmp/magnevents-bot-blocks.json';
 
 async function fetchJsonSafely(url) {
@@ -113,14 +117,15 @@ async function analyzeLogsAndSyncBlocks(ranges) {
     const lines = raw.split(/\r?\n/).slice(-5000).filter(Boolean);
     const ipAgg = new Map();
 
-    // Expects Nginx log format: `$remote_addr|$status|$request_uri|$http_user_agent|$http_accept_language`
-    // or standard combined logs (gracefully parsed)
+    const nowEpochSec = Date.now() / 1000;
+    // Expects pipe-delimited bot_audit format: `$remote_addr|$status|$request_uri|$http_user_agent|$http_accept_language|$msec`
     for (const line of lines) {
       let ip = '';
       let status = 200;
       let uri = '/';
       let ua = '';
       let acceptLang = '';
+      let lineSec = nowEpochSec;
 
       if (line.includes('|')) {
         const parts = line.split('|');
@@ -129,6 +134,7 @@ async function analyzeLogsAndSyncBlocks(ranges) {
         uri = (parts[2] || '/').trim();
         ua = (parts[3] || '').trim();
         acceptLang = (parts[4] || '').trim();
+        if (parts[5]) lineSec = Number(parts[5]) || nowEpochSec;
       } else {
         const m = line.match(/^(\S+)\s+\S+\s+\S+\s+\[[^\]]+\]\s+"[A-Z]+\s+(\S+)[^"]*"\s+(\d{3})\s+\S+\s+"[^"]*"\s+"([^"]*)"/);
         if (!m) continue;
@@ -140,6 +146,7 @@ async function analyzeLogsAndSyncBlocks(ranges) {
 
       if (status === 403) stats.http_403 += 1;
       if (status === 429) stats.http_429 += 1;
+      const inLastMinute = nowEpochSec - lineSec <= 60;
 
       if (!ipAgg.has(ip)) {
         ipAgg.set(ip, {
@@ -154,8 +161,12 @@ async function analyzeLogsAndSyncBlocks(ranges) {
         });
       }
       const rec = ipAgg.get(ip);
-      rec.count += 1;
-      rec.paths.add(uri.split('?')[0]);
+      if (inLastMinute) {
+        rec.count += 1;
+        rec.paths.add(uri.split('?')[0]);
+      }
+      rec.lastUri = uri;
+      if (acceptLang) rec.hasAcceptLanguage = true;
       if (status === 404) rec.notFoundCount += 1;
       if (/(\.php|\.env|\.sql|\/wp-admin|\/wp-login|\/xmlrpc)/i.test(uri)) rec.exploitProbeCount += 1;
     }

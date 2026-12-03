@@ -31,7 +31,7 @@ RATE_429=0
 BLOCK_403=0
 ERR_5XX=0
 if [ -f "${AUDIT_LOG}" ]; then
-  COUNTS="$(tail -n 2000 "${AUDIT_LOG}" | awk -F'"status":' '{if (NF>1) {s=substr($2,1,3); if(s=="429") r++; else if(s=="403") b++; else if(s ~ /^5/) e++;}} END{printf "%d %d %d", r+0, b+0, e+0}')"
+  COUNTS="$(tail -n 2000 "${AUDIT_LOG}" | awk -F'|' '{if ($2=="429") r++; else if ($2=="403") b++; else if ($2 ~ /^5/) e++;} END{printf "%d %d %d", r+0, b+0, e+0}')"
   read -r RATE_429 BLOCK_403 ERR_5XX <<<"${COUNTS}"
 fi
 
