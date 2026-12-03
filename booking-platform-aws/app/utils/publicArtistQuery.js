@@ -1,4 +1,4 @@
-import { formatArtistDisplayName, getCanonicalArtistSlug, sanitizePublicBio } from './nameFormatter';
+import { formatArtistDisplayName, getCanonicalArtistSlug, sanitizePublicBio } from './nameFormatter.js';
 
 /**
  * Column projection when `public_alias` & `slug` exist on `public.artists` / `public_artists_view`.

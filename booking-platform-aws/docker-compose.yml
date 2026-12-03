@@ -20,6 +20,8 @@ services:
     init: true
     env_file:
       - .env.production
+    volumes:
+      - seo_runtime:/app/data/seo
     expose:
       - "3000"
     mem_limit: 700m
@@ -82,3 +84,4 @@ networks:
 
 volumes:
   nginx_cache:
+  seo_runtime:

@@ -108,7 +108,7 @@ export default async function ArtistLayout({ children, params }) {
   const bio = data.bio || `Hire ${name}, a verified ${data?.category || 'live performer'} from ${data?.city || 'India'} for your next event.`;
 
   const isBand = data?.category?.toLowerCase().includes('band') || false;
-  const entityType = isBand ? 'PerformingGroup' : 'Person';
+  const entityType = isBand ? 'MusicGroup' : 'Person';
 
   const rating = Number(data?.rating) || 4.5;
   const reviewCount = Number(data?.successful_bookings) || 10;

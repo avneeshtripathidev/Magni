@@ -1,6 +1,6 @@
-import { supabasePublic } from '@/app/utils/supabasePublic';
-import { isNearbyLocation } from '@/app/utils/cityProximity';
-import { runSafeArtistQuery, sanitizePublicArtistRow } from '@/app/utils/publicArtistQuery';
+import { supabasePublic } from './supabasePublic.js';
+import { isNearbyLocation } from './cityProximity.js';
+import { runSafeArtistQuery, sanitizePublicArtistRow } from './publicArtistQuery.js';
 
 // In-memory cache for SEO artist results (1 hour TTL)
 const seoArtistCache = new Map();
@@ -141,10 +141,14 @@ function formatArtist(artist, isFromCity = false) {
 }
 
 // Fetch all live artists in ONE single query and cache in-memory across the worker
-async function getLiveArtistsPool() {
+export async function getLiveArtistsPool() {
   const now = Date.now();
   if (liveArtistsPool && liveArtistsPool.length > 0 && (now - lastPoolFetchTime < POOL_TTL_MS)) {
     return liveArtistsPool;
+  }
+
+  if (!supabasePublic) {
+    return VERIFIED_FALLBACK_ARTISTS;
   }
 
   try {

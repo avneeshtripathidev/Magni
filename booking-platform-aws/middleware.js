@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { resolveAdKeywordToRoute, parseLocationSlug } from './app/utils/seoUrlParser.js';
+import { getEnrichedCityBySlug } from './lib/seo/indianCitiesRegistry.js';
+import { getSeoCategoryBySlug } from './lib/seo/seoCategoriesRegistry.js';
 
 const EXPLOIT_PROBE_REGEX = /(\.php|\.asp|\.aspx|\.jsp|\.cgi|\.env|\.sql|\.bak|\.git|\/wp-admin|\/wp-login|\/wp-content|\/wp-includes|\/xmlrpc|\/phpmyadmin|\/apple-app-site-association|\/autodiscover|\/cgi-bin|\/vendor\/|\/_profiler|\/actuator)/i;
 
@@ -152,10 +154,16 @@ export function middleware(request) {
   if (pathname.startsWith('/artists/')) {
     const parts = pathname.slice(9).split('/').filter(Boolean);
     if (parts.length === 2) {
-      const targetCat = mapLegacyArtistCategory(parts[0]);
-      const targetCity = parts[1].toLowerCase();
+      const seg1 = parts[0].toLowerCase();
+      const seg2 = parts[1].toLowerCase();
+      const isCombinedCityCategory = Boolean(getEnrichedCityBySlug(seg1) && getSeoCategoryBySlug(seg2));
+      const isNewCategorySlugOnly = Boolean(getSeoCategoryBySlug(seg1) && !getEnrichedCityBySlug(seg2));
+      if (isCombinedCityCategory || isNewCategorySlugOnly) {
+        return NextResponse.next();
+      }
+      const targetCat = mapLegacyArtistCategory(seg1);
       const url = cloneUrl();
-      url.pathname = `/${targetCat}-in-${targetCity}`;
+      url.pathname = `/${targetCat}-in-${seg2}`;
       return NextResponse.redirect(url, {
         status: 301,
         headers: { 'Cache-Control': 'public, max-age=86400' },
@@ -217,7 +225,10 @@ export function middleware(request) {
 
   const response = NextResponse.next();
 
-  if (isSearchOrFilterQuery) {
+  if (pathname.startsWith('/internal')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    response.headers.set('Cache-Control', 'no-store, private');
+  } else if (isSearchOrFilterQuery) {
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   }
 

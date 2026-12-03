@@ -132,15 +132,22 @@ A: Magnevents covers all major Delhi NCR regions:
 
 ---
 
-## 6. Official URL Sitemap for Crawlers
+## 6. Official URL & Sitemap Architecture for Search & AI Crawlers
 - Homepage: https://www.magnevents.in/
-- Live Singers in Delhi: https://www.magnevents.in/singer-in-delhi
-- Wedding Singers in Delhi: https://www.magnevents.in/wedding-singer-in-delhi
-- Live Bands in Delhi: https://www.magnevents.in/live-band-in-delhi
-- Wedding DJs in Delhi: https://www.magnevents.in/wedding-dj-in-delhi
-- Delhi City Hub: https://www.magnevents.in/city/delhi
-- Browse All Artists: https://www.magnevents.in/artists
-- AI Natural Language Search: https://www.magnevents.in/ai-search
-- Transparent Pricing Guide: https://www.magnevents.in/pricing
-- Instant Booking Form: https://www.magnevents.in/book
+- City Artist Hubs (1,063 verified cities, quality-gated for indexing): /artists/delhi, /artists/mumbai, /artists/bengaluru, /artists/hyderabad, /artists/pune, /artists/jaipur, /artists/lucknow, /artists/kolkata
+- Service Category Hubs (16 verified categories): /artists/singers, /artists/live-bands, /artists/wedding-singers, /artists/wedding-bands, /artists/djs, /artists/corporate-event-artists, /artists/private-party-singers, /artists/acoustic-duos, /artists/instrumental-musicians, /artists/guitarists, /artists/drummers, /artists/classical-musicians, /artists/bollywood-singers, /artists/punjabi-singers, /artists/sufi-singers, /artists/regional-music-performers
+- Combined Location × Category Pages (inventory-verified only): /artists/delhi/singers, /artists/mumbai/live-bands, /artists/jaipur/wedding-singers, /artists/lucknow/djs
+- State & Union Territory Hubs (36 States & UTs): /states/delhi-nct, /states/maharashtra, /states/karnataka, /states/rajasthan, /states/uttar-pradesh, /states/west-bengal
+- Legacy SEO Routes (preserved): /singer-in-delhi, /wedding-singer-in-delhi, /live-band-in-delhi, /wedding-dj-in-delhi, /city/delhi
+- Browse All Artists: /artists
+- AI Natural Language Search: /ai-search
+- Transparent Pricing Guide: /pricing
+- Instant Booking Form: /book
+- Canonical Sitemap Index: /sitemap.xml
+- Robots Policy: /robots.txt
 - Artist Portal: https://artists.magnevents.in
+
+## 7. AI & Search Engine Crawler Policy Summary
+- Traditional search crawlers (Googlebot, Googlebot-Image, Bingbot, DuckDuckBot, Applebot, YandexBot, Baiduspider, Yahoo Slurp) are permitted on public pages.
+- AI search & user-initiated fetchers (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, GoogleOther, Meta-ExternalFetcher, Amazonbot) are permitted on public artist, city, category, state, blog, and pricing pages.
+- Curated model training crawlers (GPTBot, ClaudeBot, Google-Extended, Meta-ExternalAgent) are permitted on public discovery pages only and disallowed from all private, account, admin, and internal routes (`/admin/`, `/dashboard/`, `/account/`, `/login/`, `/register/`, `/internal/`, `/api/private/`, `/api/internal/`).

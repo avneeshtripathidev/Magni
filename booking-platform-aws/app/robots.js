@@ -1,41 +1,38 @@
+import {
+  CRAWLER_CATALOG,
+  PRIVATE_DISALLOW_PATHS,
+  LEGACY_EMPTY_SITEMAP_DISALLOWS,
+  ALL_SITEMAP_RELATIVE_URLS,
+} from '../lib/seo/crawlerConfig.js';
+
 export default function robots() {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in').replace(/\/+$/, '');
-  
-  // Only disallow private backend and internal admin routes.
-  // DO NOT disallow public URLs (/artists, /ai-search, /thank-you, etc.) or JS/CSS assets (/_next/*) in robots.txt.
-  // Disallowing a linked URL in robots.txt prevents Googlebot from reading its "noindex" or "canonical" tag,
-  // directly causing GSC errors: "Indexed, though blocked by robots.txt" and "Blocked by robots.txt validation failed".
-  const disallowList = [
-    '/api/',
-    '/admin/',
-    '/dashboard/',
-    '/private/',
-    '/preview/',
-    '/sitemaps/all-1063-cities-sitemap.xml',
-    '/sitemaps/sitemap-weddings-tier2.xml',
-    '/sitemaps/sitemap-private-parties-tier2.xml',
-    '/sitemaps/artists-categories-sitemap.xml',
-    '/sitemaps/events-sitemap.xml',
+  const disallowList = [...PRIVATE_DISALLOW_PATHS, ...LEGACY_EMPTY_SITEMAP_DISALLOWS];
+
+  const byPolicy = (policy) =>
+    CRAWLER_CATALOG.filter((c) => c.policy === policy).map((c) => c.userAgent);
+
+  const traditionalAndSearchBots = [
+    ...byPolicy('allow_public'),
+    'facebookexternalhit',
+    'Twitterbot',
+    'LinkedInBot',
+    'WhatsApp',
   ];
+
+  const curatedAiTrainingBots = [
+    ...byPolicy('allow_curated_ai'),
+    ...byPolicy('allow_selective_public'),
+    'anthropic-ai',
+    'FacebookBot',
+  ];
+
+  const disallowedScrapers = byPolicy('disallow_all');
 
   return {
     rules: [
       {
-        userAgent: [
-          'AhrefsBot',
-          'SemrushBot',
-          'SemrushBot-SA',
-          'MJ12bot',
-          'DotBot',
-          'PetalBot',
-          'Bytespider',
-          'Amazonbot',
-          'DataForSeoBot',
-          'CCBot',
-          'Baiduspider',
-          'YandexBot',
-          'BLEXBot'
-        ],
+        userAgent: disallowedScrapers,
         disallow: '/',
       },
       {
@@ -44,69 +41,35 @@ export default function robots() {
         disallow: disallowList,
       },
       {
-        userAgent: [
-          'GPTBot',
-          'ChatGPT-User',
-          'PerplexityBot',
-          'ClaudeBot',
-          'Claude-Web',
-          'anthropic-ai',
-          'OAI-SearchBot',
-          'meta-externalagent',
-          'FacebookBot',
-        ],
+        userAgent: traditionalAndSearchBots,
+        allow: '/',
+        disallow: disallowList,
+      },
+      {
+        userAgent: curatedAiTrainingBots,
         allow: [
           '/',
           '/artists',
+          '/artists/',
+          '/states/',
           '/weddings',
           '/pricing',
           '/ai-search',
           '/services',
           '/how-to-book',
           '/why-choose',
+          '/blog-post',
           '/llms.txt',
           '/llms-full.txt',
         ],
         disallow: [
           ...disallowList,
           '/*-in-*',
-          '/city/',
-          '/events/',
-          '/artists/*/',
           '/sitemaps/',
         ],
       },
-      {
-        userAgent: [
-          'Googlebot',
-          'Googlebot-Image',
-          'Googlebot-Mobile',
-          'AdsBot-Google',
-          'Bingbot',
-          'Slurp',
-          'DuckDuckBot',
-          'Applebot',
-          'facebookexternalhit',
-          'Twitterbot',
-          'LinkedInBot',
-          'WhatsApp',
-        ],
-        allow: '/',
-        disallow: disallowList,
-      },
     ],
-    sitemap: [
-      `${baseUrl}/sitemap.xml`,
-      `${baseUrl}/sitemaps/sitemap-index.xml`,
-      `${baseUrl}/sitemaps/sitemap-core.xml`,
-      `${baseUrl}/sitemaps/sitemap-artists.xml`,
-      `${baseUrl}/sitemaps/sitemap-seasonal-festivals.xml`,
-      `${baseUrl}/sitemaps/sitemap-weddings-tier1.xml`,
-      `${baseUrl}/sitemaps/sitemap-private-parties-tier1.xml`,
-      `${baseUrl}/sitemaps/sitemap-cities-general.xml`,
-      `${baseUrl}/llms.txt`,
-      `${baseUrl}/llms-full.txt`,
-    ],
+    sitemap: ALL_SITEMAP_RELATIVE_URLS.map((p) => `${baseUrl}${p}`),
     host: baseUrl,
   };
 }

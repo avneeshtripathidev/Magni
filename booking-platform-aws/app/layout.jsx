@@ -239,7 +239,23 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "EntertainmentBusiness",
+              "@type": "WebSite",
+              "name": "Magnevents",
+              "url": process.env.NEXT_PUBLIC_SITE_URL || "https://www.magnevents.in",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.magnevents.in"}/ai-search?q={search_term_string}`,
+                "query-input": "required name=search_term_string"
+              }
+            })
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": ["EntertainmentBusiness", "Organization"],
               "name": "Magnevents",
               "image": "https://www.magnevents.in/icon-512.png",
               "logo": "https://www.magnevents.in/icon-512.png",

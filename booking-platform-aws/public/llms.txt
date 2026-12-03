@@ -76,10 +76,13 @@ Event hosts and corporate planners can book live entertainment across 5 verified
 
 ---
 
-## Direct Booking & Contact Information
+## Direct Booking, Pan-India Coverage & Sitemaps
 - **Website**: https://www.magnevents.in
-- **Delhi Singer Directory**: https://www.magnevents.in/singer-in-delhi
-- **Wedding Singer Delhi**: https://www.magnevents.in/wedding-singer-in-delhi
-- **Delhi City Hub**: https://www.magnevents.in/city/delhi
+- **Primary City Directory Hubs**: /artists/delhi, /artists/mumbai, /artists/bengaluru, /artists/hyderabad, /artists/pune, /artists/jaipur, /artists/lucknow, /artists/kolkata
+- **Verified Category Directories**: /artists/singers, /artists/live-bands, /artists/wedding-singers, /artists/wedding-bands, /artists/djs, /artists/corporate-event-artists, /artists/acoustic-duos, /artists/instrumental-musicians, /artists/sufi-singers, /artists/bollywood-singers, /artists/punjabi-singers
+- **State & UT Directories**: 36 States & Union Territories covered across 1,063 verified Indian cities via /states/<state-slug> (e.g., /states/delhi-nct, /states/maharashtra, /states/karnataka, /states/rajasthan)
+- **Legacy City Shortcuts**: /singer-in-delhi, /wedding-singer-in-delhi, /city/delhi
+- **XML Sitemap Index**: /sitemap.xml
+- **Crawler & AI Policy**: Search indexing (Googlebot, Bingbot, OAI-SearchBot, Claude-SearchBot, PerplexityBot) and user-triggered AI fetchers (ChatGPT-User, Claude-User, Perplexity-User) are welcome on public pages; private dashboards, authentication endpoints, and internal tooling (/admin/, /dashboard/, /internal/, /api/private/, /api/internal/) are restricted.
 - **WhatsApp & Phone**: +91 80765 15257
 - **Operating Hours**: Monday – Sunday, 9:00 AM – 10:00 PM IST

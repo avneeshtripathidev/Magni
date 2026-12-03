@@ -8,13 +8,16 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
  * Next.js Data Cache / ISR Writes completely; public responses rely on
  * Vercel Edge CDN (`Vercel-CDN-Cache-Control`) headers in `next.config.js`.
  */
-export const supabasePublic = createClient(supabaseUrl, supabaseAnonKey, {
-  global: {
-    fetch: (url, options = {}) => {
-      return fetch(url, {
-        ...options,
-        cache: 'no-store',
-      });
-    },
-  },
-});
+export const supabasePublic =
+  supabaseUrl && supabaseAnonKey
+    ? createClient(supabaseUrl, supabaseAnonKey, {
+        global: {
+          fetch: (url, options = {}) => {
+            return fetch(url, {
+              ...options,
+              cache: 'no-store',
+            });
+          },
+        },
+      })
+    : null;

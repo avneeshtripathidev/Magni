@@ -29,6 +29,7 @@ yarn-error.log*
 
 # generated / runtime files
 nginx/generated/official-crawlers-cache.json
+data/seo/
 public/sw.js
 public/workbox-*.js
 *.pem
