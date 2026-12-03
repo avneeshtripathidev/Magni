@@ -50,7 +50,7 @@ RESPONSE="$(
 HTTP_CODE="$(echo "${RESPONSE}" | tail -n 1)"
 BODY="$(echo "${RESPONSE}" | sed '$d')"
 
-SUMMARY="$(node -e "try{const d=JSON.parse(process.argv[1]);console.log('ok='+(d.success===true)+' urls='+(d.generation?.totalUrls??'?')+' auditScore='+(d.audit?.score??'?'))}catch{console.log('raw='+String(process.argv[1]).slice(0,180))}" "${BODY}")"
+SUMMARY="$(node -e "try{const d=JSON.parse(process.argv[1]);const o=d.audit?.overview||{};console.log('ok='+(d.success===true)+' urls='+(o.totalGeneratedSitemapUrls??d.generation?.totalUrlCount??'?')+' cities='+(o.totalEligibleCityPages??'?')+' sitemap='+(o.sitemapValidationStatus??'?')+' robots='+(o.robotsValidationStatus??'?'))}catch{console.log('raw='+String(process.argv[1]).slice(0,180))}" "${BODY}")"
 echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [5h-crawler] HTTP=${HTTP_CODE} host=${SITE_HOST} ${SUMMARY}"
 
 if [ "${HTTP_CODE}" != "200" ]; then
