@@ -243,8 +243,8 @@ export function classifyTraffic(signals = {}, verifiedLists = {}) {
     reasons.push('spoofed_search_engine_ua');
   }
 
-  if (EXPLOIT_PROBE_RE.test(pathname) || exploitProbeCount >= 2) {
-    riskScore += exploitProbeCount >= 2 ? 60 : 35;
+  if (EXPLOIT_PROBE_RE.test(pathname) || exploitProbeCount >= 5) {
+    riskScore += exploitProbeCount >= 5 ? 60 : 35;
     reasons.push('exploit_probe_pattern');
   }
 
@@ -274,7 +274,7 @@ export function classifyTraffic(signals = {}, verifiedLists = {}) {
     reasons.push('broad_url_sweep');
   }
 
-  if (notFoundCount >= 10 || (status404 && notFoundCount >= 5)) {
+  if (notFoundCount >= 15 || (status404 && notFoundCount >= 8)) {
     riskScore += 35;
     reasons.push('repeated_404_enumeration');
   }
@@ -294,8 +294,8 @@ export function classifyTraffic(signals = {}, verifiedLists = {}) {
     };
   }
 
-  // Only block temporarily after multiple high-confidence malicious signals (never 1 innocent hit)
-  if (riskScore >= 85 && (exploitProbeCount >= 2 || notFoundCount >= 10 || isSpoofedSearchBot || requestsLastMinute >= 120)) {
+  // Only block temporarily after multiple sustained malicious signals (never innocent clicks or carrier NAT)
+  if (riskScore >= 85 && (exploitProbeCount >= 5 || notFoundCount >= 15 || isSpoofedSearchBot || requestsLastMinute >= 120)) {
     return {
       category: 'malicious_bot',
       action: 'block_temp',

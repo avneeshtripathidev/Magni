@@ -118,6 +118,7 @@ async function analyzeLogsAndSyncBlocks(ranges) {
     const ipAgg = new Map();
 
     const nowEpochSec = Date.now() / 1000;
+    const LOOKBACK_WINDOW_SEC = 300; // Only score recent 5-minute window so old hits never re-trigger expired blocks
     // Expects pipe-delimited bot_audit format: `$remote_addr|$status|$request_uri|$http_user_agent|$http_accept_language|$msec`
     for (const line of lines) {
       let ip = '';
@@ -144,6 +145,8 @@ async function analyzeLogsAndSyncBlocks(ranges) {
         ua = m[4];
       }
 
+      if (nowEpochSec - lineSec > LOOKBACK_WINDOW_SEC) continue;
+
       if (status === 403) stats.http_403 += 1;
       if (status === 429) stats.http_429 += 1;
       const inLastMinute = nowEpochSec - lineSec <= 60;
@@ -157,6 +160,7 @@ async function analyzeLogsAndSyncBlocks(ranges) {
           paths: new Set(),
           notFoundCount: 0,
           exploitProbeCount: 0,
+          humanBrowserHits: 0,
           hasAcceptLanguage: Boolean(acceptLang),
         });
       }
@@ -166,9 +170,14 @@ async function analyzeLogsAndSyncBlocks(ranges) {
         rec.paths.add(uri.split('?')[0]);
       }
       rec.lastUri = uri;
-      if (acceptLang) rec.hasAcceptLanguage = true;
+      if (acceptLang) {
+        rec.hasAcceptLanguage = true;
+        if (status >= 200 && status < 400 && !/bot|crawler|spider|curl|wget|python/i.test(ua)) {
+          rec.humanBrowserHits += 1;
+        }
+      }
       if (status === 404) rec.notFoundCount += 1;
-      if (/(\.php|\.env|\.sql|\/wp-admin|\/wp-login|\/xmlrpc)/i.test(uri)) rec.exploitProbeCount += 1;
+      if (/(\.php|\.env|\.sql|\/wp-admin|\/wp-login|\/xmlrpc|\/phpmyadmin)/i.test(uri)) rec.exploitProbeCount += 1;
     }
 
     for (const rec of ipAgg.values()) {
@@ -181,7 +190,7 @@ async function analyzeLogsAndSyncBlocks(ranges) {
         if (dnsCheck.verified) verifiedType = 'bingbot';
       }
 
-      const verdict = classifyTraffic(
+      let verdict = classifyTraffic(
         {
           ip: rec.ip,
           userAgent: rec.ua,
@@ -195,6 +204,15 @@ async function analyzeLogsAndSyncBlocks(ranges) {
         },
         ranges
       );
+
+      // Protect CGNAT / shared office IPs where real humans are actively browsing
+      if (rec.humanBrowserHits >= 2 && verdict.category === 'malicious_bot') {
+        verdict = {
+          ...verdict,
+          category: 'suspicious_bot',
+          action: 'throttle',
+        };
+      }
 
       if (verdict.category === 'verified_search_crawler') {
         if (verdict.crawlerName === 'bingbot') stats.verified_bingbot += rec.count;
