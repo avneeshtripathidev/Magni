@@ -1,0 +1,252 @@
+
+
+:root {
+  /* Official Magnevents Brand Colour Palette */
+  --brand-canvas: #1c1a1d;
+  --color-coral: #E45F60;
+  --color-marigold: #E8B943;
+  --color-charcoal: #29272A;
+  --color-ivory: #F5F0E9;
+  --color-wine: #7E3044;
+  --color-rose-stone: #D8C4B7;
+
+  /* Surfaces & Backgrounds */
+  --bg-base: #211B1D;
+  --bg-charcoal: var(--color-charcoal);
+  --surface-glass-charcoal: rgba(41, 39, 42, 0.85);
+  --bg-card: rgba(41, 39, 42, 0.78);
+  --bg-raised: rgba(41, 39, 42, 0.94);
+  --bg-overlay: rgba(28, 26, 29, 0.88);
+
+  /* Brand Colors & Aliases */
+  --brand-primary: var(--color-coral);
+  --brand-coral: var(--color-coral);
+  --brand-ruby: var(--color-coral);
+  --brand-marigold: var(--color-marigold);
+  --brand-gold: var(--color-marigold);
+  --brand-saffron: var(--color-marigold);
+  --brand-wine: var(--color-wine);
+  --brand-rose-stone: var(--color-rose-stone);
+
+  /* Glows */
+  --glow-coral: rgba(228, 95, 96, 0.22);
+  --glow-marigold: rgba(232, 185, 67, 0.18);
+  --glow-wine: rgba(126, 48, 68, 0.22);
+  --glow-red: var(--glow-coral);
+  --glow-blue: var(--glow-coral);
+  --glow-gold: var(--glow-marigold);
+  --glow-warm: rgba(126, 48, 68, 0.15);
+
+  /* Borders */
+  --border-subtle: rgba(216, 196, 183, 0.18);
+  --border-rose: rgba(216, 196, 183, 0.3);
+  --border-glow: rgba(232, 185, 67, 0.35);
+  --border-accent: rgba(228, 95, 96, 0.35);
+
+  /* Typography */
+  --text-heading: var(--color-ivory);
+  --text-main: var(--color-ivory);
+  --text-muted: rgba(245, 240, 233, 0.68);
+  --text-faint: rgba(245, 240, 233, 0.42);
+
+  /* Shadows */
+  --shadow-premium: 0 24px 50px rgba(0, 0, 0, 0.7);
+  --shadow-glow: 0 0 25px var(--glow-coral);
+
+  /* Radius & Easing */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+  --trans-normal: 0.35s var(--ease-premium);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-main);
+  font-family: 'Inter', -apple-system, sans-serif;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  width: 80vw;
+  height: 80vw;
+  border-radius: 50%;
+  filter: blur(120px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.12;
+}
+
+body::before {
+  top: -10%;
+  left: -10%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, var(--brand-ruby), transparent);
+  animation: drift 20s ease-in-out infinite alternate;
+  opacity: 0.18;
+}
+
+body::after {
+  bottom: -10%;
+  right: -10%;
+  width: 90vw;
+  height: 90vw;
+  background: radial-gradient(circle, var(--brand-ruby), transparent);
+  animation: drift 25s ease-in-out infinite alternate-reverse;
+  opacity: 0.15;
+}
+
+@keyframes drift {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(15%, 10%) rotate(180deg); }
+  100% { transform: translate(-10%, 20%) rotate(360deg); }
+}
+
+.hp::before {
+  content: '';
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90vw;
+  height: 90vw;
+  background:
+    radial-gradient(circle at 30% 40%, var(--brand-ruby), transparent 50%),
+    radial-gradient(circle at 70% 60%, var(--brand-gold), transparent 50%);
+  filter: blur(150px);
+  opacity: 0.12;
+  z-index: -1;
+  pointer-events: none;
+  animation: pulseGlow 15s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow {
+  from { opacity: 0.08; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0.15; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.glass-card, .premium-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  transition: var(--trans-normal);
+  box-shadow: var(--shadow-premium);
+}
+
+.glass-card:hover, .premium-card:hover {
+  background: var(--bg-raised);
+  border-color: var(--border-glow);
+  transform: translateY(-5px);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), 0 0 20px var(--glow-red);
+}
+
+.text-premium {
+  background: linear-gradient(135deg, #fff 0%, #a1a1a1 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-premium {
+  background: linear-gradient(135deg, var(--brand-ruby) 0%, #8b2d2d 100%);
+  color: #fff;
+  border: none;
+  padding: 14px 32px;
+  border-radius: var(--radius-lg);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: var(--trans-normal);
+  box-shadow: 0 10px 20px var(--glow-red);
+}
+
+.btn-premium:hover {
+  transform: scale(1.05);
+  box-shadow: 0 15px 30px var(--glow-red), 0 0 15px var(--brand-ruby);
+  filter: brightness(1.2);
+}
+
+input, select, textarea {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  color: #fff;
+  padding: 12px 16px;
+  transition: var(--trans-normal);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--brand-ruby);
+  background: rgba(255, 255, 255, 0.05);
+  outline: none;
+  box-shadow: 0 0 15px var(--glow-red);
+}
+
+.lux-arrow-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--color-charcoal, #29272A);
+  color: var(--color-marigold, #E8B943);
+  border: 1px solid rgba(216, 196, 183, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 10;
+  padding: 0;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.lux-arrow-btn:hover {
+  transform: scale(1.08);
+  background: var(--color-coral, #E45F60);
+  border-color: var(--color-coral, #E45F60);
+  color: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(228, 95, 96, 0.45);
+}
+
+.lux-arrow-btn:active {
+  transform: scale(0.96);
+}
+
+.lux-arrow-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 3.5;
+}
+
+.lux-arrow-btn.is-left svg {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 768px) {
+  .lux-arrow-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .lux-arrow-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+

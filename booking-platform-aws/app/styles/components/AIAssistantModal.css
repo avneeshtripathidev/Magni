@@ -1,0 +1,588 @@
+/* ==========================================================================
+   AIAssistantModal.css — Magnevents Premium Bottom-Right AI Search Bar Widget
+   ========================================================================== */
+
+/* ── 1. Floating Trigger Button (Bottom Right) ── */
+.lux-ai-trigger-btn {
+  display: none !important;
+  position: fixed;
+  bottom: 30px;
+  right: 102px; /* WhatsApp is at right:30px (60px wide) + 12px gap */
+  z-index: 999;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--color-wine, #7E3044) 0%, var(--color-coral, #E45F60) 60%, var(--color-marigold, #E8B943) 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow:
+    0 10px 28px rgba(228, 95, 96, 0.45),
+    0 0 20px rgba(126, 48, 68, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.40);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+  overflow: visible;
+}
+
+/* Pulse halo */
+.lux-ai-trigger-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(228, 95, 96, 0.45);
+  animation: aiHaloPulse 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes aiHaloPulse {
+  0%   { transform: scale(0.9); opacity: 0.9; }
+  70%  { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(0.9); opacity: 0; }
+}
+
+.lux-ai-trigger-btn:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow:
+    0 15px 35px rgba(228, 95, 96, 0.6),
+    0 0 28px rgba(232, 185, 67, 0.35);
+}
+
+.lux-ai-trigger-btn.is-active {
+  background: linear-gradient(135deg, var(--color-coral, #E45F60) 0%, var(--color-wine, #7E3044) 100%);
+  transform: rotate(90deg);
+}
+
+/* Tooltip on hover */
+.lux-ai-trigger-btn::after {
+  content: '✨ AI Search';
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background: rgba(10, 10, 10, 0.92);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 10px;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.lux-ai-trigger-btn:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.lux-ai-trigger-btn span.label-text,
+.lux-ai-trigger-btn .lux-ai-pulse-dot {
+  display: none;
+}
+
+.lux-ai-trigger-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: sparkleFloat 2.5s ease-in-out infinite;
+}
+
+@keyframes sparkleFloat {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50%       { transform: scale(1.12) rotate(8deg); }
+}
+
+/* Mobile trigger placement: Side-by-side horizontally with WhatsApp */
+@media (max-width: 768px) {
+  .lux-ai-trigger-btn {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 66px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50% !important;
+    box-shadow:
+      0 4px 16px rgba(139, 92, 246, 0.45),
+      0 0 12px rgba(236, 72, 153, 0.3) !important;
+    z-index: 990 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .lux-ai-trigger-btn .lux-ai-trigger-icon svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  .lux-ai-trigger-btn::before,
+  .lux-ai-trigger-btn::after {
+    display: none !important;
+  }
+}
+
+/* ── 2. Click-outside Subtle Backdrop ── */
+.lux-ai-chat-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 100015;
+  animation: backdropFadeIn 0.25s ease;
+}
+
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── 3. Bottom-Right AI Chat Drawer / Window ── */
+.lux-ai-chat-drawer {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  height: 620px;
+  max-height: calc(100vh - 48px);
+  background: linear-gradient(180deg, #242226 0%, #1a181b 100%);
+  border: 1px solid rgba(216, 196, 183, 0.22);
+  border-radius: 24px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.92),
+    0 0 35px rgba(228, 95, 96, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 100025;
+  animation: drawerSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: inherit;
+}
+
+@keyframes drawerSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Mobile full drawer */
+@media (max-width: 768px) {
+  .lux-ai-chat-drawer {
+    bottom: 0 !important;
+    right: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 90vh !important;
+    height: 90dvh !important;
+    max-height: 90vh !important;
+    max-height: 90dvh !important;
+    border-radius: 24px 24px 0 0 !important;
+    border-bottom: none !important;
+    border-left: none !important;
+    border-right: none !important;
+  }
+}
+
+/* ── 4. Header ── */
+.lux-ai-chat-header {
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #2a272c 0%, #1f1d21 100%);
+  border-bottom: 1px solid rgba(216, 196, 183, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.lux-ai-chat-header::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 140px;
+  height: 90px;
+  background: radial-gradient(ellipse, rgba(228, 95, 96, 0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.lux-ai-header-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.lux-ai-avatar-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--color-wine, #7E3044) 0%, var(--color-coral, #E45F60) 60%, var(--color-marigold, #E8B943) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 4px 16px rgba(228, 95, 96, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.lux-ai-header-text h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.lux-ai-status-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #c4b5fd;
+  font-weight: 600;
+}
+
+.lux-ai-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  animation: aiStatusPulse 2s infinite ease-in-out;
+}
+
+@keyframes aiStatusPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.6; transform: scale(1.3); }
+}
+
+.lux-ai-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.lux-ai-icon-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.7);
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.lux-ai-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+/* ── 5. Trust Signals Sub-Header ── */
+.lux-ai-drawer-trust-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 14px;
+  background: rgba(139, 92, 246, 0.08);
+  border-bottom: 1px solid rgba(139, 92, 246, 0.14);
+  flex-shrink: 0;
+}
+
+.trust-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #e9d5ff;
+  letter-spacing: 0.02em;
+}
+
+/* ── 6. Chat Body ── */
+.lux-ai-chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(139, 92, 246, 0.07) 0%, transparent 70%),
+    #0d0c14;
+}
+
+.lux-ai-chat-body::-webkit-scrollbar { width: 4px; }
+.lux-ai-chat-body::-webkit-scrollbar-track { background: transparent; }
+.lux-ai-chat-body::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.35); border-radius: 4px; }
+
+.lux-ai-msg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 88%;
+  animation: msgFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes msgFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.lux-ai-msg-row.bot  { align-self: flex-start; }
+.lux-ai-msg-row.user { align-self: flex-end; }
+
+.lux-ai-msg-bubble {
+  padding: 12px 15px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.lux-ai-msg-row.bot .lux-ai-msg-bubble {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #ececf1;
+  border-radius: 16px 16px 16px 4px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+}
+
+.lux-ai-msg-row.user .lux-ai-msg-bubble {
+  background: linear-gradient(135deg, var(--color-coral, #E45F60) 0%, var(--color-wine, #7E3044) 100%);
+  color: #ffffff;
+  border-radius: 16px 16px 4px 16px;
+  font-weight: 600;
+  box-shadow:
+    0 4px 16px rgba(228, 95, 96, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.lux-ai-msg-time {
+  font-size: 9.5px;
+  color: rgba(255, 255, 255, 0.32);
+  padding: 0 4px;
+}
+
+.lux-ai-msg-row.user .lux-ai-msg-time { text-align: right; }
+
+/* ── 7. Vibe Prompt Chips ── */
+.lux-ai-vibe-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.lux-ai-vibe-chip {
+  background: rgba(216, 196, 183, 0.08);
+  border: 1px solid rgba(216, 196, 183, 0.22);
+  color: var(--color-ivory, #F5F0E9);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.lux-ai-vibe-chip:hover {
+  background: rgba(228, 95, 96, 0.18);
+  border-color: var(--color-coral, #E45F60);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(228, 95, 96, 0.25);
+}
+
+/* ── 8. Action CTA Buttons ── */
+.lux-ai-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lux-ai-action-btn {
+  background: rgba(232, 185, 67, 0.12);
+  border: 1px solid rgba(232, 185, 67, 0.35);
+  color: var(--color-marigold, #E8B943);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.lux-ai-action-btn:hover {
+  background: var(--color-coral, #E45F60);
+  border-color: var(--color-coral, #E45F60);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(228, 95, 96, 0.35);
+}
+
+.lux-ai-action-btn.wa {
+  background: rgba(37, 211, 102, 0.14);
+  border-color: rgba(37, 211, 102, 0.40);
+  color: #4ade80;
+}
+
+.lux-ai-action-btn.wa:hover {
+  background: #25D366;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.40);
+}
+
+/* ── 9. Typing Animation ── */
+.lux-ai-typing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 16px !important;
+}
+
+.lux-ai-typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: typingBounce 1.4s infinite ease-in-out both;
+}
+
+.lux-ai-typing-dot:nth-child(1) { animation-delay: -0.32s; background: var(--color-coral, #E45F60); }
+.lux-ai-typing-dot:nth-child(2) { animation-delay: -0.16s; background: var(--color-marigold, #E8B943); }
+.lux-ai-typing-dot:nth-child(3) { animation-delay:     0s; background: var(--color-wine, #7E3044); }
+
+@keyframes typingBounce {
+  0%, 80%, 100% { transform: scale(0.5); opacity: 0.5; }
+  40%           { transform: scale(1.15); opacity: 1; }
+}
+
+/* ── 10. Input Bar ── */
+.lux-ai-chat-input-bar {
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.025);
+  border-top: 1px solid rgba(216, 196, 183, 0.14);
+  flex-shrink: 0;
+}
+
+.lux-ai-input-container {
+  display: flex;
+  align-items: center;
+  background: rgba(41, 39, 42, 0.85);
+  border: 1.5px solid rgba(216, 196, 183, 0.22);
+  border-radius: 14px;
+  padding: 4px 6px 4px 12px;
+  transition: all 0.25s ease;
+}
+
+.lux-ai-input-container:focus-within {
+  border-color: var(--color-coral, #E45F60);
+  background: rgba(41, 39, 42, 1);
+  box-shadow: 0 0 0 3px rgba(228, 95, 96, 0.15), 0 0 16px rgba(228, 95, 96, 0.2);
+}
+
+.lux-ai-sparkle-prefix {
+  font-size: 14px;
+  margin-right: 6px;
+  opacity: 0.8;
+}
+
+.lux-ai-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-ivory, #F5F0E9);
+  font-size: 13.5px;
+  font-family: inherit;
+  padding: 8px 4px;
+  min-height: 38px;
+}
+
+.lux-ai-input::placeholder {
+  color: rgba(216, 196, 183, 0.4);
+  font-size: 12.5px;
+}
+
+.lux-ai-send-btn {
+  background: var(--color-coral, #E45F60);
+  color: #ffffff;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(228, 95, 96, 0.35);
+}
+
+.lux-ai-send-btn:hover:not(:disabled) {
+  background: #d64f50;
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(228, 95, 96, 0.55);
+}
+
+.lux-ai-send-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.lux-send-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── 11. Footer ── */
+.lux-ai-drawer-footer {
+  padding: 6px 14px 10px;
+  text-align: center;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.32);
+  letter-spacing: 0.02em;
+  background: #0d0c14;
+}

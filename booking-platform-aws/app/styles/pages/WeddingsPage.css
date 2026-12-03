@@ -1,0 +1,1546 @@
+/* ==========================================================================
+   MAGNEVENTS ROYAL EDITORIAL WEDDINGS LOOKBOOK (/weddings)
+   Alternating Deep Velvet Maroon-Charcoal (#160A0D) & Warm Ivory (#FAF5EE)
+   Sabyasachi / Udaipur Palace Aesthetic • Mobile-First Horizontal Snap Tracks
+   ========================================================================== */
+
+.wed-editorial-root {
+  --wed-dark: #160A0D;
+  --wed-dark-card: rgba(36, 18, 22, 0.78);
+  --wed-gold: #E6B85C;
+  --wed-gold-soft: #F3D48B;
+  --wed-gold-border: rgba(230, 184, 92, 0.25);
+  --wed-gold-border-strong: rgba(230, 184, 92, 0.55);
+  --wed-ivory-bg: #FAF5EE;
+  --wed-ivory-card: #FFFFFF;
+  --wed-burgundy: #2A0E14;
+  --wed-burgundy-muted: #5C353D;
+  --wed-antique-gold: #D8B467;
+  --wed-coral: #E85D56;
+  --wed-text-light: #F9F4ED;
+  --wed-text-rose: #DECAC4;
+
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--wed-dark);
+  color: var(--wed-text-light);
+  font-family: var(--font-wed-sans, var(--font-sans, 'Plus Jakarta Sans', sans-serif));
+  padding-bottom: 48px;
+}
+
+.wed-editorial-root :is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--wed-gold);
+  outline-offset: 2px;
+}
+
+.wed-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ==========================================================================
+   SECTION 1: DARK ROYAL EDITORIAL HERO (#160A0D)
+   ========================================================================== */
+.wed-dark-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1E0B10 0%, var(--wed-dark) 100%);
+  padding: 20px 0 64px;
+  border-bottom: 1px solid var(--wed-gold-border);
+}
+
+.wed-hero-palace-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.wed-hero-jaali-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.14;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 35%, rgba(0, 0, 0, 1) 20%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 35%, rgba(0, 0, 0, 1) 20%, transparent 90%);
+}
+
+.wed-hero-radial-gold {
+  position: absolute;
+  top: -120px;
+  right: 6%;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(230, 184, 92, 0.16) 0%, transparent 70%);
+  filter: blur(36px);
+}
+
+.wed-hero-radial-crimson {
+  position: absolute;
+  top: 20%;
+  left: -10%;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(138, 36, 56, 0.24) 0%, transparent 70%);
+  filter: blur(42px);
+}
+
+/* Sub-ribbon below global Nav */
+.wed-editorial-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 16px;
+  margin-bottom: 28px;
+  border-radius: 16px;
+  background: var(--wed-dark-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--wed-gold-border);
+}
+
+.wed-ribbon-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wed-ribbon-serif {
+  font-family: var(--font-wed-display, serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--wed-text-light);
+}
+
+.wed-ribbon-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--wed-gold-border);
+  background: rgba(230, 184, 92, 0.12);
+  color: var(--wed-gold-soft);
+  font-family: var(--font-wed-display, serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.wed-ribbon-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.wed-ribbon-links button {
+  background: transparent;
+  border: none;
+  color: var(--wed-text-rose);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.wed-ribbon-links button:hover {
+  color: var(--wed-gold-soft);
+}
+
+.wed-ribbon-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wed-gold-outline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 184, 92, 0.45);
+  background: rgba(230, 184, 92, 0.1);
+  color: var(--wed-gold-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.wed-coral-pill-btn {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: none;
+  background: var(--wed-coral);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(232, 93, 86, 0.35);
+}
+
+/* Split-Screen Editorial Hero */
+.wed-hero-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.wed-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--wed-dark-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--wed-gold-border);
+  color: var(--wed-gold-soft);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.wed-hero-title {
+  font-family: var(--font-wed-display, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(2.45rem, 4.9vw, 4.35rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--wed-text-light);
+  margin-bottom: 18px;
+}
+
+.wed-gold-italic {
+  display: inline;
+  font-style: italic;
+  padding-right: 0.16em;
+  margin-right: -0.16em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: linear-gradient(135deg, #FCE7AD 0%, var(--wed-gold) 55%, #C9912B 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.wed-hero-sub {
+  font-size: clamp(0.96rem, 1.35vw, 1.1rem);
+  line-height: 1.62;
+  color: var(--wed-text-rose);
+  max-width: 580px;
+  margin-bottom: 24px;
+}
+
+/* Unified Single-Row Search Card */
+.wed-search-card {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--wed-dark-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--wed-gold-border);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+}
+
+.wed-search-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr 0.9fr auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.wed-search-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(22, 10, 13, 0.72);
+  border: 1px solid rgba(230, 184, 92, 0.18);
+  cursor: pointer;
+}
+
+.wed-field-micro-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wed-gold);
+  margin-bottom: 3px;
+}
+
+.wed-field-input-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.wed-field-icon {
+  color: var(--wed-gold-soft);
+  flex-shrink: 0;
+}
+
+.wed-field-input-row select,
+.wed-field-input-row input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--wed-text-light);
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.wed-field-input-row select option {
+  background-color: #160A0D;
+  color: #F9F4ED;
+}
+
+.wed-coral-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #F06D67 0%, var(--wed-coral) 100%);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(232, 93, 86, 0.36);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.wed-coral-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+/* Right Hero Jharokha Arch Frame */
+.wed-hero-arch-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.6;
+  border-radius: 210px 210px 24px 24px / 150px 150px 24px 24px;
+  overflow: hidden;
+  border: 1px solid rgba(230, 184, 92, 0.45);
+  box-shadow:
+    0 28px 60px rgba(0, 0, 0, 0.58),
+    0 0 0 6px rgba(230, 184, 92, 0.07);
+  background: #220D12;
+}
+
+.wed-hero-arch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wed-cinematic-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(22, 10, 13, 0.92) 15%, rgba(22, 10, 13, 0.18) 65%, transparent 100%);
+  pointer-events: none;
+}
+
+.wed-arch-floating-rating {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(22, 10, 13, 0.84);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--wed-gold-border);
+  color: var(--wed-gold-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wed-arch-bottom-overlay {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2;
+}
+
+.wed-arch-caption-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wed-gold);
+  margin-bottom: 4px;
+}
+
+.wed-arch-caption-title {
+  font-family: var(--font-wed-display, serif);
+  font-size: 24px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+
+.wed-preview-reel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 184, 92, 0.5);
+  background: rgba(22, 10, 13, 0.85);
+  backdrop-filter: blur(10px);
+  color: var(--wed-gold-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   SECTION 2 & 4 & 6: WARM IVORY HERITAGE SECTIONS (#FAF5EE)
+   ========================================================================== */
+.wed-ivory-section {
+  position: relative;
+  background-color: var(--wed-ivory-bg);
+  color: var(--wed-burgundy);
+  padding: 68px 0;
+  border-bottom: 1px solid rgba(216, 180, 103, 0.4);
+}
+
+.wed-section-head-ivory,
+.wed-section-head-dark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.wed-ivory-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--wed-antique-gold);
+  background: rgba(216, 180, 103, 0.14);
+  color: var(--wed-burgundy);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.wed-ivory-h2 {
+  font-family: var(--font-wed-display, serif);
+  font-size: clamp(1.95rem, 3.6vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--wed-burgundy);
+}
+
+.wed-burgundy-italic {
+  font-style: italic;
+  color: #9A5B13;
+}
+
+.wed-swipe-meta-mobile {
+  display: none;
+}
+
+.wed-swipe-hint {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wed-burgundy-muted);
+}
+
+.wed-swipe-hint-dark {
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wed-gold-soft);
+}
+
+.wed-swipe-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wed-swipe-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(42, 14, 20, 0.22);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.wed-swipe-dot.is-active {
+  width: 22px;
+  background: var(--wed-coral);
+}
+
+/* Ritual Cards Grid (Desktop 4-Col Aspect 3/4) */
+.wed-ritual-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.wed-ritual-portrait-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid var(--wed-antique-gold);
+  background: #220D12;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(42, 14, 20, 0.14);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.wed-ritual-portrait-card.is-active {
+  border-color: var(--wed-coral);
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px rgba(42, 14, 20, 0.22);
+}
+
+.wed-ritual-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.wed-ritual-portrait-card:hover .wed-ritual-card-img {
+  transform: scale(1.05);
+}
+
+.wed-ritual-card-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 2;
+}
+
+.wed-ritual-day-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(22, 10, 13, 0.84);
+  color: var(--wed-gold-soft);
+  border: 1px solid rgba(230, 184, 92, 0.42);
+}
+
+.wed-ritual-day-badge.is-haldi { color: #FCD34D; }
+.wed-ritual-day-badge.is-sangeet { color: #F9A8D4; }
+.wed-ritual-day-badge.is-varmala { color: #6EE7B7; }
+.wed-ritual-day-badge.is-sufi { color: #FDBA74; }
+
+.wed-ritual-card-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+}
+
+.wed-ritual-card-name {
+  font-family: var(--font-wed-display, serif);
+  font-size: 23px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.wed-ritual-card-fee {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wed-gold-soft);
+}
+
+/* Auto-Synced Ivory & Gold Detail Panel */
+.wed-ivory-detail-panel {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+  padding: 26px;
+  border-radius: 22px;
+  background: var(--wed-ivory-card);
+  border: 1px solid var(--wed-antique-gold);
+  box-shadow: 0 18px 40px rgba(42, 14, 20, 0.08);
+}
+
+.wed-panel-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.wed-panel-price-tag {
+  font-size: 13px;
+  font-weight: 800;
+  color: #9A5B13;
+}
+
+.wed-panel-title {
+  font-family: var(--font-wed-display, serif);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--wed-burgundy);
+  margin-bottom: 14px;
+}
+
+.wed-panel-blocks {
+  display: grid;
+  gap: 10px;
+}
+
+.wed-panel-info-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FAF5EE;
+  border: 1px solid rgba(216, 180, 103, 0.45);
+}
+
+.wed-panel-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #8B5212;
+  margin-bottom: 5px;
+}
+
+.wed-panel-copy {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--wed-burgundy);
+}
+
+.wed-ivory-panel-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #FAF5EE 0%, #F4EADA 100%);
+  border: 1px solid var(--wed-antique-gold);
+}
+
+.wed-setlist-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.wed-setlist-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(216, 180, 103, 0.65);
+  color: var(--wed-burgundy);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.wed-panel-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wed-burgundy-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--wed-burgundy);
+  background: transparent;
+  color: var(--wed-burgundy);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   SECTION 3 & 5: DARK ROYAL MAROON SECTIONS (#160A0D)
+   ========================================================================== */
+.wed-dark-section {
+  position: relative;
+  background-color: var(--wed-dark);
+  color: var(--wed-text-light);
+  padding: 68px 0;
+  border-bottom: 1px solid var(--wed-gold-border);
+}
+
+.wed-dark-h2 {
+  font-family: var(--font-wed-display, serif);
+  font-size: clamp(1.95rem, 3.6vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--wed-text-light);
+}
+
+.wed-roster-right-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Vibe Filter Track */
+.wed-vibe-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 24px;
+}
+
+.wed-vibe-pill {
+  flex-shrink: 0;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--wed-dark-card);
+  border: 1px solid var(--wed-gold-border);
+  color: var(--wed-text-rose);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wed-vibe-pill.is-active,
+.wed-vibe-pill:hover {
+  border-color: var(--wed-gold);
+  background: rgba(230, 184, 92, 0.16);
+  color: var(--wed-gold-soft);
+}
+
+/* Desktop 3-Column Artist Grid */
+.wed-artist-deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.wed-artist-deck-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  padding: 14px;
+  background: var(--wed-dark-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--wed-gold-border);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.wed-artist-deck-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--wed-gold-border-strong);
+}
+
+.wed-artist-arch-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 130px 130px 16px 16px / 82px 82px 16px 16px;
+  border: 1px solid rgba(230, 184, 92, 0.4);
+  margin-bottom: 14px;
+}
+
+.wed-artist-arch-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.wed-badge-verified,
+.wed-badge-rating {
+  position: absolute;
+  top: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(22, 10, 13, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--wed-gold-border);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.wed-badge-verified {
+  left: 12px;
+  color: var(--wed-text-light);
+}
+
+.wed-badge-rating {
+  right: 12px;
+  color: var(--wed-gold-soft);
+}
+
+.wed-artist-reel-trigger {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(22, 10, 13, 0.86);
+  border: 1px solid rgba(230, 184, 92, 0.45);
+  color: var(--wed-gold-soft);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wed-artist-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.wed-artist-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wed-artist-card-name {
+  font-family: var(--font-wed-display, serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--wed-text-light);
+}
+
+.wed-artist-card-loc {
+  font-size: 12.5px;
+  color: var(--wed-text-rose);
+  margin: 3px 0 10px;
+}
+
+.wed-artist-profile-link {
+  color: var(--wed-gold-soft);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.wed-artist-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.wed-artist-ceremony-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(230, 184, 92, 0.12);
+  border: 1px solid rgba(230, 184, 92, 0.25);
+  color: var(--wed-gold-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.wed-artist-fee-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--wed-gold-border);
+  font-size: 12.5px;
+  color: var(--wed-text-rose);
+}
+
+.wed-artist-fee-bar strong {
+  color: var(--wed-text-light);
+  font-size: 14.5px;
+}
+
+.wed-artist-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.wed-shortlist-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: rgba(22, 10, 13, 0.72);
+  border: 1px solid var(--wed-gold-border);
+  color: var(--wed-gold-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wed-shortlist-pill.is-added {
+  border-color: var(--wed-coral);
+  background: rgba(232, 93, 86, 0.18);
+  color: #FFFFFF;
+}
+
+.wed-dark-empty-panel {
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--wed-dark-card);
+  border: 1px solid var(--wed-gold-border);
+  text-align: center;
+}
+
+.wed-dark-empty-panel p {
+  color: var(--wed-text-rose);
+  margin: 8px auto 16px;
+}
+
+/* ==========================================================================
+   SECTION 4: 2-DAY SHADI LINEUP & BUDGET BUILDER (#FAF5EE)
+   ========================================================================== */
+.wed-builder-chips-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 20px;
+}
+
+.wed-builder-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid var(--wed-antique-gold);
+  color: var(--wed-burgundy);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wed-builder-chip.is-selected {
+  background: var(--wed-burgundy);
+  border-color: var(--wed-burgundy);
+  color: #FAF5EE;
+}
+
+.wed-builder-chip-check {
+  font-weight: 800;
+  color: var(--wed-gold);
+}
+
+.wed-ivory-builder-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 24px;
+}
+
+.wed-builder-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wed-builder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(216, 180, 103, 0.55);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wed-builder-row.is-selected {
+  border-color: var(--wed-burgundy);
+  box-shadow: 0 8px 24px rgba(42, 14, 20, 0.08);
+}
+
+.wed-builder-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wed-builder-row-left strong {
+  display: block;
+  font-size: 15px;
+  color: var(--wed-burgundy);
+}
+
+.wed-builder-row-left span {
+  font-size: 12.5px;
+  color: var(--wed-burgundy-muted);
+}
+
+.wed-builder-checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--wed-burgundy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #FAF5EE;
+}
+
+.wed-builder-row.is-selected .wed-builder-checkbox {
+  background: var(--wed-burgundy);
+}
+
+.wed-builder-row-price {
+  font-size: 15.5px;
+  color: #8B5212;
+  flex-shrink: 0;
+}
+
+.wed-builder-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--wed-antique-gold);
+  box-shadow: 0 18px 40px rgba(42, 14, 20, 0.08);
+}
+
+.wed-summary-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wed-bundle-badge,
+.wed-rider-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.wed-bundle-badge {
+  background: rgba(16, 185, 129, 0.14);
+  color: #065F46;
+}
+
+.wed-rider-badge {
+  background: rgba(216, 180, 103, 0.18);
+  color: var(--wed-burgundy);
+}
+
+.wed-builder-total {
+  font-family: var(--font-wed-display, serif);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--wed-burgundy);
+}
+
+.wed-builder-savings-line {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #065F46;
+}
+
+.wed-builder-selected-list {
+  list-style: none;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--wed-burgundy);
+}
+
+.wed-builder-selected-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wed-builder-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ==========================================================================
+   SECTION 5: TRUST PILLARS (#160A0D) & SECTION 6: REAL WEDDINGS (#FAF5EE)
+   ========================================================================== */
+.wed-trust-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.wed-trust-glass-card {
+  padding: 22px;
+  border-radius: 18px;
+  background: var(--wed-dark-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--wed-gold-border);
+}
+
+.wed-trust-gold-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(230, 184, 92, 0.14);
+  border: 1px solid rgba(230, 184, 92, 0.35);
+  color: var(--wed-gold-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.wed-trust-glass-card h3 {
+  font-family: var(--font-wed-display, serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--wed-text-light);
+  margin-bottom: 6px;
+}
+
+.wed-trust-glass-card p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--wed-text-rose);
+}
+
+.wed-stories-track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.wed-ivory-story-card {
+  border-radius: 20px;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid var(--wed-antique-gold);
+  box-shadow: 0 14px 32px rgba(42, 14, 20, 0.08);
+}
+
+.wed-story-photo-wrap {
+  position: relative;
+  height: 185px;
+}
+
+.wed-story-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wed-story-guests-badge {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(22, 10, 13, 0.84);
+  color: var(--wed-gold-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.wed-story-body {
+  padding: 18px;
+}
+
+.wed-story-stars {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+
+.wed-story-body h3 {
+  font-family: var(--font-wed-display, serif);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--wed-burgundy);
+}
+
+.wed-story-couple {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8B5212;
+  margin: 2px 0 10px;
+}
+
+.wed-story-body p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--wed-burgundy-muted);
+}
+
+.wed-story-footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(216, 180, 103, 0.45);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wed-burgundy);
+}
+
+/* ==========================================================================
+   FLOATING CURATOR, MOBILE STICKY BAR (bottom: 68px) & 2-STEP MODAL
+   ========================================================================== */
+.wed-floating-curator {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 940;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: rgba(22, 10, 13, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(230, 184, 92, 0.45);
+  color: var(--wed-text-light);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+.wed-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+}
+
+.wed-mobile-sticky-cta {
+  display: none;
+}
+
+/* 2-Step Concierge Modal */
+.wed-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(22, 10, 13, 0.86);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.wed-modal-card {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 26px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #220D12 0%, #160A0D 100%);
+  border: 1px solid var(--wed-gold-border-strong);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+}
+
+.wed-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--wed-gold-border);
+}
+
+.wed-modal-title {
+  font-family: var(--font-wed-display, serif);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--wed-text-light);
+}
+
+.wed-modal-close {
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--wed-dark-card);
+  border: 1px solid var(--wed-gold-border);
+  color: var(--wed-text-light);
+  cursor: pointer;
+}
+
+.wed-step-indicator {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.wed-step-pill {
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--wed-dark-card);
+  border: 1px solid var(--wed-gold-border);
+  color: var(--wed-text-rose);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.wed-step-pill.is-active {
+  border-color: var(--wed-gold);
+  background: rgba(230, 184, 92, 0.16);
+  color: var(--wed-gold-soft);
+}
+
+.wed-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wed-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wed-text-rose);
+  margin-bottom: 5px;
+}
+
+.wed-input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: rgba(22, 10, 13, 0.85);
+  border: 1px solid var(--wed-gold-border);
+  color: var(--wed-text-light);
+  font-size: 14px;
+}
+
+.wed-input.has-error {
+  border-color: var(--wed-coral);
+}
+
+.wed-err-msg {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--wed-coral);
+  font-weight: 600;
+}
+
+.wed-modal-back-btn {
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: var(--wed-dark-card);
+  border: 1px solid var(--wed-gold-border);
+  color: var(--wed-text-light);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   TABLET & MOBILE-FIRST HORIZONTAL SWIPE ARCHITECTURE
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .wed-hero-split,
+  .wed-ivory-detail-panel,
+  .wed-ivory-builder-grid {
+    grid-template-columns: 1fr;
+  }
+  .wed-search-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .wed-search-submit {
+    grid-column: 1 / -1;
+  }
+  .wed-trust-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .wed-editorial-root {
+    padding-bottom: 144px;
+  }
+  .wed-container {
+    padding: 0 16px;
+  }
+  .wed-dark-hero {
+    padding: 14px 0 36px;
+  }
+  .wed-editorial-ribbon {
+    display: none;
+  }
+  .wed-hero-split {
+    gap: 20px;
+  }
+  .wed-hero-arch-frame {
+    aspect-ratio: 16 / 10;
+    border-radius: 120px 120px 18px 18px / 68px 68px 18px 18px;
+  }
+  .wed-search-card {
+    padding: 12px;
+  }
+  .wed-search-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .wed-search-date-field,
+  .wed-search-submit {
+    grid-column: 1 / -1;
+  }
+  .wed-ivory-section,
+  .wed-dark-section {
+    padding: 48px 0;
+  }
+
+  .wed-swipe-meta-mobile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wed-swipe-hint-dark {
+    display: inline-block;
+  }
+
+  /* 76vw Peek Horizontal Snap Swipe for Ritual Cards */
+  .wed-ritual-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    margin: 0 -16px 20px;
+    padding: 4px 16px 12px;
+  }
+  .wed-ritual-portrait-card {
+    min-width: 76vw;
+    flex-shrink: 0;
+    scroll-snap-align: center;
+  }
+
+  /* 82vw Peek Horizontal Snap Swipe for Performers, Trust & Stories */
+  .wed-artist-deck,
+  .wed-trust-track,
+  .wed-stories-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    margin: 0 -16px;
+    padding: 4px 16px 10px;
+  }
+  .wed-artist-deck-card,
+  .wed-ivory-story-card {
+    min-width: 82vw;
+    flex-shrink: 0;
+    scroll-snap-align: center;
+  }
+  .wed-trust-glass-card {
+    min-width: 76vw;
+    flex-shrink: 0;
+    scroll-snap-align: center;
+  }
+
+  .wed-floating-curator {
+    display: none;
+  }
+
+  /* Docked flush right above the fixed BottomNav without overlap */
+  .wed-mobile-sticky-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    z-index: 945;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: rgba(22, 10, 13, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--wed-gold-border);
+    border-bottom: 1px solid rgba(230, 184, 92, 0.25);
+  }
+  .wed-mobile-sticky-cta strong {
+    display: block;
+    font-size: 13px;
+    color: var(--wed-text-light);
+  }
+  .wed-mobile-sticky-cta span {
+    font-size: 11px;
+    color: var(--wed-gold-soft);
+  }
+}

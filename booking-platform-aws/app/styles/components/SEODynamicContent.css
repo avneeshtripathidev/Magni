@@ -1,0 +1,946 @@
+/* ==========================================================================
+   SEODynamicContent.css — Magnevents Color Guidelines Strict Implementation
+   Palette: Coral (#E45F60), Marigold (#E8B943), Soft Charcoal (#29272A),
+   Warm Ivory (#F5F0E9), Wine Red (#7E3044), Rose Stone (#D8C4B7)
+   ========================================================================== */
+
+.seo-dynamic-content {
+  padding: 60px 20px 80px;
+  background: transparent !important;
+  color: var(--color-ivory, #F5F0E9);
+  position: relative;
+  overflow: hidden;
+}
+
+.seo-dynamic-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+/* --------------------------------------------------------------------------
+   1. Overview Section
+   -------------------------------------------------------------------------- */
+.seo-overview-card {
+  background: linear-gradient(145deg, rgba(28, 20, 25, 0.75) 0%, rgba(58, 18, 30, 0.45) 100%) !important;
+  border: 1px solid rgba(216, 196, 183, 0.22) !important;
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 30px rgba(126, 48, 68, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+
+.seo-section-tag {
+  color: var(--color-marigold, #E8B943);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(126, 48, 68, 0.25);
+  border: 1px solid rgba(232, 185, 67, 0.35);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.seo-overview-title {
+  font-family: var(--font-display, "Playfair Display", serif);
+  font-size: clamp(2rem, 3.8vw, 2.7rem);
+  margin-bottom: 22px;
+  color: var(--color-ivory, #F5F0E9);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.seo-overview-body {
+  line-height: 1.85;
+  font-size: 1.05rem;
+  color: rgba(245, 240, 233, 0.82);
+}
+
+.seo-overview-body p {
+  margin-bottom: 16px;
+}
+
+.seo-overview-body strong {
+  color: var(--color-marigold, #E8B943);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Visual Highlights Grid (Show Don't Just Tell)
+   -------------------------------------------------------------------------- */
+.seo-visual-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 28px 0 32px 0;
+}
+
+.seo-v-pill {
+  background: rgba(35, 24, 30, 0.75);
+  border: 1px solid rgba(216, 196, 183, 0.22);
+  border-radius: 18px;
+  padding: 18px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.seo-v-pill:hover {
+  transform: translateY(-4px);
+  border-color: rgba(232, 185, 67, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(232, 185, 67, 0.15);
+  background: rgba(45, 28, 36, 0.85);
+}
+
+.seo-v-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(126, 48, 68, 0.35) 0%, rgba(228, 95, 96, 0.20) 100%);
+  border: 1px solid rgba(232, 185, 67, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #E8B943;
+}
+
+.seo-v-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.seo-v-text strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #F5F0E9;
+  letter-spacing: -0.01em;
+}
+
+.seo-v-text span {
+  font-size: 12px;
+  color: rgba(245, 240, 233, 0.72);
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   3-Step Visual Booking Flow Diagram / Timeline
+   -------------------------------------------------------------------------- */
+.seo-visual-flow-card {
+  background: linear-gradient(155deg, rgba(32, 22, 28, 0.85) 0%, rgba(18, 14, 18, 0.95) 100%);
+  border: 1px solid rgba(216, 196, 183, 0.20);
+  border-radius: 20px;
+  padding: 24px 28px;
+  margin-bottom: 32px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.seo-flow-header {
+  margin-bottom: 20px;
+}
+
+.seo-flow-badge {
+  display: inline-block;
+  background: rgba(232, 185, 67, 0.12);
+  border: 1px solid rgba(232, 185, 67, 0.35);
+  color: #E8B943;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.seo-flow-header h3 {
+  font-size: 1.25rem;
+  font-family: var(--font-display, "Playfair Display", serif);
+  font-weight: 700;
+  color: #F5F0E9;
+  margin: 0;
+}
+
+.seo-how-it-works-flow {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.seo-flow-step {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(216, 196, 183, 0.15);
+  border-radius: 14px;
+  padding: 18px 16px;
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.seo-flow-step:hover {
+  border-color: rgba(232, 185, 67, 0.4);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.seo-flow-step-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.seo-flow-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #E45F60, #7E3044);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px rgba(228, 95, 96, 0.4);
+}
+
+.seo-flow-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #F5F0E9;
+}
+
+.seo-flow-step p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(245, 240, 233, 0.7);
+  margin: 0;
+}
+
+.seo-flow-divider {
+  color: #E8B943;
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   Collapsible/Expandable Reading View for Guide Narrative
+   -------------------------------------------------------------------------- */
+.seo-overview-body-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+
+.seo-overview-body-wrap {
+  width: 100%;
+  position: relative;
+  max-height: 220px;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+
+.seo-overview-body-wrap:not(.is-expanded)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 90px;
+  background: linear-gradient(180deg, transparent 0%, rgba(28, 20, 25, 0.95) 85%, rgba(28, 20, 25, 1) 100%);
+  pointer-events: none;
+}
+
+.seo-overview-body-wrap.is-expanded {
+  max-height: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   GEO & AI Summary Fast-Facts Card
+   -------------------------------------------------------------------------- */
+.seo-ai-summary-card {
+  background: linear-gradient(145deg, rgba(42, 22, 32, 0.90) 0%, rgba(20, 14, 20, 0.95) 100%);
+  border: 1px solid rgba(232, 185, 67, 0.40);
+  border-radius: 18px;
+  padding: 24px 26px;
+  margin: 20px 0 28px 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.50), 0 0 25px rgba(232, 185, 67, 0.12);
+}
+
+.seo-ai-summary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(232, 185, 67, 0.15);
+  border: 1px solid rgba(232, 185, 67, 0.45);
+  color: #E8B943;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.seo-ai-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.seo-ai-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(216, 196, 183, 0.14);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.seo-ai-summary-item span:first-child {
+  font-size: 11.5px;
+  color: rgba(245, 240, 233, 0.65);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.seo-ai-summary-item strong {
+  font-size: 13.5px;
+  color: #F5F0E9;
+  font-weight: 700;
+}
+
+.seo-ai-summary-item strong.gold-val {
+  color: #E8B943;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Luxury HTML Tables (Comparison Matrix & Pricing Grid)
+   -------------------------------------------------------------------------- */
+.seo-table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 24px 0 32px 0;
+  border-radius: 16px;
+  border: 1px solid rgba(216, 196, 183, 0.22);
+  background: rgba(26, 18, 24, 0.85);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+.seo-content-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13.5px;
+  min-width: 620px;
+}
+
+.seo-content-table th {
+  background: linear-gradient(135deg, rgba(126, 48, 68, 0.55) 0%, rgba(55, 18, 28, 0.75) 100%);
+  color: #E8B943;
+  font-weight: 800;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(232, 185, 67, 0.35);
+  letter-spacing: 0.04em;
+  font-size: 12.5px;
+  text-transform: uppercase;
+}
+
+.seo-content-table th.magne-col {
+  background: linear-gradient(135deg, rgba(228, 95, 96, 0.45) 0%, rgba(126, 48, 68, 0.75) 100%);
+  color: #FFF;
+  border-left: 1.5px solid rgba(232, 185, 67, 0.55);
+  border-right: 1.5px solid rgba(232, 185, 67, 0.55);
+}
+
+.seo-content-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(216, 196, 183, 0.12);
+  color: rgba(245, 240, 233, 0.82);
+  line-height: 1.5;
+}
+
+.seo-content-table td.magne-col {
+  background: rgba(232, 185, 67, 0.08);
+  border-left: 1.5px solid rgba(232, 185, 67, 0.45);
+  border-right: 1.5px solid rgba(232, 185, 67, 0.45);
+  color: #FFF;
+  font-weight: 600;
+}
+
+.seo-content-table tr:hover td {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.seo-content-table tr:hover td.magne-col {
+  background: rgba(232, 185, 67, 0.14);
+}
+
+.seo-content-table tr:last-child td {
+  border-bottom: none;
+}
+
+.seo-overview-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(232, 185, 67, 0.12);
+  border: 1px solid rgba(232, 185, 67, 0.35);
+  color: #E8B943;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.seo-overview-toggle-btn:hover {
+  background: rgba(232, 185, 67, 0.22);
+  border-color: #E8B943;
+  color: #FFF;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(232, 185, 67, 0.25);
+}
+
+.seo-toggle-chevron {
+  transition: transform 0.25s ease;
+}
+
+.seo-toggle-chevron.is-rotated {
+  transform: rotate(180deg);
+}
+
+.seo-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #E8B943;
+  box-shadow: 0 0 6px #E8B943;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Services Section
+   -------------------------------------------------------------------------- */
+.seo-services-head {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.seo-services-title {
+  font-family: var(--font-display, "Playfair Display", serif);
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  color: var(--color-ivory, #F5F0E9);
+  margin-top: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.seo-services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.seo-service-card {
+  background: linear-gradient(145deg, rgba(28, 20, 25, 0.72) 0%, rgba(52, 16, 26, 0.42) 100%) !important;
+  border: 1px solid rgba(216, 196, 183, 0.20) !important;
+  padding: 32px 28px;
+  border-radius: 20px;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50), 0 0 20px rgba(126, 48, 68, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.seo-service-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(232, 185, 67, 0.55) !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75), 0 0 30px rgba(228, 95, 96, 0.22) !important;
+}
+
+.seo-service-icon-wrap {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(126, 48, 68, 0.35) 0%, rgba(228, 95, 96, 0.2) 100%);
+  border: 1px solid rgba(232, 185, 67, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  color: var(--color-marigold, #E8B943);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.seo-service-card-title {
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+  color: var(--color-ivory, #F5F0E9);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.seo-service-card-desc {
+  color: rgba(245, 240, 233, 0.72);
+  line-height: 1.65;
+  font-size: 0.96rem;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. Mid-content Concierge Quick Booking Callout
+   -------------------------------------------------------------------------- */
+.seo-callout-card {
+  background: linear-gradient(145deg, rgba(48, 18, 28, 0.85) 0%, rgba(126, 48, 68, 0.55) 100%) !important;
+  border: 1.5px solid rgba(232, 185, 67, 0.45) !important;
+  border-radius: 24px;
+  padding: 36px 34px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 35px rgba(126, 48, 68, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.seo-callout-left {
+  flex: 1;
+  min-width: 280px;
+}
+
+.seo-callout-title {
+  color: var(--color-ivory, #F5F0E9);
+  font-size: 1.65rem;
+  margin: 0 0 8px 0;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.seo-callout-desc {
+  color: rgba(245, 240, 233, 0.78);
+  margin: 0;
+  font-size: 1rem;
+  max-width: 620px;
+  line-height: 1.55;
+}
+
+.seo-callout-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Primary Action Button: Celebration Action Gradient */
+.seo-btn-concierge-primary {
+  background: linear-gradient(135deg, var(--color-wine, #7E3044) 0%, var(--color-coral, #E45F60) 100%);
+  color: #FFFFFF;
+  font-weight: 800;
+  padding: 13px 26px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(228, 95, 96, 0.35);
+  transition: all 0.25s ease;
+}
+
+.seo-btn-concierge-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(228, 95, 96, 0.45);
+}
+
+/* WhatsApp Secondary Button */
+.seo-btn-concierge-whatsapp {
+  background: #25D366;
+  color: #FFFFFF;
+  font-weight: 700;
+  padding: 13px 22px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.35);
+  transition: all 0.25s ease;
+  text-decoration: none;
+}
+
+.seo-btn-concierge-whatsapp:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(37, 211, 102, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   4. FAQ Section
+   -------------------------------------------------------------------------- */
+.seo-faqs-wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.seo-faqs-head {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.seo-faqs-title {
+  font-family: var(--font-display, "Playfair Display", serif);
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  color: var(--color-ivory, #F5F0E9);
+  margin-top: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.seo-faqs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.seo-faq-item {
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.25s ease;
+  background: linear-gradient(145deg, rgba(28, 20, 25, 0.72) 0%, rgba(50, 16, 25, 0.40) 100%) !important;
+  border: 1px solid rgba(216, 196, 183, 0.18) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+
+.seo-faq-item.is-open {
+  background: linear-gradient(145deg, rgba(48, 20, 28, 0.85) 0%, rgba(85, 24, 40, 0.58) 100%) !important;
+  border: 1px solid rgba(232, 185, 67, 0.50) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 25px rgba(232, 185, 67, 0.15) !important;
+}
+
+.seo-faq-trigger {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  background: transparent;
+  color: var(--color-ivory, #F5F0E9);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  text-align: left;
+  gap: 16px;
+  transition: color 0.2s ease;
+}
+
+.seo-faq-item.is-open .seo-faq-trigger {
+  color: var(--color-marigold, #E8B943);
+}
+
+.seo-faq-chevron {
+  color: var(--color-rose-stone, #D8C4B7);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
+  flex-shrink: 0;
+}
+
+.seo-faq-item.is-open .seo-faq-chevron {
+  transform: rotate(180deg);
+  color: var(--color-marigold, #E8B943);
+}
+
+.seo-faq-content {
+  padding: 0 24px 22px;
+  color: rgba(245, 240, 233, 0.82);
+  line-height: 1.7;
+  font-size: 0.98rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. Related Searches
+   -------------------------------------------------------------------------- */
+.seo-related-wrap {
+  text-align: center;
+}
+
+.seo-related-title {
+  font-size: 1.35rem;
+  margin-bottom: 22px;
+  color: rgba(245, 240, 233, 0.85);
+  font-weight: 600;
+}
+
+.seo-related-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.seo-related-chip {
+  padding: 9px 20px;
+  background: rgba(38, 30, 34, 0.80) !important;
+  border: 1px solid rgba(216, 196, 183, 0.18) !important;
+  border-radius: 30px;
+  color: rgba(245, 240, 233, 0.85);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: all 0.25s ease;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+.seo-related-chip:hover {
+  background: rgba(126, 48, 68, 0.28);
+  border-color: rgba(232, 185, 67, 0.5);
+  color: var(--color-marigold, #E8B943);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.lux-gold-gradient {
+  background: linear-gradient(135deg, #F5F0E9 0%, #E8B943 50%, #E45F60 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  display: inline-block;
+}
+
+@media (max-width: 1024px) {
+  .seo-visual-highlights-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .seo-dynamic-content {
+    padding: 30px 14px 60px;
+  }
+
+  .seo-overview-card {
+    padding: 22px 16px !important;
+    border-radius: 20px !important;
+    background: linear-gradient(155deg, rgba(28, 18, 24, 0.92) 0%, rgba(42, 14, 22, 0.82) 100%) !important;
+    border: 1px solid rgba(216, 196, 183, 0.22) !important;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65) !important;
+  }
+
+  .seo-section-tag {
+    font-size: 11px !important;
+    padding: 4px 12px !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  .seo-overview-title {
+    font-size: clamp(1.4rem, 5.5vw, 1.85rem) !important;
+    line-height: 1.3 !important;
+    margin-bottom: 18px !important;
+  }
+
+  /* 4 Highlights: Smooth Swipe Carousel with comfortable card widths */
+  .seo-visual-highlights-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    gap: 12px !important;
+    margin: 16px -16px 22px -16px !important;
+    padding: 4px 16px 14px 16px !important;
+    width: calc(100% + 32px) !important;
+    box-sizing: border-box !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+
+  .seo-visual-highlights-grid::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .seo-v-pill {
+    flex: 0 0 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+    scroll-snap-align: start !important;
+    padding: 15px 16px !important;
+    border-radius: 16px !important;
+    background: rgba(35, 24, 30, 0.85) !important;
+    border: 1px solid rgba(216, 196, 183, 0.22) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .seo-v-icon-wrap {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 10px !important;
+  }
+
+  .seo-v-text strong {
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+  }
+
+  .seo-v-text span {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+
+  /* 3-Step Visual Booking Flow: Clean, intuitive vertical step-timeline */
+  .seo-visual-flow-card {
+    padding: 20px 16px !important;
+    border-radius: 18px !important;
+    margin-bottom: 24px !important;
+    background: linear-gradient(155deg, rgba(32, 22, 28, 0.92) 0%, rgba(18, 14, 18, 0.98) 100%) !important;
+    border: 1px solid rgba(216, 196, 183, 0.24) !important;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  .seo-flow-header {
+    margin-bottom: 16px !important;
+  }
+
+  .seo-flow-header h3 {
+    font-size: 1.18rem !important;
+    line-height: 1.35 !important;
+    margin-top: 6px !important;
+  }
+
+  .seo-how-it-works-flow {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    margin: 14px 0 0 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .seo-how-it-works-flow::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .seo-flow-step {
+    flex: none !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(216, 196, 183, 0.18) !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    transition: all 0.25s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+
+  .seo-flow-step:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: rgba(232, 185, 67, 0.45) !important;
+  }
+
+  .seo-flow-step-top {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin-bottom: 0 !important;
+  }
+
+  .seo-flow-num {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, #E45F60 0%, #7E3044 100%) !important;
+    color: #FFFFFF !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 0 12px rgba(228, 95, 96, 0.45) !important;
+  }
+
+  .seo-flow-title {
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    color: #F5F0E9 !important;
+    letter-spacing: -0.01em !important;
+  }
+
+  .seo-flow-step p {
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+    color: rgba(245, 240, 233, 0.78) !important;
+    margin: 0 !important;
+    padding-left: 40px !important;
+  }
+
+  .seo-flow-divider {
+    display: none !important;
+  }
+
+  .seo-callout-card {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .seo-callout-title {
+    font-size: 1.35rem;
+  }
+
+  .seo-btn-concierge-primary,
+  .seo-btn-concierge-whatsapp {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .seo-faq-trigger {
+    padding: 16px 18px;
+    font-size: 0.98rem;
+  }
+
+  .seo-faq-content {
+    padding: 0 18px 18px;
+  }
+}

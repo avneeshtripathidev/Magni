@@ -1,0 +1,136 @@
+name: Deploy Booking Platform to AWS EC2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'booking-platform-aws/**'
+      - '.github/workflows/deploy-booking-aws.yml'
+  workflow_dispatch:
+    inputs:
+      deploy_to_ec2:
+        description: 'Deploy built image to EC2'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test & Build ARM64 Docker Image
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: booking-platform-aws
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: booking-platform-aws/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+
+      - name: Run Booking Platform unit & bot-protection tests
+        run: npm test
+
+      - name: Set up QEMU (ARM64 emulation for t4g.small)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build ARM64 production Docker image outside EC2
+        uses: docker/build-push-action@v6
+        with:
+          context: ./booking-platform-aws
+          file: ./booking-platform-aws/Dockerfile
+          platforms: linux/arm64
+          load: true
+          tags: |
+            magnevents-booking:latest
+            magnevents-booking:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://aws.magnevents.in' }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            NEXT_PUBLIC_GA_MEASUREMENT_ID=${{ vars.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
+            NEXT_PUBLIC_GSC_VERIFICATION=${{ vars.NEXT_PUBLIC_GSC_VERIFICATION }}
+            NEXT_PUBLIC_R2_PUBLIC_URL=${{ vars.NEXT_PUBLIC_R2_PUBLIC_URL }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Export compressed Docker image artifact (when EC2 deploy enabled)
+        if: vars.ENABLE_AWS_EC2_DEPLOY == 'true' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_ec2 == 'true')
+        run: |
+          docker save magnevents-booking:latest | gzip > /tmp/magnevents-booking.tar.gz
+          ls -lh /tmp/magnevents-booking.tar.gz
+
+      - name: Upload Docker image tarball for deploy job
+        if: vars.ENABLE_AWS_EC2_DEPLOY == 'true' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_ec2 == 'true')
+        uses: actions/upload-artifact@v4
+        with:
+          name: magnevents-booking-arm64-image
+          path: /tmp/magnevents-booking.tar.gz
+          retention-days: 1
+
+  deploy-ec2:
+    name: Deploy to AWS EC2
+    needs: test-and-build
+    if: vars.ENABLE_AWS_EC2_DEPLOY == 'true' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_ec2 == 'true')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository (deployment configs)
+        uses: actions/checkout@v4
+
+      - name: Download built ARM64 Docker image tarball
+        uses: actions/download-artifact@v4
+        with:
+          name: magnevents-booking-arm64-image
+          path: /tmp
+
+      - name: Configure SSH key
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          if [ -z "$EC2_SSH_KEY" ] || [ -z "$EC2_HOST" ]; then
+            echo "ERROR: Missing EC2_HOST or EC2_SSH_KEY GitHub Secrets."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync deployment files & deploy with automatic rollback
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER || 'ubuntu' }}
+        run: |
+          rsync -avz \
+            --exclude 'node_modules' \
+            --exclude '.next' \
+            --exclude '.env*' \
+            --exclude 'nginx/generated/*.conf' \
+            --exclude 'nginx/generated/official-crawlers-cache.json' \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            booking-platform-aws/ "${EC2_USER}@${EC2_HOST}:/opt/magnevents/booking-platform-aws/"
+
+          scp -i ~/.ssh/deploy_key /tmp/magnevents-booking.tar.gz "${EC2_USER}@${EC2_HOST}:/tmp/magnevents-booking.tar.gz"
+
+          ssh -i ~/.ssh/deploy_key "${EC2_USER}@${EC2_HOST}" \
+            "chmod +x /opt/magnevents/booking-platform-aws/deploy/*.sh && /opt/magnevents/booking-platform-aws/deploy/deploy.sh /tmp/magnevents-booking.tar.gz"
+
+      - name: Verify live HTTPS health endpoint
+        run: |
+          SITE="${{ vars.NEXT_PUBLIC_SITE_URL || 'https://aws.magnevents.in' }}"
+          curl -fsS --retry 3 --retry-delay 5 "${SITE}/api/health"

@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+coverage
+nginx/generated/blocked_bots.conf
+nginx/generated/verified_crawlers.conf
+nginx/generated/official-crawlers-cache.json

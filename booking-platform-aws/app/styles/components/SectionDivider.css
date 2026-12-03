@@ -1,0 +1,131 @@
+/* ==========================================================================
+   SIMPLE & SUBTLE SECTION DIVIDER - MAGNEVENTS
+   Ultra-thin 1px muted border line marking finished section & new section start
+   No bright glow, no diamond/gem node, clean & minimal
+   ========================================================================== */
+
+.hp-section-divider {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: min(1360px, 94%);
+  margin: 16px auto;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.hp-section-divider-line {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(216, 196, 183, 0.25) 10%,
+    rgba(232, 185, 67, 0.60) 30%,
+    rgba(245, 240, 233, 0.85) 50%,
+    rgba(232, 185, 67, 0.60) 70%,
+    rgba(216, 196, 183, 0.25) 90%,
+    transparent 100%
+  );
+  box-shadow: none !important;
+}
+
+/* Remove bright center diamond node, glow halo, and gem completely */
+.hp-section-divider-node,
+.hp-section-divider-halo,
+.hp-section-divider-gem {
+  display: none !important;
+}
+
+/* Fallback for empty <div className="hp-section-divider" /> without child elements */
+.hp-section-divider:empty {
+  min-height: 1px;
+  height: 1px;
+}
+
+.hp-section-divider:empty::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(216, 196, 183, 0.25) 10%,
+    rgba(232, 185, 67, 0.60) 30%,
+    rgba(245, 240, 233, 0.85) 50%,
+    rgba(232, 185, 67, 0.60) 70%,
+    rgba(216, 196, 183, 0.25) 90%,
+    transparent 100%
+  );
+  box-shadow: none !important;
+}
+
+.hp-section-divider:empty::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Section & Page-End divider visibility on web (desktop) and mobile */
+.hp-section-divider--mobile-only {
+  display: block !important;
+}
+
+@media (min-width: 769px) {
+  .hp-section-divider--mobile-only {
+    display: block !important;
+    margin: 24px auto !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .hp-section-divider {
+    max-width: 92%;
+    margin: 8px auto !important;
+    padding: 0 !important;
+  }
+
+  .hp-section-divider-line,
+  .hp-section-divider:empty::before {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(216, 196, 183, 0.35) 8%,
+      rgba(232, 185, 67, 0.70) 30%,
+      rgba(245, 240, 233, 0.90) 50%,
+      rgba(232, 185, 67, 0.70) 70%,
+      rgba(216, 196, 183, 0.35) 92%,
+      transparent 100%
+    ) !important;
+  }
+
+  .hp-section-divider-node,
+  .hp-section-divider-halo,
+  .hp-section-divider-gem,
+  .hp-section-divider:empty::after {
+    display: none !important;
+  }
+}
+
+
+
+/* Universal Page-End Divider before footer */
+.page-end-divider {
+  width: 100%;
+  max-width: min(1360px, 94%);
+  margin: 28px auto 0 !important;
+}
+
+@media (max-width: 768px) {
+  .page-end-divider {
+    max-width: 92%;
+    margin: 16px auto 0 !important;
+  }
+}
