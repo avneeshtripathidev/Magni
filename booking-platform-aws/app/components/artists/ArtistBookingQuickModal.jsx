@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { bookingService } from '@/app/services/bookingService';
-import { formatArtistDisplayName } from '@/app/utils/nameFormatter';
+import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import { X, CheckCircle2, ShieldCheck, Zap, Calendar, User, Phone, Tag, ExternalLink, Star, ArrowRight } from 'lucide-react';
 import '@/app/styles/components/ArtistBookingQuickModal.css';
 
@@ -80,15 +80,7 @@ export default function ArtistBookingQuickModal({
   const artistCategory = artist?.category || artist?.subCategory || 'Live Performer';
   const effectiveCity = cityName && cityName !== 'All Cities' ? cityName : (artist?.city || 'Your City');
   
-  const rawBase = (artist?.slug || artist?.stage_name || artist?.alias || artist?.name || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)+/g, '');
-  const artistSlug = encodeURIComponent(
-    artist?.artist_no && !rawBase.endsWith(String(artist?.artist_no))
-      ? `${rawBase}-${artist?.artist_no}`
-      : rawBase
-  );
+  const artistSlug = getCanonicalArtistSlug(artist) || encodeURIComponent(String(artist?.slug || artist?.id || '').trim());
 
   const priceMin = artist?.price_min || artist?.priceMin || 15000;
   const priceMax = artist?.price_max || artist?.priceMax || 50000;

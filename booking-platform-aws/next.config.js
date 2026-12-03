@@ -114,11 +114,32 @@ const nextConfig = {
         ],
       },
       {
+        source: '/robots.txt',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=300, s-maxage=300, must-revalidate',
+          },
+          {
+            key: 'Vercel-CDN-Cache-Control',
+            value: 'public, s-maxage=300, stale-while-revalidate=300',
+          },
+          {
+            key: 'CDN-Cache-Control',
+            value: 'public, s-maxage=300, stale-while-revalidate=300',
+          },
+        ],
+      },
+      {
         source: '/sitemaps/:path*',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
+            value: 'public, max-age=300, s-maxage=300, must-revalidate',
+          },
+          {
+            key: 'CDN-Cache-Control',
+            value: 'public, s-maxage=300, must-revalidate',
           },
         ],
       },
@@ -127,21 +148,21 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
+            value: 'public, max-age=300, s-maxage=300, must-revalidate',
           },
           {
             key: 'Vercel-CDN-Cache-Control',
-            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
+            value: 'public, s-maxage=300, must-revalidate',
           },
           {
             key: 'CDN-Cache-Control',
-            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
+            value: 'public, s-maxage=300, must-revalidate',
           },
         ],
       },
       // Global Vercel Edge CDN Caching for public landing pages (single & multi-segment) - replaces ISR without consuming ISR Write Units
       {
-        source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you|search|book|register).*)',
+        source: '/:slug((?!api|_next|admin|dashboard|private|f|thank-you|search|book|register|robots\\.txt|sitemap\\.xml).*)',
         headers: [
           {
             key: 'Vercel-CDN-Cache-Control',

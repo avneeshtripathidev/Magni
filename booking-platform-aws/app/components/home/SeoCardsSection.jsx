@@ -72,7 +72,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Kanpur",
-    "link": "/live-singer-in-kanpur",
+    "link": "/singer-in-kanpur",
     "type": "live",
     "subtext": ""
   },
@@ -162,7 +162,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Meerut",
-    "link": "/live-singer-in-meerut",
+    "link": "/singer-in-meerut",
     "type": "live",
     "subtext": ""
   },
@@ -222,7 +222,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Allahabad",
-    "link": "/live-singer-in-allahabad",
+    "link": "/singer-in-allahabad",
     "type": "live",
     "subtext": ""
   },
@@ -252,7 +252,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Vijayawada",
-    "link": "/live-singer-in-vijayawada",
+    "link": "/singer-in-vijayawada",
     "type": "live",
     "subtext": ""
   },
@@ -270,7 +270,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Raipur",
-    "link": "/live-singer-in-raipur",
+    "link": "/singer-in-raipur",
     "type": "live",
     "subtext": ""
   },
@@ -318,7 +318,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Bareilly",
-    "link": "/live-singer-in-bareilly",
+    "link": "/singer-in-bareilly",
     "type": "live",
     "subtext": ""
   },
@@ -438,7 +438,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Bhilai",
-    "link": "/live-singer-in-bhilai",
+    "link": "/singer-in-bhilai",
     "type": "live",
     "subtext": ""
   },
@@ -528,7 +528,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Jamnagar",
-    "link": "/live-singer-in-jamnagar",
+    "link": "/singer-in-jamnagar",
     "type": "live",
     "subtext": ""
   },
@@ -558,7 +558,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Ulhasnagar",
-    "link": "/live-singer-in-ulhasnagar",
+    "link": "/singer-in-ulhasnagar",
     "type": "live",
     "subtext": ""
   },
@@ -624,7 +624,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Maheshtala",
-    "link": "/live-singer-in-maheshtala",
+    "link": "/singer-in-maheshtala",
     "type": "live",
     "subtext": ""
   },
@@ -792,7 +792,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Kadapa",
-    "link": "/live-singer-in-kadapa",
+    "link": "/singer-in-kadapa",
     "type": "live",
     "subtext": ""
   },
@@ -1092,7 +1092,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Bharatpur",
-    "link": "/live-singer-in-bharatpur",
+    "link": "/singer-in-bharatpur",
     "type": "live",
     "subtext": ""
   },
@@ -1278,7 +1278,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Yamunanagar",
-    "link": "/live-singer-in-yamunanagar",
+    "link": "/singer-in-yamunanagar",
     "type": "live",
     "subtext": ""
   },
@@ -1308,7 +1308,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Panchkula",
-    "link": "/live-singer-in-panchkula",
+    "link": "/singer-in-panchkula",
     "type": "live",
     "subtext": ""
   },
@@ -1380,7 +1380,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Haldia",
-    "link": "/live-singer-in-haldia",
+    "link": "/singer-in-haldia",
     "type": "live",
     "subtext": ""
   },
@@ -1452,7 +1452,7 @@ export const seoCards = [
   },
   {
     "title": "Live Singer in Morbi",
-    "link": "/live-singer-in-morbi",
+    "link": "/singer-in-morbi",
     "type": "live",
     "subtext": ""
   },

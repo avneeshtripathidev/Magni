@@ -111,7 +111,11 @@ const CORE_MAJOR_CITIES = [
   // North East & Union Territories
   'silchar', 'dibrugarh', 'jorhat', 'tezpur', 'shillong', 'gangtok', 'agartala',
   'aizawl', 'imphal', 'dimapur', 'kohima', 'itanagar', 'puducherry', 'pondicherry',
-  'port-blair'
+  'port-blair',
+  // Additional Tier-2 urban hubs linked from curated homepage discovery cards
+  'hubli-dharwad', 'gopalpur', 'bijapur', 'kulti', 'ozhukarai', 'ambernath',
+  'baranagar', 'tiruvottiyur', 'vijayanagaram', 'mango', 'naihati', 'bidhannagar',
+  'raurkela-industrial-township', 'madhyamgram', 'berhampore'
 ];
 
 export const MAJOR_CITIES = Array.from(new Set([...CORE_MAJOR_CITIES, ...ALL_1063_SLUGS]));
@@ -128,7 +132,13 @@ export function parseLocationSlug(rawSlug) {
   } catch (e) {
     decoded = String(rawSlug || '');
   }
-  const cleanSlug = decoded.trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/\/+$/, '');
+  const cleanSlug = decoded
+    .trim()
+    .toLowerCase()
+    .replace(/&+/g, '-and-')
+    .replace(/[\s_]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/\/+$/, '');
   const isValidKeyword = VALID_KEYWORD_REGEX.test(cleanSlug);
 
   let parsedCategory = 'Singer';
@@ -195,14 +205,19 @@ export function parseLocationSlug(rawSlug) {
   };
 }
 
-function normalizePrefixSlug(slug) {
+export function normalizePrefixSlug(slug) {
   if (!slug) return slug;
-  if (slug.startsWith('book-singer-in-')) return slug.replace('book-singer-in-', 'singer-in-');
-  if (slug.startsWith('live-singer-in-')) return slug.replace('live-singer-in-', 'singer-in-');
-  if (slug.startsWith('hire-singer-in-')) return slug.replace('hire-singer-in-', 'singer-in-');
-  if (slug.startsWith('book-dj-in-')) return slug.replace('book-dj-in-', 'dj-in-');
-  if (slug.startsWith('book-live-band-in-')) return slug.replace('book-live-band-in-', 'live-band-in-');
-  return slug;
+  const clean = String(slug)
+    .toLowerCase()
+    .replace(/%26/gi, '-and-')
+    .replace(/&+/g, '-and-')
+    .replace(/-+/g, '-');
+  if (clean.startsWith('book-singer-in-')) return clean.replace('book-singer-in-', 'singer-in-');
+  if (clean.startsWith('live-singer-in-')) return clean.replace('live-singer-in-', 'singer-in-');
+  if (clean.startsWith('hire-singer-in-')) return clean.replace('hire-singer-in-', 'singer-in-');
+  if (clean.startsWith('book-dj-in-')) return clean.replace('book-dj-in-', 'dj-in-');
+  if (clean.startsWith('book-live-band-in-')) return clean.replace('book-live-band-in-', 'live-band-in-');
+  return clean;
 }
 
 /**

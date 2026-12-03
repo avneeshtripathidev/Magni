@@ -7,7 +7,7 @@ export const ALL_CITIES_DIRECTORY = [
   { name: "Varanasi", slug: "varanasi", tag: "Classical & Ghazal", icon: "🪕", badge: "Trending" },
   { name: "Delhi NCR", slug: "delhi", tag: "Live Bands & Sufi", icon: "🎸", badge: "Popular" },
   { name: "Mumbai", slug: "mumbai", tag: "Bollywood & Pop", icon: "🎙️", badge: "Popular" },
-  { name: "Bangalore", slug: "bangalore", tag: "Rock & Indie Acoustic", icon: "⚡", badge: "Popular" },
+  { name: "Bengaluru", slug: "bengaluru", tag: "Rock & Indie Acoustic", icon: "⚡", badge: "Popular" },
   { name: "Bhubaneswar", slug: "bhubaneswar", tag: "Live Mehfils & Ghazal", icon: "🌹", badge: "Popular" },
   { name: "Kolkata", slug: "kolkata", tag: "Acoustic & Folk Live", icon: "🎻", badge: "Popular" },
   { name: "Pune", slug: "pune", tag: "Club DJs & Singers", icon: "🎧" },

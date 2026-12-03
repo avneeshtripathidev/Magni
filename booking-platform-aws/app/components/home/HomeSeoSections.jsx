@@ -196,14 +196,14 @@ export function CategoriesSection() {
 export const POPULAR_CITIES_DATA = [
   { name: 'Delhi NCR', slug: 'delhi', meta: '350+ Verified Artists' },
   { name: 'Mumbai', slug: 'mumbai', meta: '280+ Verified Artists' },
-  { name: 'Bangalore', slug: 'bangalore', meta: '220+ Verified Artists' },
+  { name: 'Bengaluru', slug: 'bengaluru', meta: '220+ Verified Artists' },
   { name: 'Jaipur', slug: 'jaipur', meta: '160+ Wedding Artists' },
   { name: 'Hyderabad', slug: 'hyderabad', meta: '180+ Verified Artists' },
   { name: 'Pune', slug: 'pune', meta: '140+ Live Performers' },
   { name: 'Chandigarh', slug: 'chandigarh', meta: '130+ Live Bands & Singers' },
   { name: 'Lucknow', slug: 'lucknow', meta: '120+ Sufi & Ghazal Singers' },
   { name: 'Noida', slug: 'noida', meta: '150+ Party & Event Artists' },
-  { name: 'Gurgaon', slug: 'gurgaon', meta: '170+ Corporate & House Gigs' },
+  { name: 'Gurugram', slug: 'gurugram', meta: '170+ Corporate & House Gigs' },
   { name: 'Ghaziabad', slug: 'ghaziabad', meta: '95+ Verified Singers' },
   { name: 'Bareilly', slug: 'bareilly', meta: '70+ Wedding Musicians' },
 ];

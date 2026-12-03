@@ -1,9 +1,38 @@
 import { cache } from 'react';
 import { supabasePublic } from '@/app/utils/supabasePublic';
 import { defaultBlogs } from '../data';
-import { redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
+
+const LEGACY_BLOG_SLUG_REDIRECTS = {
+  'how-to-hire-live-band-wedding-india': '/blog-post/live-bands-every-occasion',
+  'singer-charges-for-wedding-delhi-mumbai': '/blog-post/cost-to-book-a-singer-for-house-party',
+  'dj-vs-live-band-corporate-event-guide': '/blog-post/live-band-vs-dj-wedding-sangeet',
+  'how-to-plan-sangeet-night-music': '/blog-post/ultimate-wedding-entertainment-checklist',
+  'qawwali-group-booking-cost-in-india': '/blog-post/top-sufi-singers-in-delhi',
+};
+
+const getCachedBlogRedirect = cache(async (normalizedId) => {
+  if (LEGACY_BLOG_SLUG_REDIRECTS[normalizedId]) {
+    return LEGACY_BLOG_SLUG_REDIRECTS[normalizedId];
+  }
+  try {
+    const { data } = await supabasePublic
+      .from('seo_blogs')
+      .select('slug, seo_cities(slug)')
+      .eq('slug', normalizedId)
+      .eq('status', 'published')
+      .maybeSingle();
+    const citySlug = data?.seo_cities?.slug;
+    if (data?.slug && citySlug && citySlug !== 'null') {
+      return `/city/${citySlug}/blog/${data.slug}`;
+    }
+  } catch {
+    // ignore optional seo_blogs fallback lookup
+  }
+  return null;
+});
 
 const getCachedBlog = cache(async (normalizedId) => {
   const staticBlog = defaultBlogs.find(b => b.slug === normalizedId || b.id === normalizedId);
@@ -77,7 +106,11 @@ export default async function BlogLayout({ children, params }) {
   const blogData = await getCachedBlog(normalizedId);
 
   if (!blogData) {
-    redirect('/artists');
+    const redirectTarget = await getCachedBlogRedirect(normalizedId);
+    if (redirectTarget) {
+      permanentRedirect(redirectTarget);
+    }
+    notFound();
   }
 
   const title = blogData.title;

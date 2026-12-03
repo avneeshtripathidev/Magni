@@ -507,10 +507,14 @@ export function generateRelatedLinks(category, city) {
     };
   });
 
+  const rawCitySlug = reg.cityName.toLowerCase().replace(/[\s_]+/g, '-');
+  const canonicalCityPageSlug = getCityBySlug(rawCitySlug) ? rawCitySlug : cleanCitySlug;
+  const parentCityUrl = getCityBySlug(canonicalCityPageSlug) ? `/city/${canonicalCityPageSlug}` : '/artists';
+
   return [
     {
       title: `Live Artists Directory in ${reg.cityName}`,
-      url: `/city/${cleanCitySlug}`
+      url: parentCityUrl
     },
     ...siblingLinks,
     ...neighborLinks

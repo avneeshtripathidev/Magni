@@ -125,7 +125,12 @@ export function middleware(request) {
     }
   }
 
-  // 4. Consolidate legacy / prefix programmatic routes (301 Permanent Redirect)
+  // 4. Consolidate legacy / prefix & ampersand programmatic routes (301 Permanent Redirect)
+  if (pathname.includes('&') || /%26/i.test(pathname)) {
+    const url = cloneUrl();
+    url.pathname = pathname.replace(/%26/gi, '-and-').replace(/&+/g, '-and-').replace(/-+/g, '-');
+    return NextResponse.redirect(url, 301);
+  }
   if (pathname.startsWith('/book-singer-in-')) {
     const url = cloneUrl();
     url.pathname = pathname.replace('/book-singer-in-', '/singer-in-');

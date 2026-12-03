@@ -358,3 +358,41 @@ test('10. Source verification of JSON-LD schemas (MusicGroup/Person/Organization
   assert.ok(fs.existsSync(path.join(PROJECT_ROOT, 'app/terms/page.jsx')));
   assert.ok(fs.existsSync(path.join(PROJECT_ROOT, 'app/register/event/layout.jsx')));
 });
+
+test('11. GSC Indexing Integrity: Zero internal redirect links, zero inherited root canonicals, valid logo asset, and ampersand normalization', async () => {
+  const { parseLocationSlug, normalizePrefixSlug, MAJOR_CITIES_SET } = await import('../app/utils/seoUrlParser.js');
+
+  // 1. Root layout must NOT force homepage canonical onto 404 / noindex child routes
+  const rootLayoutSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/layout.jsx'), 'utf8');
+  assert.ok(!/alternates\s*:\s*\{\s*canonical\s*:/.test(rootLayoutSrc), 'Root app/layout.jsx must not hardcode canonical');
+
+  // 2. Public logo asset exists and programmatic location schema points to valid logo
+  assert.ok(fs.existsSync(path.join(PROJECT_ROOT, 'public/logo.png')), 'public/logo.png must exist');
+  const locPageSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/[location_slug]/page.jsx'), 'utf8');
+  assert.ok(locPageSrc.includes('/icon-512.png'));
+
+  // 3. No internal links point to redirecting prefixes, /contact, or un-aliased duplicate city hubs
+  const seoCardsSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/components/home/SeoCardsSection.jsx'), 'utf8');
+  for (const legacyPref of ['/live-singer-in-', '/book-singer-in-', '/hire-singer-in-', '/book-dj-in-', '/book-live-band-in-']) {
+    assert.ok(!seoCardsSrc.includes(legacyPref), `SeoCardsSection.jsx must not link to redirecting prefix ${legacyPref}`);
+  }
+  const homeSeoSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/components/home/HomeSeoSections.jsx'), 'utf8');
+  assert.ok(!homeSeoSrc.includes("slug: 'bangalore'"));
+  assert.ok(!homeSeoSrc.includes("slug: 'gurgaon'"));
+
+  const blogDataSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/blog-post/data.js'), 'utf8');
+  assert.ok(!blogDataSrc.includes('](/contact)'), 'blog-post/data.js must not link to redirecting /contact');
+
+  // 4. Ampersand URLs normalize cleanly in 1 hop without infinite loop; Tier-2 SeoCards cities are valid
+  const parsedAmp = parseLocationSlug('jazz-%26-carol-band-for-christmas-party-in-mumbai');
+  assert.equal(parsedAmp.slug, 'jazz-and-carol-band-for-christmas-party-in-mumbai');
+  assert.equal(normalizePrefixSlug('jazz-%26-carol-band-for-christmas-party-in-mumbai'), 'jazz-and-carol-band-for-christmas-party-in-mumbai');
+  assert.equal(MAJOR_CITIES_SET.has('ambernath'), true);
+
+  // 5. Seasonal sitemap & core sitemap contain zero &amp; URL segments or legacy redirecting blog links
+  const seasonalXml = fs.readFileSync(path.join(PROJECT_ROOT, 'public/sitemaps/sitemap-seasonal-festivals.xml'), 'utf8');
+  assert.ok(!seasonalXml.includes('&amp;'), 'Seasonal sitemap must not emit &amp; in URL paths');
+  assert.ok(seasonalXml.includes('/jazz-and-carol-band-for-christmas-party-in-mumbai'));
+  const coreXml = fs.readFileSync(path.join(PROJECT_ROOT, 'public/sitemaps/sitemap-core.xml'), 'utf8');
+  assert.ok(!coreXml.includes('how-to-hire-live-band-wedding-india'));
+});

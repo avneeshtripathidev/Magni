@@ -3,6 +3,51 @@ import { runSafeArtistQuery } from '@/app/utils/publicArtistQuery';
 import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 
 /**
+ * Server-only fallback resolver for pre-anonymization artist URLs (`/artist/abishua-hanok`,
+ * `/artist/karan-rawat-live-07472`) so indexed backlinks permanently redirect cleanly to `/artist/<slug>`
+ * without ever exposing or selecting `name` / `stage_name` in public payloads.
+ */
+async function resolveLegacyArtistByNameServer(client, spaceSearch) {
+  if (typeof window !== 'undefined') return null;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey || !spaceSearch) return null;
+
+  const stopWords = new Set(['live', 'official', 'singer', 'artist', 'band', 'music', 'the']);
+  const tokens = spaceSearch
+    .toLowerCase()
+    .replace(/([a-z]{3,})live$/g, '$1 live')
+    .replace(/[^a-z\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !stopWords.has(w))
+    .sort((a, b) => b.length - a.length);
+
+  for (const tok of tokens) {
+    try {
+      const orExpr = `(name.ilike.*${tok}*,stage_name.ilike.*${tok}*)`;
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/artists?select=id&is_live=eq.true&or=${encodeURIComponent(orExpr)}&limit=5`,
+        {
+          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+          signal: AbortSignal.timeout(3000),
+        }
+      );
+      if (!res.ok) continue;
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length === 1 && rows[0]?.id) {
+        const { data: safeRow } = await runSafeArtistQuery(client, (cols) =>
+          client.from('artists').select(cols).eq('id', rows[0].id).limit(1).maybeSingle()
+        );
+        if (safeRow) return safeRow;
+      }
+    } catch {
+      // ignore timeout/network errors
+    }
+  }
+  return null;
+}
+
+/**
  * Safe public artist lookup helper.
  * Resolves live artist profiles by UUID, artist_no, anonymized `slug`, or `public_alias`/`alias`
  * WITHOUT selecting `name`, `stage_name`, email, phone, or social PII columns.
@@ -110,6 +155,10 @@ export async function findArtistBySlugOrId(customSupabase, rawId) {
       if (candidates.length === 1) return candidates[0];
     }
   }
+
+  // Attempt D: Server-only legacy pre-anonymization name lookup (returns public columns only)
+  const legacyMatch = await resolveLegacyArtistByNameServer(client, spaceSearch);
+  if (legacyMatch) return legacyMatch;
 
   return null;
 }

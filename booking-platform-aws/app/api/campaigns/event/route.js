@@ -121,7 +121,7 @@ export async function POST(req) {
       if (eventName !== 'offer_strip_view') {
         try {
           await supabase.from('analytics').insert([{
-            path: attribution.landing_page ? new URL(attribution.landing_page, 'https://magnevents.in').pathname : '/google-ads-offer',
+            path: attribution.landing_page ? new URL(attribution.landing_page, 'https://www.magnevents.in').pathname : '/google-ads-offer',
             type: eventName,
             user_agent: userAgent,
             ip_address: clientIp,

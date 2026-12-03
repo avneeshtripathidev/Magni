@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { redirect, notFound } from 'next/navigation';
+import { permanentRedirect, redirect, notFound } from 'next/navigation';
 import { supabasePublic } from '@/app/utils/supabasePublic';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
@@ -24,13 +24,21 @@ const getCachedSeoCity = cache(async (normalizedCitySlug) => {
   }
 });
 
+const CITY_DIRECTORY_ALIASES = {
+  bangalore: 'bengaluru',
+  mysore: 'mysuru',
+  gurgaon: 'gurugram',
+  pondicherry: 'puducherry',
+  allahabad: 'prayagraj',
+};
+
 const DIRECTORY_CITIES = [
   { name: 'Delhi NCR', slug: 'delhi' },
   { name: 'Noida', slug: 'noida' },
-  { name: 'Gurgaon', slug: 'gurgaon' },
+  { name: 'Gurugram', slug: 'gurugram' },
   { name: 'Ghaziabad', slug: 'ghaziabad' },
   { name: 'Mumbai', slug: 'mumbai' },
-  { name: 'Bengaluru', slug: 'bangalore' },
+  { name: 'Bengaluru', slug: 'bengaluru' },
   { name: 'Hyderabad', slug: 'hyderabad' },
   { name: 'Pune', slug: 'pune' },
   { name: 'Kolkata', slug: 'kolkata' },
@@ -77,17 +85,18 @@ export async function generateMetadata({ params }) {
   const normalizedCitySlug = (city_slug || '').toLowerCase().trim();
 
   const city = await getCachedSeoCity(normalizedCitySlug);
+  const canonicalSlug = (!city && CITY_DIRECTORY_ALIASES[normalizedCitySlug]) || normalizedCitySlug;
 
-  const isKnownCity = Boolean(city || MAJOR_CITIES_SET.has(normalizedCitySlug));
-  if (!isKnownCity) {
+  const isKnownCity = Boolean(city || MAJOR_CITIES_SET.has(canonicalSlug));
+  if (!isKnownCity || canonicalSlug === 'null' || canonicalSlug === 'undefined') {
     return {
       title: 'City Not Found | Magnevents',
       robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
     };
   }
 
-  const matchedCity = getCityBySlug(normalizedCitySlug);
-  const cityName = city?.name || matchedCity?.name || slugToName(normalizedCitySlug);
+  const matchedCity = getCityBySlug(canonicalSlug);
+  const cityName = city?.name || matchedCity?.name || slugToName(canonicalSlug);
   const title = city?.seo_title || `Book Live Singers, DJs & Bands in ${cityName} | Magnevents`;
   const description =
     city?.meta_description ||
@@ -97,12 +106,12 @@ export async function generateMetadata({ params }) {
     title,
     description,
     alternates: {
-      canonical: `https://www.magnevents.in/city/${normalizedCitySlug}`,
+      canonical: `https://www.magnevents.in/city/${canonicalSlug}`,
     },
     openGraph: {
       title,
       description,
-      url: `https://www.magnevents.in/city/${normalizedCitySlug}`,
+      url: `https://www.magnevents.in/city/${canonicalSlug}`,
       siteName: 'Magnevents',
       images: [
         {
@@ -135,9 +144,13 @@ export default async function CityLandingPage({ params }) {
 
   // 1. Fetch City (deduplicated with generateMetadata via React cache)
   let city = await getCachedSeoCity(normalizedCitySlug);
+  const aliasTarget = !city ? CITY_DIRECTORY_ALIASES[normalizedCitySlug] : null;
+  if (aliasTarget) {
+    permanentRedirect(`/city/${aliasTarget}`);
+  }
 
   const isKnownCity = Boolean(city || MAJOR_CITIES_SET.has(normalizedCitySlug));
-  if (!isKnownCity) {
+  if (!isKnownCity || normalizedCitySlug === 'null' || normalizedCitySlug === 'undefined') {
     notFound();
   }
 

@@ -184,6 +184,6 @@ Looking to host a mesmerizing evening? We have curated the finest Sufi artists i
 **Vibe:** Grand, formal, celebratory.
 **Recommendation:** A versatile Live Band that can play a mix of Sufi, retro Bollywood, and modern hits.
 
-Booking 4 different artists sounds like a logistical nightmare, right? That's where we come in. At Magnevents, you can book all your wedding entertainment under one roof. [Contact our expert curators today!](/contact)`
+Booking 4 different artists sounds like a logistical nightmare, right? That's where we come in. At Magnevents, you can book all your wedding entertainment under one roof. [Explore verified artists & instant quotes!](/artists)`
   }
 ];

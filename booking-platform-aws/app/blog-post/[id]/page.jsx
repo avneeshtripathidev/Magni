@@ -86,7 +86,7 @@ export default function BlogDetailPage() {
 
   useEffect(() => {
     if (!loading && !blog) {
-      router.replace('/artists');
+      router.replace('/blog-post');
     }
   }, [loading, blog, router]);
 

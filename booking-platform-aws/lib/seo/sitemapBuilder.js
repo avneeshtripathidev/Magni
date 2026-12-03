@@ -48,6 +48,15 @@ export const REDIRECTING_PATHS_EXCLUDE = new Set([
   '/null',
 ]);
 
+export function slugifySegment(value) {
+  return String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/&+/g, '-and-')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+}
+
 export function escapeXml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -189,34 +198,55 @@ export async function fetchActiveArtistsForSitemap() {
 export async function fetchPublishedBlogsForSitemap() {
   const urls = [];
   const seen = new Set();
+  const pushBlogPath = (blogPath, lastmod = null) => {
+    if (!blogPath || seen.has(blogPath)) return;
+    seen.add(blogPath);
+    urls.push({ path: blogPath, lastmod });
+  };
 
   for (const b of defaultBlogs || []) {
-    if (b?.slug && !seen.has(b.slug)) {
-      seen.add(b.slug);
-      urls.push({ slug: b.slug, lastmod: null });
-    }
+    if (b?.slug) pushBlogPath(`/blog-post/${b.slug}`, null);
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
   if (supabaseUrl && anonKey) {
     try {
-      const res = await fetch(
-        `${supabaseUrl}/rest/v1/seo_blogs?select=slug,created_at,status&status=eq.published`,
-        {
+      const [blogsRes, seoBlogsRes] = await Promise.all([
+        fetch(`${supabaseUrl}/rest/v1/blogs?select=slug,created_at`, {
           headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
           signal: AbortSignal.timeout(8000),
-        }
-      );
-      if (res.ok) {
-        const rows = await res.json();
+        }).catch(() => null),
+        fetch(
+          `${supabaseUrl}/rest/v1/seo_blogs?select=slug,created_at,status,seo_cities(slug)&status=eq.published`,
+          {
+            headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+            signal: AbortSignal.timeout(8000),
+          }
+        ).catch(() => null),
+      ]);
+
+      if (blogsRes?.ok) {
+        const rows = await blogsRes.json();
         for (const row of rows || []) {
-          if (row?.slug && !seen.has(row.slug)) {
-            seen.add(row.slug);
-            urls.push({
-              slug: row.slug,
-              lastmod: row.created_at ? String(row.created_at).split('T')[0] : null,
-            });
+          if (row?.slug) {
+            pushBlogPath(
+              `/blog-post/${row.slug}`,
+              row.created_at ? String(row.created_at).split('T')[0] : null
+            );
+          }
+        }
+      }
+
+      if (seoBlogsRes?.ok) {
+        const rows = await seoBlogsRes.json();
+        for (const row of rows || []) {
+          const citySlug = row?.seo_cities?.slug;
+          if (row?.slug && citySlug && citySlug !== 'null') {
+            pushBlogPath(
+              `/city/${citySlug}/blog/${row.slug}`,
+              row.created_at ? String(row.created_at).split('T')[0] : null
+            );
           }
         }
       }
@@ -327,13 +357,10 @@ export async function generateAllSitemaps({
     '/punjabi-singer-booking', '/bhajan-singer-booking', '/mata-ki-chowki-singer-booking',
   ];
 
-  const legacyBlogUrls = [
-    'how-to-hire-live-band-wedding-india',
-    'singer-charges-for-wedding-delhi-mumbai',
-    'dj-vs-live-band-corporate-event-guide',
-    'how-to-plan-sangeet-night-music',
-    'qawwali-group-booking-cost-in-india',
-  ].map((s) => ({ url: `${cleanBase}/blog-post/${s}`, lastModified: now, changeFrequency: 'weekly', priority: 0.82 }));
+  const legacyBlogUrls = (defaultBlogs || [])
+    .slice(0, 5)
+    .filter((b) => b?.slug)
+    .map((b) => ({ url: `${cleanBase}/blog-post/${b.slug}`, lastModified: now, changeFrequency: 'weekly', priority: 0.82 }));
 
   const shard1CoreUrls = dedupeEntries([
     ...legacyCoreRoutes,
@@ -364,7 +391,7 @@ export async function generateAllSitemaps({
     const boost = calculateSeasonalBoost(occ);
     for (const city of tier1CitiesList) {
       shard3SeasonalUrls.push({ url: `${cleanBase}/${occ.slug}-entertainment-in-${city.slug}`, lastModified: now, changeFrequency: boost.changefreq, priority: boost.priority });
-      const perf = (occ.idealPerformers[0] || 'Singer').toLowerCase().replace(/\s+/g, '-');
+      const perf = slugifySegment(occ.idealPerformers[0] || 'Singer') || 'singer';
       shard3SeasonalUrls.push({ url: `${cleanBase}/${perf}-for-${occ.slug}-in-${city.slug}`, lastModified: now, changeFrequency: boost.changefreq, priority: boost.priority });
     }
   }
@@ -510,7 +537,7 @@ export async function generateAllSitemaps({
 
   const blogXmlUrls = dedupeEntries(
     blogEntries.map((b) => ({
-      url: `${cleanBase}/blog-post/${b.slug}`,
+      url: `${cleanBase}${b.path || `/blog-post/${b.slug}`}`,
       lastModified: b.lastmod || now,
       changeFrequency: 'weekly',
       priority: 0.83,

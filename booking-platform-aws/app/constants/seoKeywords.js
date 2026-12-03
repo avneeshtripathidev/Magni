@@ -151,7 +151,7 @@ export const footerSeoCategories = [
     links: [
       { label: "Live Singers in Delhi NCR", href: "/city/delhi" },
       { label: "Wedding Singers in Mumbai", href: "/city/mumbai" },
-      { label: "Live Bands in Bangalore", href: "/city/bangalore" },
+      { label: "Live Bands in Bengaluru", href: "/city/bengaluru" },
       { label: "Singers & Bands in Pune", href: "/city/pune" },
       { label: "Live Music in Jaipur", href: "/city/jaipur" },
       { label: "Sufi Singers in Lucknow", href: "/city/lucknow" },

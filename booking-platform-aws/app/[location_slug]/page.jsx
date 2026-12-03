@@ -3,7 +3,7 @@ import { permanentRedirect, notFound } from 'next/navigation';
 import SEOLandingPage from '@/app/components/common/SEOLandingPage';
 import { generateOverview, generateServices, generateFAQs, generateRelatedLinks, getCityRegionalData } from '@/app/utils/seoTemplates';
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
-import { parseLocationSlug, MAJOR_CITIES_SET } from '@/app/utils/seoUrlParser';
+import { parseLocationSlug, normalizePrefixSlug, MAJOR_CITIES_SET, getCityBySlug } from '@/app/utils/seoUrlParser';
 
 export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
 
@@ -21,19 +21,8 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  // Canonical consolidation for prefix variants
-  let canonicalSlug = parsed.slug;
-  if (canonicalSlug.startsWith('book-singer-in-')) {
-    canonicalSlug = canonicalSlug.replace('book-singer-in-', 'singer-in-');
-  } else if (canonicalSlug.startsWith('live-singer-in-')) {
-    canonicalSlug = canonicalSlug.replace('live-singer-in-', 'singer-in-');
-  } else if (canonicalSlug.startsWith('book-dj-in-')) {
-    canonicalSlug = canonicalSlug.replace('book-dj-in-', 'dj-in-');
-  } else if (canonicalSlug.startsWith('book-live-band-in-')) {
-    canonicalSlug = canonicalSlug.replace('book-live-band-in-', 'live-band-in-');
-  } else if (canonicalSlug.startsWith('hire-singer-in-')) {
-    canonicalSlug = canonicalSlug.replace('hire-singer-in-', 'singer-in-');
-  }
+  // Canonical consolidation for prefix & ampersand variants
+  const canonicalSlug = normalizePrefixSlug(parsed.slug);
 
   const reg = getCachedRegionalData(parsed.parsedCity);
   const displayTitle = `Book ${parsed.formattedTitle} | ${reg.stateName !== 'India' ? reg.stateName : 'India'} | Magnevents`;
@@ -73,27 +62,20 @@ export async function generateMetadata({ params }) {
 export default async function LocationServicePage({ params }) {
   const awaitedParams = await params;
   const rawSlug = awaitedParams.location_slug || '';
+  let decodedRawSlug = rawSlug;
+  try {
+    decodedRawSlug = decodeURIComponent(rawSlug);
+  } catch {}
   const parsed = getCachedParsedSlug(rawSlug);
 
   if (MAJOR_CITIES_SET.has(parsed.slug)) {
     permanentRedirect(`/city/${parsed.slug}`);
   }
 
-  // Canonical consolidation for prefix variants (301 Permanent Redirect)
-  let canonicalSlug = parsed.slug;
-  if (canonicalSlug.startsWith('book-singer-in-')) {
-    canonicalSlug = canonicalSlug.replace('book-singer-in-', 'singer-in-');
-  } else if (canonicalSlug.startsWith('live-singer-in-')) {
-    canonicalSlug = canonicalSlug.replace('live-singer-in-', 'singer-in-');
-  } else if (canonicalSlug.startsWith('book-dj-in-')) {
-    canonicalSlug = canonicalSlug.replace('book-dj-in-', 'dj-in-');
-  } else if (canonicalSlug.startsWith('book-live-band-in-')) {
-    canonicalSlug = canonicalSlug.replace('book-live-band-in-', 'live-band-in-');
-  } else if (canonicalSlug.startsWith('hire-singer-in-')) {
-    canonicalSlug = canonicalSlug.replace('hire-singer-in-', 'singer-in-');
-  }
+  // Canonical consolidation for prefix & ampersand variants
+  const canonicalSlug = normalizePrefixSlug(parsed.slug);
 
-  if (rawSlug !== canonicalSlug) {
+  if (decodedRawSlug !== canonicalSlug || rawSlug !== canonicalSlug) {
     permanentRedirect(`/${canonicalSlug}`);
   }
 
@@ -115,6 +97,11 @@ export default async function LocationServicePage({ params }) {
   const faqs = generateFAQs(parsed.parsedCategory, parsed.parsedCity);
   const relatedLinks = generateRelatedLinks(parsed.parsedCategory, parsed.parsedCity);
 
+  const citySlug = parsed.parsedCity.toLowerCase().replace(/[\s_]+/g, '-');
+  const hasCityDirectoryPage =
+    parsed.parsedCity !== 'All Cities' &&
+    (MAJOR_CITIES_SET.has(citySlug) || Boolean(getCityBySlug(citySlug)));
+
   const schema = [
     {
       "@context": "https://schema.org",
@@ -122,7 +109,7 @@ export default async function LocationServicePage({ params }) {
       "name": "Magnevents",
       "legalName": "Magnevents India",
       "url": "https://www.magnevents.in",
-      "logo": "https://www.magnevents.in/logo.png",
+      "logo": "https://www.magnevents.in/icon-512.png",
       "image": "https://www.magnevents.in/og-image.jpg",
       "telephone": "+91 80765 15257",
       "email": "bookings@magnevents.in",
@@ -197,8 +184,8 @@ export default async function LocationServicePage({ params }) {
         {
           "@type": "ListItem",
           "position": 2,
-          "name": reg.cityName,
-          "item": `https://www.magnevents.in/city/${parsed.parsedCity.toLowerCase().replace(/[\s_]+/g, '-')}`
+          "name": hasCityDirectoryPage ? reg.cityName : 'Artists',
+          "item": hasCityDirectoryPage ? `https://www.magnevents.in/city/${citySlug}` : 'https://www.magnevents.in/artists'
         },
         {
           "@type": "ListItem",
