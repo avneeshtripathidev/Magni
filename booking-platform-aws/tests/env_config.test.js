@@ -74,3 +74,31 @@ test('All server & cron env keys are documented in .env.example', () => {
     assert.ok(envExample.includes(`${requiredKey}=`), `.env.example missing ${requiredKey}=`);
   }
 });
+
+test('Active Nginx, Docker, SSL, and cron configs use magnevents.in/www.magnevents.in (not aws.magnevents.in)', () => {
+  const checkedFiles = [
+    '.env.example',
+    'docker-compose.yml',
+    'deploy/init-ssl.sh',
+    'deploy/health-monitor.sh',
+    'deploy/ec2-setup.sh',
+    'scripts/build_ec2_5h_payload.mjs',
+    'nginx/conf.d/default.conf',
+    'nginx/conf.d/default.ssl.conf.template',
+    'nginx/conf.d/default.bootstrap.conf.template',
+  ];
+
+  const leftovers = [];
+  for (const rel of checkedFiles) {
+    const content = fs.readFileSync(path.join(PROJECT_ROOT, rel), 'utf8');
+    if (/aws\.magnevents\.in/i.test(content)) {
+      leftovers.push(rel);
+    }
+  }
+  assert.deepEqual(leftovers, [], `Found stale aws.magnevents.in references in: ${leftovers.join(', ')}`);
+
+  const setupSh = fs.readFileSync(path.join(PROJECT_ROOT, 'deploy/ec2-setup.sh'), 'utf8');
+  assert.match(setupSh, /0 \*\/5 \* \* \* root .*run-5h-crawler\.sh/);
+  assert.match(setupSh, /5 \*\/5 \* \* \* root .*send-5h-ec2-report\.sh/);
+  assert.ok(fs.existsSync(path.join(PROJECT_ROOT, 'deploy/run-5h-crawler.sh')));
+});

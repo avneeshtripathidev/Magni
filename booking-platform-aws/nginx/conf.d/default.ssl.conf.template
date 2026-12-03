@@ -1,6 +1,6 @@
 # ==============================================================================
 # Magnevents Booking Platform - Production Nginx Virtual Host Template (HTTPS + HTTP)
-# Domain: aws.magnevents.in (plus magnevents.in / www.magnevents.in ready)
+# Domain: www.magnevents.in & magnevents.in
 # Upstream: nextjs:3000 (Docker internal network)
 # ==============================================================================
 
@@ -22,11 +22,12 @@ map $http_cookie $has_auth_cookie {
 server {
     listen 80;
     listen [::]:80;
-    server_name aws.magnevents.in magnevents.in www.magnevents.in _;
+    server_name www.magnevents.in magnevents.in _;
 
-    location /.well-known/acme-challenge/ {
+    location ^~ /.well-known/acme-challenge/ {
         root /var/www/certbot;
         allow all;
+        log_not_found off;
     }
 
     location = /nginx-health {
@@ -37,7 +38,7 @@ server {
 
     location / {
         if ($host ~* "^\d+\.\d+\.\d+\.\d+$") {
-            return 301 https://aws.magnevents.in$request_uri;
+            return 301 https://www.magnevents.in$request_uri;
         }
         return 301 https://$host$request_uri;
     }
@@ -47,10 +48,10 @@ server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name aws.magnevents.in magnevents.in www.magnevents.in _;
+    server_name www.magnevents.in magnevents.in _;
 
-    ssl_certificate     /etc/letsencrypt/live/aws.magnevents.in/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/aws.magnevents.in/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/magnevents.in/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/magnevents.in/privkey.pem;
     ssl_protocols       TLSv1.2 TLSv1.3;
     ssl_ciphers         ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
     ssl_prefer_server_ciphers off;
@@ -160,9 +161,15 @@ server {
         proxy_cache_bypass 1;
     }
 
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        allow all;
+        log_not_found off;
+    }
+
     location / {
         if ($host ~* "^\d+\.\d+\.\d+\.\d+$") {
-            return 301 https://aws.magnevents.in$request_uri;
+            return 301 https://www.magnevents.in$request_uri;
         }
 
         proxy_pass http://nextjs_upstream;

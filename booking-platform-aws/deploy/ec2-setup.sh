@@ -73,11 +73,11 @@ fi
 
 echo "[5/7] Creating application, Certbot & bounded log directories..."
 mkdir -p "${APP_ROOT}" "${CERTBOT_WEBROOT}" "${NGINX_LOG_DIR}"
-touch /var/log/magnevents-health.log /var/log/magnevents-bot-sync.log /var/log/magnevents-cron.log
+touch /var/log/magnevents-health.log /var/log/magnevents-bot-sync.log /var/log/magnevents-cron.log /var/log/magnevents-5h-report.log
 
 echo "[6/7] Configuring logrotate for Nginx, bot audit, and health logs..."
 cat >/etc/logrotate.d/magnevents <<EOF
-${NGINX_LOG_DIR}/*.log /var/log/magnevents-health.log /var/log/magnevents-bot-sync.log /var/log/magnevents-cron.log {
+${NGINX_LOG_DIR}/*.log /var/log/magnevents-health.log /var/log/magnevents-bot-sync.log /var/log/magnevents-cron.log /var/log/magnevents-5h-report.log {
     daily
     missingok
     rotate 14
@@ -88,13 +88,16 @@ ${NGINX_LOG_DIR}/*.log /var/log/magnevents-health.log /var/log/magnevents-bot-sy
 }
 EOF
 
-echo "[7/7] Installing cron jobs (crawler verification, health monitor, SSL renewal, daily report)..."
+echo "[7/7] Installing cron jobs (5h crawler & audit, 5h EC2 report, health monitor, SSL renewal, daily report)..."
 cat >/etc/cron.d/magnevents <<EOF
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
 
-# Sync official Googlebot/Bingbot IP ranges & expiring malicious bot blocklist every 5 minutes
-*/5 * * * * root if [ -f ${DEPLOY_DIR}/scripts/sync-verified-crawlers.mjs ]; then cd ${DEPLOY_DIR} && timeout 60 node scripts/sync-verified-crawlers.mjs --quiet >> /var/log/magnevents-bot-sync.log 2>&1 && (docker exec magnevents-nginx nginx -t >/dev/null 2>&1 && docker exec magnevents-nginx nginx -s reload >/dev/null 2>&1 || true); fi
+# Run 5-hour verified crawler IP sync + SEO sitemap/audit refresh every 5 hours (00:00, 05:00, 10:00, 15:00, 20:00 UTC)
+0 */5 * * * root if [ -x ${DEPLOY_DIR}/deploy/run-5h-crawler.sh ]; then ${DEPLOY_DIR}/deploy/run-5h-crawler.sh >> /var/log/magnevents-bot-sync.log 2>&1; fi
+
+# Send 5-hour EC2 health, load & live log email report (5 min after crawler run)
+5 */5 * * * root if [ -x ${DEPLOY_DIR}/deploy/send-5h-ec2-report.sh ]; then ${DEPLOY_DIR}/deploy/send-5h-ec2-report.sh >> /var/log/magnevents-5h-report.log 2>&1; fi
 
 # Lightweight health & resource monitor every 5 minutes
 */5 * * * * root if [ -x ${DEPLOY_DIR}/deploy/health-monitor.sh ]; then ${DEPLOY_DIR}/deploy/health-monitor.sh >> /var/log/magnevents-health.log 2>&1; fi
@@ -112,6 +115,6 @@ echo "EC2 setup complete."
 echo "Next manual steps:"
 echo "  1. Clone/sync repository into ${APP_ROOT}"
 echo "  2. Copy ${DEPLOY_DIR}/.env.example -> ${DEPLOY_DIR}/.env.production and fill secrets"
-echo "  3. Point DNS A record for aws.magnevents.in to this EC2 Elastic IP"
-echo "  4. Run: sudo ${DEPLOY_DIR}/deploy/init-ssl.sh founder@magnevents.in aws.magnevents.in"
+echo "  3. Point DNS records for magnevents.in & www.magnevents.in to this EC2 Elastic IP"
+echo "  4. Run: sudo ${DEPLOY_DIR}/deploy/init-ssl.sh founder@magnevents.in magnevents.in,www.magnevents.in --force"
 echo "====================================================================="

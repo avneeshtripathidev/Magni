@@ -1,6 +1,6 @@
 # Magnevents Booking Platform — AWS Structure, Services & Request Calling Flow
 
-Dedicated, isolated AWS production hosting package for **Magnevents Booking Platform** (`https://aws.magnevents.in` -> future cutover to `https://magnevents.in` / `https://www.magnevents.in`), keeping `booking-platform/`, `artist-portal/`, `admin-portal/`, and existing Supabase/R2 backends untouched.
+Dedicated, isolated AWS production hosting package for **Magnevents Booking Platform** (`https://magnevents.in` / `https://www.magnevents.in`), keeping `booking-platform/`, `artist-portal/`, `admin-portal/`, and existing Supabase/R2 backends untouched.
 
 ---
 
@@ -11,7 +11,7 @@ Dedicated, isolated AWS production hosting package for **Magnevents Booking Plat
                                |    Human Browsers, Bots & Crawlers    |
                                +-------------------+-------------------+
                                                    |
-                                   DNS A Record: aws.magnevents.in
+                                   DNS: magnevents.in / www.magnevents.in
                                   (Cloudflare DNS-only -> 54.66.238.47)
                                                    |
                                                    v
@@ -74,7 +74,7 @@ Dedicated, isolated AWS production hosting package for **Magnevents Booking Plat
 |---|---|---|---|
 | **Amazon EC2** | `i-0e573b29f30f1f4ef` (`t4g.micro` ARM64, Ubuntu 24.04) | Runs Docker Engine, Nginx Reverse Proxy, and Next.js 14 standalone server (app + APIs together) | **\$7.74/mo** (`\$0.0106/hr`) |
 | **Amazon EBS (`gp3`)** | 30 GB single-AZ root volume | Stores OS, Docker images, logs, Let's Encrypt certs, and 500 MB Nginx cache | **\$2.88/mo** (`\$0.096/GB-mo`) |
-| **Elastic IPv4** | `54.66.238.47` (`eipalloc-06cb7d6ed7c658df7`) | Static public IP so DNS `aws.magnevents.in` never breaks across reboots | **\$3.65/mo** (`\$0.005/hr`) |
+| **Elastic IPv4** | `54.66.238.47` (`eipalloc-06cb7d6ed7c658df7`) | Static public IP so DNS `magnevents.in` / `www.magnevents.in` never breaks across reboots | **\$3.65/mo** (`\$0.005/hr`) |
 | **Amazon VPC & Subnet** | `vpc-0b302d59c3c2f54be` / `subnet-006a66d0aae6814ed` | Default VPC networking with public IP routing | \$0.00 |
 | **EC2 Security Group** | `sg-02a96110ebf352a4a` | Stateful cloud firewall opening only TCP `22` (SSH), `80` (HTTP), `443` (HTTPS) | \$0.00 |
 | **EC2 Key Pair & Instance Connect** | `magnevents-aws-booking-key` + `ed25519` deploy key | Key-only SSH login for server administration and CI/CD deployment | \$0.00 |
@@ -103,14 +103,14 @@ sequenceDiagram
     participant Next as magnevents-nextjs (:3000)
     participant Ext as Supabase / Cloudflare R2 / Groq / SMTP
 
-    Client->>DNS: Resolve aws.magnevents.in
+    Client->>DNS: Resolve magnevents.in / www.magnevents.in
     DNS-->>Client: 54.66.238.47
 
     Client->>FW: TCP :80 or :443
     FW->>Nginx: Forward allowed traffic (22/80/443 only)
 
     alt Port 80 HTTP request
-        Nginx-->>Client: 200 (if /.well-known/acme-challenge/) OR 301 -> https://aws.magnevents.in
+        Nginx-->>Client: 200 (if /.well-known/acme-challenge/) OR 301 -> https://www.magnevents.in
     end
 
     Note over Client,Nginx: Port 443 TLSv1.2/1.3 Handshake (Let's Encrypt Cert)
@@ -145,12 +145,12 @@ sequenceDiagram
 ```
 
 ### Trace of What Happens on Every Incoming Call
-1. **DNS Lookup:** Client queries `aws.magnevents.in`, receives `54.66.238.47` directly (Cloudflare **DNS only** keeps real client IP intact).
+1. **DNS Lookup:** Client queries `magnevents.in` or `www.magnevents.in`, routing through Cloudflare to `54.66.238.47`.
 2. **Firewall Layers:** AWS Security Group (`sg-02a96110ebf352a4a`) + Ubuntu `UFW` permit only ports `22`, `80`, and `443`. Fail2ban protects SSH (`22`).
 3. **HTTP (`:80`) Normalization:**
    - Certbot ACME requests (`/.well-known/acme-challenge/`) serve directly from `/var/www/certbot`.
    - Internal container health probe (`http://127.0.0.1/nginx-health`) returns `200 ok`.
-   - Any bare-IP visit (`http://54.66.238.47/...`) or HTTP hostname request returns **`301 -> https://aws.magnevents.in$request_uri`**.
+   - Any bare-IP visit (`http://54.66.238.47/...`) or HTTP hostname request returns **`301 -> https://www.magnevents.in$request_uri`**.
 4. **HTTPS (`:443`) Security & Bot Classification (`nginx/conf.d/00-bot-protection.conf`):**
    - **Verified Search Crawlers (`$verified_search_bot = 1`):** Official Googlebot & Bingbot CIDRs get `$bot_only_limit_key = ""` (never rate-limited, never blocked).
    - **Protected User Routes (`$is_protected_user_route = 1`):** `/api/contact`, `/api/bookings*`, `/api/ai-*`, `/api/health`, `/artists/*`, `/ai-search`, `/book`, and `/login|/otp|/auth|/verify` routes ALWAYS get `$bot_only_limit_key = ""` (zero throttling for bookings, forms, OTP, or search).
@@ -185,7 +185,7 @@ sequenceDiagram
 | [`docker-compose.yml`](./docker-compose.yml) | Runs `magnevents-nextjs` (`700m` RAM / `1700m` swap cap) + `magnevents-nginx` with log rotation & health checks |
 | [`nginx/nginx.conf`](./nginx/nginx.conf) | Global Nginx settings (`gzip`, `bot_audit` + `main` log formats, `public_ssr_cache`) |
 | [`nginx/conf.d/00-bot-protection.conf`](./nginx/conf.d/00-bot-protection.conf) | Bot-only rate limit zones, route exemptions, and `$enforce_bot_block` safety map |
-| [`nginx/conf.d/default.conf`](./nginx/conf.d/default.conf) | Live HTTPS virtual host (`aws.magnevents.in`), bare-IP -> HTTPS domain redirect, TLS config, API/streaming/static routing |
+| [`nginx/conf.d/default.conf`](./nginx/conf.d/default.conf) | Live HTTPS virtual host (`www.magnevents.in`, `magnevents.in`), bare-IP -> HTTPS domain redirect, TLS config, API/streaming/static routing |
 | [`nginx/conf.d/default.ssl.conf.template`](./nginx/conf.d/default.ssl.conf.template) | Canonical HTTPS template restored by `init-ssl.sh` |
 | [`nginx/conf.d/default.bootstrap.conf.template`](./nginx/conf.d/default.bootstrap.conf.template) | HTTP-only bootstrap config used before initial Certbot cert issuance |
 | [`lib/security/botDetector.mjs`](./lib/security/botDetector.mjs) | 5-tier multi-signal bot classifier, IPv4/IPv6 CIDR matching, rDNS+fDNS verifier, and `ExpiringBotBlockStore` |

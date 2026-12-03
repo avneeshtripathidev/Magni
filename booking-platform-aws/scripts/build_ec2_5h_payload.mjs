@@ -64,7 +64,7 @@ export function buildEc2TelemetryPayload({
       diskUsedPct = Number(String(diskParts[3] || '0').replace('%', '')) || 0;
     }
 
-    for (const candidate of ['magnevents.in', 'aws.magnevents.in']) {
+    for (const candidate of ['magnevents.in', 'www.magnevents.in']) {
       const certPath = `/etc/letsencrypt/live/${candidate}/fullchain.pem`;
       if (fs.existsSync(certPath)) {
         const endDateStr = run(`openssl x509 -enddate -noout -in "${certPath}" | cut -d= -f2`);

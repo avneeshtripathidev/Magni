@@ -11,7 +11,7 @@ upstream nextjs_upstream {
 server {
     listen 80;
     listen [::]:80;
-    server_name aws.magnevents.in magnevents.in www.magnevents.in _;
+    server_name www.magnevents.in magnevents.in _;
 
     client_max_body_size 15m;
     access_log /var/log/nginx/access.log main;
@@ -20,6 +20,7 @@ server {
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
         allow all;
+        log_not_found off;
     }
 
     location = /nginx-health {

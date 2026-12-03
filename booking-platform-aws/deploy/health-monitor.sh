@@ -7,9 +7,9 @@ set -euo pipefail
 
 TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 AUDIT_LOG="/var/log/magnevents-nginx/bot_audit.log"
-CERT_FILE="/etc/letsencrypt/live/aws.magnevents.in/fullchain.pem"
-if [ ! -f "${CERT_FILE}" ] && [ -f "/etc/letsencrypt/live/magnevents.in/fullchain.pem" ]; then
-  CERT_FILE="/etc/letsencrypt/live/magnevents.in/fullchain.pem"
+CERT_FILE="/etc/letsencrypt/live/magnevents.in/fullchain.pem"
+if [ ! -f "${CERT_FILE}" ] && [ -f "/etc/letsencrypt/live/www.magnevents.in/fullchain.pem" ]; then
+  CERT_FILE="/etc/letsencrypt/live/www.magnevents.in/fullchain.pem"
 fi
 
 MEM_USED_PCT="$(free | awk '/Mem:/ {printf("%.1f", $3/$2 * 100)}')"

@@ -82,13 +82,13 @@ Target Budget: **\$20/month | \$120 for 6 months**.
    nano /opt/magnevents/booking-platform-aws/.env.production
    chmod 600 /opt/magnevents/booking-platform-aws/.env.production
    ```
-4. **Update DNS A Record** at your existing DNS provider for **`aws.magnevents.in`** pointing to the EC2 Elastic IP (keep `magnevents.in` / `www.magnevents.in` untouched on Vercel until cutover).
+4. **Update DNS Records** at Cloudflare for **`magnevents.in`** (`A @ -> 54.66.238.47`) and **`www.magnevents.in`** (`A` or `CNAME -> magnevents.in`).
 5. **Provision Let's Encrypt HTTPS & Deploy:**
    ```bash
    cd /opt/magnevents/booking-platform-aws
    # Build locally on first bootstrap (or deploy via GitHub Actions once secrets are added)
    docker compose --env-file .env.production build nextjs
-   sudo ./deploy/init-ssl.sh founder@magnevents.in aws.magnevents.in
+   sudo ./deploy/init-ssl.sh founder@magnevents.in magnevents.in,www.magnevents.in --force
    ```
 
 ---
@@ -104,7 +104,7 @@ Configure these in **GitHub Repository Settings → Secrets and variables → Ac
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - **Optional Secrets:**
-  - `NEXT_PUBLIC_SITE_URL` — Defaults to `https://aws.magnevents.in` (set to `https://www.magnevents.in` at final cutover)
+  - `NEXT_PUBLIC_SITE_URL` — Defaults to `https://www.magnevents.in`
   - `NEXT_PUBLIC_R2_PUBLIC_URL`
   - `NEXT_PUBLIC_GA_MEASUREMENT_ID`
   - `NEXT_PUBLIC_GSC_VERIFICATION`

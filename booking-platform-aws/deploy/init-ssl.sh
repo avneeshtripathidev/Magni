@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Let's Encrypt SSL Bootstrap & Verification Script for Magnevents
-# Usage: sudo ./deploy/init-ssl.sh [email] [--force]
+# Usage: sudo ./deploy/init-ssl.sh [email] [domain_csv] [--force]
 # ==============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 EMAIL="${1:-founder@magnevents.in}"
-DOMAIN_CSV="${2:-aws.magnevents.in}"
+DOMAIN_CSV="${2:-magnevents.in,www.magnevents.in}"
 FORCE_FLAG="${3:-}"
 IFS=',' read -r -a RAW_DOMAINS <<< "${DOMAIN_CSV}"
 DOMAINS=()
