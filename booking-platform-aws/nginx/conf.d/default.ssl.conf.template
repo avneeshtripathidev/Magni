@@ -107,7 +107,7 @@ server {
         add_header X-RateLimit-Limit $rl_limit always;
         add_header X-RateLimit-Remaining "0" always;
         add_header Cache-Control "no-store, private" always;
-        return 429 '{"error":"Too many requests. Maximum 15 requests per hour per IP allowed.","status":429}';
+        return 429 '{"error":"Too many requests. Maximum 30 requests per hour per IP allowed.","status":429}';
     }
 
     location = /nginx-health {
@@ -206,7 +206,7 @@ server {
         auth_request_set $rl_remaining $upstream_http_x_ratelimit_remaining;
         auth_request_set $rl_retry $upstream_http_x_ratelimit_retry_after;
         error_page 403 =429 @rate_limited;
-        limit_req zone=passive_burst_limit burst=25 nodelay;
+        limit_req zone=passive_burst_limit burst=40 nodelay;
 
         proxy_pass http://nextjs_upstream;
         proxy_http_version 1.1;

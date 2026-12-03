@@ -1,7 +1,7 @@
 /**
  * Rolling 1-Hour Per-IP Rate Limiter for Magnevents AWS EC2.
  *
- * Enforces a strict hourly ceiling per real visitor IP (default: 15 requests/hour)
+ * Enforces a strict hourly ceiling per real visitor IP (default: 30 requests/hour)
  * across public SSR pages and interactive APIs while bounding RAM usage safely on
  * small EC2 instances (t4g.micro). Verified Googlebot/Bingbot crawlers, internal
  * loopback/container probes, and static assets are kept unrestricted.
@@ -11,8 +11,8 @@ const PASSIVE_API_RE = /^\/api\/(?:analytics|campaigns\/(?:active|event)|setting
 const INTERNAL_OR_CRON_RE = /^\/api\/(?:health|cron\/|internal\/)/i;
 const STATIC_PATH_RE = /^\/(?:_next\/static\/|_next\/image|posters\/|images\/|assets\/|sitemaps\/|\.well-known\/|favicon\.ico$|site\.webmanifest$|sw\.js$|workbox-[^/]+\.js$|robots\.txt$|sitemap[^/]*\.xml(?:\.gz)?$|llms(?:-full)?\.txt$|nginx-health$)/i;
 
-const DEFAULT_MAX_PER_HOUR = 15;
-const DEFAULT_PASSIVE_PER_HOUR = 60;
+const DEFAULT_MAX_PER_HOUR = 30;
+const DEFAULT_PASSIVE_PER_HOUR = 120;
 const DEFAULT_WINDOW_SEC = 3600;
 const MAX_TRACKED_KEYS = 25000;
 

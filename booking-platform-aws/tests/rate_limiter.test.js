@@ -6,29 +6,24 @@ import {
   isLoopbackOrDockerInternalIp,
 } from '../lib/security/ipRateLimiter.js';
 
-test('HourlyIpRateLimiter allows up to 15 primary requests/hour and blocks the 16th with 429 retry metadata', () => {
-  const limiter = new HourlyIpRateLimiter({
-    maxPerWindow: 15,
-    passiveMaxPerWindow: 60,
-    windowSeconds: 3600,
-    exemptVerifiedBots: true,
-  });
+test('HourlyIpRateLimiter allows up to 30 primary requests/hour by default and blocks the 31st with 429 retry metadata', () => {
+  const limiter = new HourlyIpRateLimiter();
 
   const t0 = 1796300000000;
-  for (let i = 1; i <= 15; i += 1) {
+  for (let i = 1; i <= 30; i += 1) {
     const res = limiter.checkAndConsume({
       ip: '203.0.113.42',
       pathname: `/city/delhi`,
       nowMs: t0 + i * 1000,
     });
     assert.equal(res.allowed, true, `Request #${i} should be allowed`);
-    assert.equal(res.remaining, 15 - i);
+    assert.equal(res.remaining, 30 - i);
   }
 
   const blocked = limiter.checkAndConsume({
     ip: '203.0.113.42',
     pathname: '/artists/mumbai',
-    nowMs: t0 + 20 * 1000,
+    nowMs: t0 + 35 * 1000,
   });
   assert.equal(blocked.allowed, false);
   assert.equal(blocked.remaining, 0);
@@ -38,10 +33,10 @@ test('HourlyIpRateLimiter allows up to 15 primary requests/hour and blocks the 1
   const otherIp = limiter.checkAndConsume({
     ip: '198.51.100.7',
     pathname: '/city/delhi',
-    nowMs: t0 + 25 * 1000,
+    nowMs: t0 + 40 * 1000,
   });
   assert.equal(otherIp.allowed, true);
-  assert.equal(otherIp.remaining, 14);
+  assert.equal(otherIp.remaining, 29);
 
   // After 1 hour slides past initial requests, access recovers cleanly
   const afterHour = limiter.checkAndConsume({
