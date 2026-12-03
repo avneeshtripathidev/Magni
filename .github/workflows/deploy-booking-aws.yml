@@ -16,10 +16,15 @@ on:
 permissions:
   contents: read
 
+env:
+  AWS_DEFAULT_SITE_URL: https://aws.magnevents.in
+
 jobs:
   test-and-build:
     name: Test & Build ARM64 Docker Image
     runs-on: ubuntu-latest
+    outputs:
+      deploy_enabled: ${{ steps.deploy_gate.outputs.deploy_enabled }}
     defaults:
       run:
         working-directory: booking-platform-aws
@@ -41,7 +46,22 @@ jobs:
       - name: Run Booking Platform unit & bot-protection tests
         run: npm test
 
-      - name: Set up QEMU (ARM64 emulation for t4g.small)
+      - name: Check EC2 deployment secrets readiness
+        id: deploy_gate
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -n "$EC2_HOST" ] && [ -n "$EC2_SSH_KEY" ] && [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            echo "deploy_enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy_enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Notice: Skipping EC2 deploy step until EC2_HOST, EC2_SSH_KEY, NEXT_PUBLIC_SUPABASE_URL, and NEXT_PUBLIC_SUPABASE_ANON_KEY secrets are configured."
+          fi
+
+      - name: Set up QEMU (ARM64 emulation for EC2 Graviton)
         uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
@@ -58,23 +78,25 @@ jobs:
             magnevents-booking:latest
             magnevents-booking:${{ github.sha }}
           build-args: |
-            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://aws.magnevents.in' }}
-            NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-            NEXT_PUBLIC_GA_MEASUREMENT_ID=${{ vars.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
-            NEXT_PUBLIC_GSC_VERIFICATION=${{ vars.NEXT_PUBLIC_GSC_VERIFICATION }}
-            NEXT_PUBLIC_R2_PUBLIC_URL=${{ vars.NEXT_PUBLIC_R2_PUBLIC_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://aws.magnevents.in' }}
+            NEXT_PUBLIC_FRONTEND_URL=${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://aws.magnevents.in' }}
+            NEXT_PUBLIC_APP_URL=${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://aws.magnevents.in' }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://ci-placeholder.supabase.co' }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ci-placeholder' }}
+            NEXT_PUBLIC_GA_MEASUREMENT_ID=${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID || '' }}
+            NEXT_PUBLIC_GSC_VERIFICATION=${{ secrets.NEXT_PUBLIC_GSC_VERIFICATION || '' }}
+            NEXT_PUBLIC_R2_PUBLIC_URL=${{ secrets.NEXT_PUBLIC_R2_PUBLIC_URL || 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Export compressed Docker image artifact (when EC2 deploy enabled)
-        if: vars.ENABLE_AWS_EC2_DEPLOY == 'true' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_ec2 == 'true')
+        if: steps.deploy_gate.outputs.deploy_enabled == 'true' && (github.event_name != 'workflow_dispatch' || github.event.inputs.deploy_to_ec2 == 'true')
         run: |
           docker save magnevents-booking:latest | gzip > /tmp/magnevents-booking.tar.gz
           ls -lh /tmp/magnevents-booking.tar.gz
 
       - name: Upload Docker image tarball for deploy job
-        if: vars.ENABLE_AWS_EC2_DEPLOY == 'true' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_ec2 == 'true')
+        if: steps.deploy_gate.outputs.deploy_enabled == 'true' && (github.event_name != 'workflow_dispatch' || github.event.inputs.deploy_to_ec2 == 'true')
         uses: actions/upload-artifact@v4
         with:
           name: magnevents-booking-arm64-image
@@ -84,7 +106,7 @@ jobs:
   deploy-ec2:
     name: Deploy to AWS EC2
     needs: test-and-build
-    if: vars.ENABLE_AWS_EC2_DEPLOY == 'true' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_ec2 == 'true')
+    if: needs.test-and-build.outputs.deploy_enabled == 'true' && (github.event_name != 'workflow_dispatch' || github.event.inputs.deploy_to_ec2 == 'true')
     runs-on: ubuntu-latest
 
     steps:
@@ -102,10 +124,6 @@ jobs:
           EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
           EC2_HOST: ${{ secrets.EC2_HOST }}
         run: |
-          if [ -z "$EC2_SSH_KEY" ] || [ -z "$EC2_HOST" ]; then
-            echo "ERROR: Missing EC2_HOST or EC2_SSH_KEY GitHub Secrets."
-            exit 1
-          fi
           mkdir -p ~/.ssh
           printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
@@ -131,6 +149,7 @@ jobs:
             "chmod +x /opt/magnevents/booking-platform-aws/deploy/*.sh && /opt/magnevents/booking-platform-aws/deploy/deploy.sh /tmp/magnevents-booking.tar.gz"
 
       - name: Verify live HTTPS health endpoint
+        env:
+          SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://aws.magnevents.in' }}
         run: |
-          SITE="${{ vars.NEXT_PUBLIC_SITE_URL || 'https://aws.magnevents.in' }}"
-          curl -fsS --retry 3 --retry-delay 5 "${SITE}/api/health"
+          curl -fsS --retry 3 --retry-delay 5 "${SITE_URL}/api/health"

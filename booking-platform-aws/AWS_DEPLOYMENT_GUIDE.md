@@ -93,22 +93,21 @@ Target Budget: **\$20/month | \$120 for 6 months**.
 
 ---
 
-## 4. GitHub Actions CI/CD Secrets & Variables
+## 4. GitHub Actions CI/CD Secrets
 
-Configure these in **GitHub Repository Settings → Secrets and variables → Actions**:
+Configure these in **GitHub Repository Settings → Secrets and variables → Actions → Secrets** (auto-deployment to EC2 activates automatically as soon as these secrets exist):
 
-- **Secrets:**
-  - `EC2_HOST` — EC2 Elastic IP or SSH hostname
+- **Required Secrets for EC2 Deploy:**
+  - `EC2_HOST` — `54.66.238.47` (your EC2 Elastic IP)
   - `EC2_USER` — `ubuntu`
-  - `EC2_SSH_KEY` — Private SSH key matching EC2 key pair
+  - `EC2_SSH_KEY` — Contents of your deploy SSH private key
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- **Variables:**
-  - `ENABLE_AWS_EC2_DEPLOY` — Set to `true` after EC2 bootstrap is complete (while unset, CI still runs tests + ARM64 Docker build verification)
-  - `NEXT_PUBLIC_SITE_URL` — `https://aws.magnevents.in` (switch to `https://www.magnevents.in` at final cutover)
+- **Optional Secrets:**
+  - `NEXT_PUBLIC_SITE_URL` — Defaults to `https://aws.magnevents.in` (set to `https://www.magnevents.in` at final cutover)
+  - `NEXT_PUBLIC_R2_PUBLIC_URL`
   - `NEXT_PUBLIC_GA_MEASUREMENT_ID`
   - `NEXT_PUBLIC_GSC_VERIFICATION`
-  - `NEXT_PUBLIC_R2_PUBLIC_URL`
 
 ---
 
