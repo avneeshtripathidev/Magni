@@ -190,8 +190,8 @@ export function validateAllSitemaps({ projectRoot = process.cwd(), baseUrl = 'ht
           shardInvalid.push({ shard: fileName, url: unescaped, reason: 'Private route exposed in sitemap' });
         }
 
-        if (!isPreserved && REDIRECTING_PATHS_EXCLUDE.has(pathname)) {
-          shardInvalid.push({ shard: fileName, url: unescaped, reason: 'Redirecting URL in additive sitemap' });
+        if (REDIRECTING_PATHS_EXCLUDE.has(pathname)) {
+          shardInvalid.push({ shard: fileName, url: unescaped, reason: 'Redirecting URL in sitemap' });
         }
 
         if (!isPreserved) {

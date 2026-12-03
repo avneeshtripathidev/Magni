@@ -228,6 +228,8 @@ export function middleware(request) {
   if (pathname.startsWith('/internal')) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     response.headers.set('Cache-Control', 'no-store, private');
+  } else if (pathname.startsWith('/register') || pathname.startsWith('/thank-you') || pathname.startsWith('/f/')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   } else if (isSearchOrFilterQuery) {
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   }

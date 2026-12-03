@@ -13,18 +13,20 @@ export const PRIVATE_DISALLOW_PATHS = [
   '/dashboard/',
   '/account/',
   '/login/',
-  '/register/',
   '/private/',
   '/preview/',
 ];
 
-export const LEGACY_EMPTY_SITEMAP_DISALLOWS = [
+export const LEGACY_EMPTY_SITEMAP_PATHS = [
   '/sitemaps/all-1063-cities-sitemap.xml',
   '/sitemaps/sitemap-weddings-tier2.xml',
   '/sitemaps/sitemap-private-parties-tier2.xml',
   '/sitemaps/artists-categories-sitemap.xml',
   '/sitemaps/events-sitemap.xml',
 ];
+
+// Kept empty so Googlebot can recrawl legacy empty XMLs, read X-Robots-Tag: noindex, and purge them cleanly
+export const LEGACY_EMPTY_SITEMAP_DISALLOWS = [];
 
 export const CRAWLER_CATALOG = [
   // Traditional Search Engines (full public indexing allowed; private paths blocked)

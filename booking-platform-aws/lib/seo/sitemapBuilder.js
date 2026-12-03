@@ -306,7 +306,7 @@ export async function generateAllSitemaps({
     { route: '/gallery', priority: 0.8, changeFrequency: 'weekly' },
     { route: '/testimonials', priority: 0.8, changeFrequency: 'weekly' },
     { route: '/blog-post', priority: 0.85, changeFrequency: 'weekly' },
-  ].map((item) => ({ url: `${cleanBase}${item.route}`, lastModified: now, changeFrequency: item.changeFrequency, priority: item.priority }));
+  ].filter((item) => !REDIRECTING_PATHS_EXCLUDE.has(item.route)).map((item) => ({ url: `${cleanBase}${item.route}`, lastModified: now, changeFrequency: item.changeFrequency, priority: item.priority }));
 
   const nationalServicePaths = [
     '/singers-near-me', '/live-singers-near-me', '/singer-booking-near-me',
@@ -442,6 +442,8 @@ export async function generateAllSitemaps({
       { route: '/gallery', priority: 0.8, changeFrequency: 'weekly' },
       { route: '/testimonials', priority: 0.8, changeFrequency: 'weekly' },
       { route: '/blog-post', priority: 0.85, changeFrequency: 'weekly' },
+      { route: '/privacy', priority: 0.5, changeFrequency: 'yearly' },
+      { route: '/terms', priority: 0.5, changeFrequency: 'yearly' },
     ]
       .filter((i) => !REDIRECTING_PATHS_EXCLUDE.has(i.route))
       .map((i) => ({ url: `${cleanBase}${i.route}`, lastModified: now, changeFrequency: i.changeFrequency, priority: i.priority }))

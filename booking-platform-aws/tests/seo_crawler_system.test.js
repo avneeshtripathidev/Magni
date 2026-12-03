@@ -352,4 +352,9 @@ test('10. Source verification of JSON-LD schemas (MusicGroup/Person/Organization
   const internalPageSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'app/internal/seo-crawler/page.jsx'), 'utf8');
   assert.ok(internalPageSrc.includes('index: false'));
   assert.ok(internalPageSrc.includes('follow: false'));
+
+  // GSC 404 prevention: Footer legal links (/privacy & /terms) resolve cleanly
+  assert.ok(fs.existsSync(path.join(PROJECT_ROOT, 'app/privacy/page.jsx')));
+  assert.ok(fs.existsSync(path.join(PROJECT_ROOT, 'app/terms/page.jsx')));
+  assert.ok(fs.existsSync(path.join(PROJECT_ROOT, 'app/register/event/layout.jsx')));
 });

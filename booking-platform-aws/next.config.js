@@ -168,6 +168,17 @@ const nextConfig = {
       },
     ];
 
+    // Prevent indexing of transactional/legacy non-canonical routes (without blocking crawl via robots.txt)
+    headers.push({
+      source: '/(register|register/.*|thank-you|f/.*|sitemaps/all-1063-cities-sitemap.xml|sitemaps/sitemap-weddings-tier2.xml|sitemaps/sitemap-private-parties-tier2.xml|sitemaps/artists-categories-sitemap.xml|sitemaps/events-sitemap.xml)',
+      headers: [
+        {
+          key: 'X-Robots-Tag',
+          value: 'noindex, nofollow',
+        },
+      ],
+    });
+
     // Enforce noindex on all vercel.app preview/branch deployment hosts
     headers.push({
       source: '/:path*',
