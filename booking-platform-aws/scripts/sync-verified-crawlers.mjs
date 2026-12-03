@@ -34,16 +34,49 @@ async function fetchJsonSafely(url) {
   }
 }
 
+async function fetchTextSafely(url) {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    return await res.text();
+  } catch {
+    return null;
+  }
+}
+
+const DEFAULT_CLOUDFLARE_CIDRS = [
+  '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22',
+  '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20',
+  '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
+  '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+  '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32',
+  '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
+];
+
 async function loadOfficialCrawlerRanges() {
   const cacheFile = path.join(GENERATED_DIR, 'official-crawlers-cache.json');
-  const [googleJson, specialJson, bingJson] = await Promise.all([
+  const [googleJson, specialJson, bingJson, cfV4Text, cfV6Text] = await Promise.all([
     fetchJsonSafely('https://developers.google.com/search/apis/ipranges/googlebot.json'),
     fetchJsonSafely('https://developers.google.com/search/apis/ipranges/special-crawlers.json'),
     fetchJsonSafely('https://www.bing.com/toolbox/bingbot.json'),
+    fetchTextSafely('https://www.cloudflare.com/ips-v4'),
+    fetchTextSafely('https://www.cloudflare.com/ips-v6'),
   ]);
 
   let googleCidrs = [];
   let bingCidrs = [];
+  let cloudflareCidrs = [];
+
+  for (const rawList of [cfV4Text, cfV6Text]) {
+    if (typeof rawList === 'string' && rawList.trim()) {
+      for (const line of rawList.split(/\r?\n/)) {
+        const cidr = line.trim();
+        if (cidr && !cidr.startsWith('#') && cidr.includes('/')) {
+          cloudflareCidrs.push(cidr);
+        }
+      }
+    }
+  }
 
   for (const src of [googleJson, specialJson]) {
     if (src?.prefixes && Array.isArray(src.prefixes)) {
@@ -60,23 +93,41 @@ async function loadOfficialCrawlerRanges() {
     }
   }
 
+  if (cloudflareCidrs.length === 0) {
+    cloudflareCidrs = [...DEFAULT_CLOUDFLARE_CIDRS];
+  }
+
   if (googleCidrs.length > 0 || bingCidrs.length > 0) {
     fs.mkdirSync(GENERATED_DIR, { recursive: true });
-    fs.writeFileSync(cacheFile, JSON.stringify({ updatedAt: new Date().toISOString(), googleCidrs, bingCidrs }, null, 2));
-    return { googleCidrs, bingCidrs };
+    fs.writeFileSync(cacheFile, JSON.stringify({ updatedAt: new Date().toISOString(), googleCidrs, bingCidrs, cloudflareCidrs }, null, 2));
+    return { googleCidrs, bingCidrs, cloudflareCidrs };
   }
 
   if (fs.existsSync(cacheFile)) {
     try {
-      return JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+      const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+      return {
+        googleCidrs: cached.googleCidrs || [],
+        bingCidrs: cached.bingCidrs || [],
+        cloudflareCidrs: cached.cloudflareCidrs?.length ? cached.cloudflareCidrs : [...DEFAULT_CLOUDFLARE_CIDRS],
+      };
     } catch {}
   }
 
-  return { googleCidrs: [], bingCidrs: [] };
+  return { googleCidrs: [], bingCidrs: [], cloudflareCidrs: [...DEFAULT_CLOUDFLARE_CIDRS] };
 }
 
-function writeNginxMaps({ googleCidrs, bingCidrs, activeBlocks }) {
+function writeNginxMaps({ googleCidrs, bingCidrs, cloudflareCidrs = DEFAULT_CLOUDFLARE_CIDRS, activeBlocks }) {
   fs.mkdirSync(GENERATED_DIR, { recursive: true });
+
+  const realIpLines = [
+    '# Auto-generated Cloudflare trusted proxy CIDRs for true visitor IP restoration',
+    ...(cloudflareCidrs.length ? cloudflareCidrs : DEFAULT_CLOUDFLARE_CIDRS).map((c) => `set_real_ip_from ${c};`),
+    'real_ip_header CF-Connecting-IP;',
+    'real_ip_recursive on;',
+    '',
+  ];
+  fs.writeFileSync(path.join(GENERATED_DIR, 'cloudflare_realip.conf'), realIpLines.join('\n'));
 
   const verifiedLines = [
     '# Auto-generated verified search crawler IP ranges (exempt from bot throttling)',

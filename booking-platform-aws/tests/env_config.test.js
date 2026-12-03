@@ -70,6 +70,8 @@ test('All server & cron env keys are documented in .env.example', () => {
     'SEO_ADMIN_SECRET',
     'SEO_ADMIN_PASSWORD',
     'ENABLE_IP_BLOCKING',
+    'IP_RATE_LIMIT_MAX_PER_HOUR',
+    'CLOUDWATCH_NAMESPACE',
   ]) {
     assert.ok(envExample.includes(`${requiredKey}=`), `.env.example missing ${requiredKey}=`);
   }
