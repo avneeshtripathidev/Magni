@@ -21,7 +21,11 @@ for (const envCandidate of [
   }
 }
 
-const baseUrl = (process.env.SITEMAP_BASE_URL || 'https://www.magnevents.in').replace(/\/+$/, '');
+const baseUrl = (
+  process.env.SITEMAP_BASE_URL ||
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  'https://www.magnevents.in'
+).replace(/\/+$/, '');
 const summary = await generateAllSitemaps({ projectRoot, baseUrl });
 
 console.log('\n============================================================');

@@ -3,7 +3,7 @@
 # Magnevents AWS EC2 5-Hour Health, Load & Live Nginx Log Email Reporter
 # Cron schedule (UTC): 0 */5 * * *
 # Collects real host compute metrics + trailing 5-hour Nginx/bot telemetry and
-# posts to local Next.js /api/cron/ec2-health-report (emails avneesh.tripathi.dev@gmail.com).
+# posts to local Next.js /api/cron/ec2-health-report (emails EC2_REPORT_EMAIL).
 # ==============================================================================
 set -euo pipefail
 
@@ -32,10 +32,12 @@ if [ -z "${PAYLOAD_JSON}" ]; then
   exit 1
 fi
 
+SITE_HOST="$(node -e "try{console.log(new URL(process.env.NEXT_PUBLIC_SITE_URL||'https://www.magnevents.in').host)}catch{console.log('www.magnevents.in')}")"
+
 RESPONSE="$(
   curl -sk --max-time 30 -w "\n%{http_code}" \
     -X POST "https://127.0.0.1/api/cron/ec2-health-report" \
-    -H "Host: aws.magnevents.in" \
+    -H "Host: ${SITE_HOST}" \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer ${CRON_SECRET}" \
     -d "${PAYLOAD_JSON}"

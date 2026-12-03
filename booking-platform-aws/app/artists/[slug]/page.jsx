@@ -83,7 +83,7 @@ export async function generateMetadata({ params }) {
 export default async function ArtistSlugSeoPage({ params }) {
   const awaited = await params;
   const rawSlug = String(awaited?.slug || '').toLowerCase().trim();
-  const baseUrl = 'https://www.magnevents.in';
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.magnevents.in').replace(/\/+$/, '');
   const pool = await getCachedPool();
 
   // 1. Check if slug resolves to one of the 1,063 Indian cities

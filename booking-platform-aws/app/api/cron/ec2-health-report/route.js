@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 export const maxDuration = 45;
 
-const DEFAULT_RECIPIENT = 'avneesh.tripathi.dev@gmail.com';
+// Recipient configured strictly via .env (EC2_REPORT_EMAIL / ADMIN_ALERT_EMAIL / EMAIL_USER)
 
 function timingSafeBearerMatch(authHeader, secret) {
   if (!secret || !authHeader || !authHeader.startsWith('Bearer ')) return false;
@@ -31,11 +31,16 @@ export async function POST(req) {
     const body = await req.json().catch(() => ({}));
     const smtpUser = (process.env.EMAIL_USER || '').replace(/['"]/g, '').trim();
     const smtpPass = (process.env.EMAIL_PASS || '').replace(/['"]/g, '').trim();
-    const recipient = (process.env.EC2_REPORT_EMAIL || DEFAULT_RECIPIENT).trim();
+    const recipient = (
+      process.env.EC2_REPORT_EMAIL ||
+      process.env.ADMIN_ALERT_EMAIL ||
+      smtpUser ||
+      ''
+    ).trim();
 
-    if (!smtpUser || !smtpPass) {
+    if (!smtpUser || !smtpPass || !recipient) {
       return NextResponse.json(
-        { error: 'SMTP credentials (EMAIL_USER / EMAIL_PASS) not configured on server.' },
+        { error: 'SMTP credentials (EMAIL_USER / EMAIL_PASS) or recipient (EC2_REPORT_EMAIL) not configured in env.' },
         { status: 500, headers: { 'Cache-Control': 'no-store' } }
       );
     }
