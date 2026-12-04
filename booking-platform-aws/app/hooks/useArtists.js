@@ -14,7 +14,7 @@ export const SAFE_ARTIST_PUBLIC_COLUMNS = SAFE_PUBLIC_ARTIST_COLUMNS_V2;
 
 const clientArtistsCache = new Map();
 const featuredCache = new Map();
-const CACHE_TTL_MS = 30 * 1000; // 30s TTL so newly approved and live artists appear quickly
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5m client cache to cut redundant Supabase list egress
 
 const constructCloudflareUrl = (url) => {
   if (!url) return '';

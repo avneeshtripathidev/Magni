@@ -143,8 +143,9 @@ function EmailsContent() {
     try {
       let query = supabase
         .from('emails')
-        .select('*, bookings(client_name)')
-        .order('sent_at', { ascending: sortOrder === 'asc' });
+        .select('id, booking_id, recipient_email, subject, email_type, status, error_message, sent_at, bookings(client_name)')
+        .order('sent_at', { ascending: sortOrder === 'asc' })
+        .limit(150);
 
       if (filterType !== 'all') {
         query = query.eq('email_type', filterType);
@@ -427,6 +428,22 @@ ${plainTextBody}`;
     }
   };
 
+  const openEmailModal = async (email: any) => {
+    setSelectedEmail(email);
+    setModalOpen(true);
+    if (!email?.body && email?.id) {
+      try {
+        const { data } = await (supabase.from('emails') as any)
+          .select('body')
+          .eq('id', email.id)
+          .single();
+        if (data?.body) {
+          setSelectedEmail((prev: any) => (prev && prev.id === email.id ? { ...prev, body: data.body } : prev));
+        }
+      } catch (e) {}
+    }
+  };
+
   return (
     <div className="space-y-6 pb-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -543,7 +560,7 @@ ${plainTextBody}`;
                     </div>
                   )}
                   <div
-                    onClick={() => { setSelectedEmail(email); setModalOpen(true); }}
+                    onClick={() => openEmailModal(email)}
                     className="flex items-center gap-4 px-6 py-4 hover:bg-slate-50 cursor-pointer transition-colors bg-white border-b border-slate-100 last:border-0"
                   >
                     <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 flex-shrink-0">

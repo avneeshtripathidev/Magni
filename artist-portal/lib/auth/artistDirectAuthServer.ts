@@ -18,7 +18,10 @@ const DATA_DIR = process.env.VERCEL
   : path.join(process.cwd(), '.data');
 const ACCOUNTS_FILE = path.join(DATA_DIR, 'artist-accounts.json');
 
-export function getServerSupabase() {
+let serverSupabaseSingleton: any = null;
+
+export function getServerSupabase(): any {
+  if (serverSupabaseSingleton) return serverSupabaseSingleton;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key =
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
@@ -27,12 +30,13 @@ export function getServerSupabase() {
 
   if (!url || !key) return null;
 
-  return createClient(url, key, {
+  serverSupabaseSingleton = createClient(url, key, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
     },
   });
+  return serverSupabaseSingleton;
 }
 
 export function hashPassword(password: string): string {

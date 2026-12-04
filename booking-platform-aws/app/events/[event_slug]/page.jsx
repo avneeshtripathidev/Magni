@@ -1,7 +1,7 @@
 import { permanentRedirect } from 'next/navigation';
 import { parseLocationSlug } from '@/app/utils/seoUrlParser';
 
-export const dynamic = 'force-dynamic'; // Primary redirect runs at Edge in middleware.js (zero ISR writes)
+export const revalidate = 86400; // Primary redirect runs at Edge in middleware.js; cache fallback redirect via ISR
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;

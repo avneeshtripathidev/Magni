@@ -3,7 +3,7 @@ import { supabasePublic } from '@/app/utils/supabasePublic';
 import { defaultBlogs } from '../data';
 import { notFound, permanentRedirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
+export const revalidate = 86400; // 24h ISR on EC2 + Nginx/Cloudflare edge caching
 
 const LEGACY_BLOG_SLUG_REDIRECTS = {
   'how-to-hire-live-band-wedding-india': '/blog-post/live-bands-every-occasion',
@@ -39,12 +39,12 @@ const getCachedBlog = cache(async (normalizedId) => {
   if (staticBlog) return staticBlog;
 
   try {
-    const { data } = await supabasePublic.from('blogs').select('*').eq('slug', normalizedId).single();
+    const { data } = await supabasePublic.from('blogs').select('id, slug, title, subtitle, img, image_url, updated_at').eq('slug', normalizedId).single();
     if (data) return data;
 
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (uuidRegex.test(normalizedId)) {
-      const { data: dataById } = await supabasePublic.from('blogs').select('*').eq('id', normalizedId).single();
+      const { data: dataById } = await supabasePublic.from('blogs').select('id, slug, title, subtitle, img, image_url, updated_at').eq('id', normalizedId).single();
       if (dataById) return dataById;
     }
   } catch (err) {

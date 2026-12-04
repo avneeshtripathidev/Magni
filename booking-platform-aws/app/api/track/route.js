@@ -4,6 +4,15 @@ import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nam
 
 export const dynamic = 'force-dynamic';
 
+let supabaseTrackSingleton = null;
+function getTrackSupabase() {
+  if (supabaseTrackSingleton) return supabaseTrackSingleton;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  supabaseTrackSingleton = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
+  return supabaseTrackSingleton;
+}
+
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
@@ -13,9 +22,7 @@ export async function GET(req) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = getTrackSupabase();
 
     let { data: bookings, error } = await supabase
       .from('bookings')

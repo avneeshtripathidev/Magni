@@ -34,7 +34,7 @@ export default function BlogDetailPage() {
         const decodedId = decodeURIComponent(id);
         const { data, error } = await supabase
           .from('blogs')
-          .select('*')
+          .select('id, slug, title, subtitle, content, img, image_url, updated_at')
           .eq('slug', decodedId)
           .single();
 
@@ -44,7 +44,7 @@ export default function BlogDetailPage() {
           if (uuidRegex.test(decodedId)) {
             const { data: dataById, error: errorById } = await supabase
               .from('blogs')
-              .select('*')
+              .select('id, slug, title, subtitle, content, img, image_url, updated_at')
               .eq('id', decodedId)
               .single();
               

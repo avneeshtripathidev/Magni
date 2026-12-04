@@ -81,7 +81,13 @@ export async function GET() {
       supabase.from('analytics').select('*', { count: 'exact', head: true }).eq('type', 'page_view')
     ]);
 
-    const { data: analyticsData } = await supabase.from('analytics').select('session_id');
+    const thirtyDaysAgoIso = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: analyticsData } = await supabase
+      .from('analytics')
+      .select('session_id')
+      .gte('created_at', thirtyDaysAgoIso)
+      .not('session_id', 'is', null)
+      .limit(2000);
     const uniqueSessions = new Set((analyticsData || []).map((a: any) => a.session_id).filter(Boolean));
 
     counts.users = usersCount || 0;

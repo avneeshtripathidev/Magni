@@ -114,8 +114,22 @@ export default function ArtistDashboardPage() {
   useEffect(() => {
     loadBookings();
     loadActiveLiveEvents();
-    const poll = setInterval(loadActiveLiveEvents, 8000);
-    return () => clearInterval(poll);
+    let lastFocusFetch = Date.now();
+    const poll = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      loadActiveLiveEvents();
+    }, 120000);
+    const onFocus = () => {
+      if (Date.now() - lastFocusFetch > 60000) {
+        lastFocusFetch = Date.now();
+        loadActiveLiveEvents();
+      }
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      clearInterval(poll);
+      window.removeEventListener('focus', onFocus);
+    };
   }, [loadBookings, loadActiveLiveEvents]);
 
   const handleDashboardEventUpdated = (updated: EventVerificationRecord) => {

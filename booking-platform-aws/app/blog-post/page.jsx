@@ -21,9 +21,10 @@ export default function BlogPostPage() {
       try {
         const { data, error } = await supabase
           .from('blogs')
-          .select('*')
+          .select('id, slug, title, subtitle, img, image_url, created_at')
           .eq('is_published', true)
-          .order('created_at', { ascending: false });
+          .order('created_at', { ascending: false })
+          .limit(30);
 
         if (error) {
           if (error.code === '42P01' || error.message?.includes('find the table') || error.code?.startsWith('PGRST')) {

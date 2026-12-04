@@ -14,7 +14,7 @@ const getCachedSeoCity = cache(async (normalizedCitySlug) => {
   try {
     const { data } = await supabasePublic
       .from('seo_cities')
-      .select('*')
+      .select('id, name, slug, state, seo_title, meta_description, h1, content, is_active')
       .eq('slug', normalizedCitySlug)
       .eq('is_active', true)
       .single();
@@ -77,7 +77,11 @@ function slugToName(slug) {
     .join(' ');
 }
 
-export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
+export const revalidate = 86400; // 24h ISR on EC2 + Nginx/Cloudflare edge caching
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;

@@ -25,7 +25,7 @@ const getCacheHeaders = {
 export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h via Vercel-CDN-Cache-Control
 
 let memoryCache = { data: null, ts: 0 };
-const MEMORY_TTL_MS = 5 * 60 * 1000;
+const MEMORY_TTL_MS = 30 * 60 * 1000;
 
 export async function OPTIONS() {
   return NextResponse.json({}, { headers: corsHeaders });
@@ -50,7 +50,7 @@ export async function GET() {
   try {
     const { data, error } = await supabase
       .from('top_ad_settings')
-      .select('*')
+      .select('id, is_visible, text_desktop, text_mobile')
       .eq('id', 2)
       .single();
 
@@ -83,7 +83,7 @@ export async function POST(req) {
     // First fetch current to merge
     const { data: current, error: fetchErr } = await supabase
       .from('top_ad_settings')
-      .select('*')
+      .select('id')
       .eq('id', 2)
       .single();
 
@@ -101,10 +101,10 @@ export async function POST(req) {
       if (!updateData.hasOwnProperty('text_desktop')) updateData.text_desktop = "🎉 Exclusive Offer: First-time users get a special discount on their booking!";
       if (!updateData.hasOwnProperty('text_mobile')) updateData.text_mobile = "🎉 Special Discount on First Booking!";
       
-      result = await supabase.from('top_ad_settings').insert([updateData]).select().single();
+      result = await supabase.from('top_ad_settings').insert([updateData]).select('id, is_visible, text_desktop, text_mobile').single();
     } else {
       // Update existing
-      result = await supabase.from('top_ad_settings').update(updateData).eq('id', 2).select().single();
+      result = await supabase.from('top_ad_settings').update(updateData).eq('id', 2).select('id, is_visible, text_desktop, text_mobile').single();
     }
 
     if (result.error) throw result.error;

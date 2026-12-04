@@ -153,7 +153,7 @@ function ClientRequestsContent() {
 
       let query = (supabase
         .from('bookings') as any)
-        .select('*, artists(id, name, alias, category, city, price_min, price_max, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
+        .select('id, created_at, artist_id, client_name, client_email, client_phone, event_type, event_date, venue, budget, notes, status, booking_source, source_form, reference_code, detected_location, payment_status, advance_amount, artists(id, name, alias, category, city, price_min, price_max, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
         .or('booking_source.eq.client,booking_source.is.null,booking_source.neq.manual')
         .or('event_type.neq.Artist Registration,event_type.is.null')
         .neq('booking_source', 'wedding_invitation_service')
@@ -172,7 +172,9 @@ function ClientRequestsContent() {
         query = query.eq('status', statusFilter);
       }
 
-      const { data, error } = await query.order(sortBy, { ascending: sortOrder === 'asc' });
+      const { data, error } = await query
+        .order(sortBy, { ascending: sortOrder === 'asc' })
+        .limit(300);
 
       if (error) throw error;
       // Filter out any wedding invitation studio inquiries so they strictly appear only in the Artist Panel

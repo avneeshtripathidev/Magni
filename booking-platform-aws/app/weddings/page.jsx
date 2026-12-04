@@ -18,7 +18,7 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
+export const revalidate = 3600; // 1h ISR on EC2 + Nginx/Cloudflare edge caching
 
 export const metadata = {
   title: 'Royal Indian Wedding Live Singers, Sufi Mehfil & Sangeet Bands | Magnevents',

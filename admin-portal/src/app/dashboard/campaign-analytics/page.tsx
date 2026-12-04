@@ -124,7 +124,8 @@ export default function CampaignAnalyticsPage() {
     }
 
     try {
-      // Parallel fetch across analytics, bookings, payments, funnel events, campaign offers
+      const ninetyDaysAgoIso = subDays(new Date(), 90).toISOString();
+      // Parallel fetch across analytics, bookings, payments, funnel events, campaign offers (90d window + explicit columns)
       const [
         analyticsRes,
         bookingsRes,
@@ -133,25 +134,32 @@ export default function CampaignAnalyticsPage() {
         campaignOffersRes
       ] = await Promise.all([
         (supabase.from('analytics') as any)
-          .select('*')
+          .select('id, created_at, path, type, ip_address, ip_hash, session_id, city, region, referrer, details')
+          .gte('created_at', ninetyDaysAgoIso)
           .order('created_at', { ascending: false })
-          .limit(3000),
+          .limit(1000),
         (supabase.from('bookings') as any)
-          .select('*')
-          .order('created_at', { ascending: false }),
+          .select('id, created_at, client_name, client_phone, client_email, event_type, event_date, venue, city, detected_location, notes, booking_source, source_form, reference_code, utm_source, utm_campaign, campaign_id, campaign_name, gclid, gbraid, wbraid, status, payment_status, advance_amount, budget')
+          .gte('created_at', ninetyDaysAgoIso)
+          .order('created_at', { ascending: false })
+          .limit(500),
         (supabase.from('payments') as any)
-          .select('*')
-          .order('created_at', { ascending: false }),
+          .select('id, created_at, reference_code, customer_phone, amount, status, notes')
+          .gte('created_at', ninetyDaysAgoIso)
+          .order('created_at', { ascending: false })
+          .limit(500),
         Promise.resolve(
           (supabase.from('campaign_funnel_events') as any)
-            .select('*')
+            .select('id, created_at, event_name, campaign_name, city, session_id, reference_code, ip_address')
+            .gte('created_at', ninetyDaysAgoIso)
             .order('created_at', { ascending: false })
-            .limit(3000)
+            .limit(1000)
         ).catch(() => ({ data: [] })),
         Promise.resolve(
           (supabase.from('campaign_offers') as any)
-            .select('*')
+            .select('id, campaign_name, campaign_slug, headline, subheading, offer_badge, offer_title, offer_description, advance_amount, original_price, discount_text, cta_text, secondary_cta_text, terms, applicable_categories, target_locations, target_traffic_source, associated_utm_campaign, is_active, start_date, end_date, created_at, updated_at')
             .order('created_at', { ascending: false })
+            .limit(100)
         ).catch(() => ({ data: [] }))
       ]);
 
@@ -185,41 +193,9 @@ export default function CampaignAnalyticsPage() {
     }
   }, [toast]);
 
-  // Live real-time sync: periodic background polling (10s) and Supabase channels
+  // Initial fetch on mount; manual Refresh button triggers on-demand reload (no noisy 10s polling / multi-table Realtime WebSocket)
   useEffect(() => {
     fetchData();
-
-    const interval = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      fetchData(false, true);
-    }, 10000);
-
-    let channel: any = null;
-    try {
-      channel = supabase
-        .channel('realtime:campaign_analytics_live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'analytics' }, () => {
-          fetchData(false, true);
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
-          fetchData(false, true);
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, () => {
-          fetchData(false, true);
-        })
-        .subscribe();
-    } catch (e) {
-      console.warn('[CampaignAnalytics] Realtime subscription notice:', e);
-    }
-
-    return () => {
-      clearInterval(interval);
-      if (channel) {
-        try {
-          supabase.removeChannel(channel);
-        } catch (e) {}
-      }
-    };
   }, [fetchData]);
 
   // Date Range Filter Calculation

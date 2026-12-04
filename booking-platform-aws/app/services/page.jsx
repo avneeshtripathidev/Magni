@@ -116,21 +116,23 @@ export default function ServicesPage() {
       try {
         const { data: settingsData } = await supabase
           .from('service_page_settings')
-          .select('*')
+          .select('id, hero_video_url')
           .limit(1)
           .single();
         if (settingsData) setPageSettings(settingsData);
 
         const { data: catData } = await supabase
           .from('service_categories')
-          .select('*')
-          .order('displayOrder', { ascending: true });
+          .select('id, title, status, displayOrder')
+          .order('displayOrder', { ascending: true })
+          .limit(50);
         if (catData) setCategories(catData.filter(c => c.status));
 
         const { data: vidData } = await supabase
           .from('service_videos')
-          .select('*')
-          .order('created_at', { ascending: false });
+          .select('id, category_id, video_url, user_name, created_at')
+          .order('created_at', { ascending: false })
+          .limit(100);
         if (vidData) setVideos(vidData);
       } catch (err) {
         console.error("Error fetching data:", err);

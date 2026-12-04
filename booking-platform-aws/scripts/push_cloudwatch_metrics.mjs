@@ -617,7 +617,7 @@ async function buildAndPublishSnapshot({ credentials, instanceId, telemetry }) {
       ...telemetry,
       cpuPct: cpuSeries.length ? Number(cpuSeries[cpuSeries.length - 1].value.toFixed(2)) : null,
       cpuCredits: creditsSeries.length ? Number(creditsSeries[creditsSeries.length - 1].value.toFixed(2)) : null,
-      rateLimitMaxPerHour: Number(process.env.IP_RATE_LIMIT_MAX_PER_HOUR || 30),
+      rateLimitMaxPerHour: Number(process.env.IP_RATE_LIMIT_MAX_PER_HOUR || 50),
     },
     resources: {
       memoryMb: hostDetails.memoryMb,

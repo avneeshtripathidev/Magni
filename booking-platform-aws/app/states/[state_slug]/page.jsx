@@ -6,7 +6,11 @@ import { getLiveArtistsPool } from '@/app/utils/fetchTopArtists';
 import { STATE_REGIONAL_CONTEXT } from '@/app/utils/seoTemplates';
 import { getStateBySlug, ALL_STATES_LIST, filterVerifiedArtistsForCity } from '@/lib/seo/indianCitiesRegistry';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400;
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return [];
+}
 
 const getCachedPool = cache(async () => getLiveArtistsPool());
 

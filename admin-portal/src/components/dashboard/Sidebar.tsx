@@ -164,7 +164,8 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
           .or('booking_source.eq.client,booking_source.is.null,booking_source.neq.manual')
           .or('status.eq.pending,status.eq.new,status.eq.lead,status.is.null')
           .neq('booking_source', 'wedding_invitation_service')
-          .not('event_type', 'ilike', '%Wedding Invitation%');
+          .not('event_type', 'ilike', '%Wedding Invitation%')
+          .limit(500);
           
         if (!error && data) {
           let clientCount = 0;
@@ -197,19 +198,24 @@ export function Sidebar({ onClose, userRole = 'admin' }: { onClose?: () => void;
       }
     });
     
-    const channel = supabase.channel('bookings_changes_sidebar')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
+    let lastRefreshTs = Date.now();
+    const handleForceRefresh = () => {
+      lastRefreshTs = Date.now();
+      fetchPendingCount();
+    };
+    const handleWindowFocus = () => {
+      if (Date.now() - lastRefreshTs > 60000) {
+        lastRefreshTs = Date.now();
         fetchPendingCount();
-      })
-      .subscribe();
-
-    const handleForceRefresh = () => fetchPendingCount();
+      }
+    };
     window.addEventListener('refresh_sidebar_counts', handleForceRefresh);
+    window.addEventListener('focus', handleWindowFocus);
 
     return () => {
       subscription.unsubscribe();
-      supabase.removeChannel(channel);
       window.removeEventListener('refresh_sidebar_counts', handleForceRefresh);
+      window.removeEventListener('focus', handleWindowFocus);
     };
   }, []);
 

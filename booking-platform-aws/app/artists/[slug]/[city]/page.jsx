@@ -6,7 +6,11 @@ import { STATE_REGIONAL_CONTEXT } from '@/app/utils/seoTemplates';
 import { getEnrichedCityBySlug, filterVerifiedArtistsForCity } from '@/lib/seo/indianCitiesRegistry';
 import { getSeoCategoryBySlug, matchesArtistCategory, SEO_CATEGORIES } from '@/lib/seo/seoCategoriesRegistry';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return [];
+}
 
 const getCachedPool = cache(async () => getLiveArtistsPool());
 

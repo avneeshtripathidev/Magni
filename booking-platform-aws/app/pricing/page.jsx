@@ -8,6 +8,10 @@ import { PRICING_PLANS } from '@/app/constants'
 import { supabase } from '@database/connection/supabase'
 import '@/app/styles/pages/PricingPage.css'
 
+let cachedPricingPlans = null;
+let cachedPricingPlansTs = 0;
+const PRICING_CACHE_TTL_MS = 10 * 60 * 1000;
+
 export default function PricingPage() {
   const [plans, setPlans] = useState(PRICING_PLANS);
   const [loading, setLoading] = useState(true);
@@ -19,12 +23,40 @@ export default function PricingPage() {
 
   useEffect(() => {
     async function fetchPlans() {
+      const now = Date.now();
+      if (cachedPricingPlans && now - cachedPricingPlansTs < PRICING_CACHE_TTL_MS) {
+        setPlans(cachedPricingPlans);
+        const popIdx = cachedPricingPlans.findIndex(p => p.popular);
+        if (popIdx >= 0) setActivePlanIndex(popIdx);
+        setLoading(false);
+        return;
+      }
+
+      if (typeof window !== 'undefined') {
+        try {
+          const raw = window.sessionStorage.getItem('magnevents_pricing_plans_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed?.plans) && parsed.plans.length > 0 && now - (parsed.ts || 0) < PRICING_CACHE_TTL_MS) {
+              cachedPricingPlans = parsed.plans;
+              cachedPricingPlansTs = parsed.ts;
+              setPlans(parsed.plans);
+              const popIdx = parsed.plans.findIndex(p => p.popular);
+              if (popIdx >= 0) setActivePlanIndex(popIdx);
+              setLoading(false);
+              return;
+            }
+          }
+        } catch {}
+      }
+
       try {
         const { data, error } = await supabase
           .from('pricing_plans')
-          .select('*')
+          .select('id, name, copy, price, original_price, points, featured, created_at')
           .eq('is_live', true)
-          .order('created_at', { ascending: true });
+          .order('created_at', { ascending: true })
+          .limit(20);
 
         if (error) {
           console.error('Error fetching plans:', error);
@@ -37,6 +69,13 @@ export default function PricingPage() {
             features: p.points || [],
             popular: p.featured || false
           }));
+          cachedPricingPlans = formattedPlans;
+          cachedPricingPlansTs = Date.now();
+          if (typeof window !== 'undefined') {
+            try {
+              window.sessionStorage.setItem('magnevents_pricing_plans_v1', JSON.stringify({ plans: formattedPlans, ts: cachedPricingPlansTs }));
+            } catch {}
+          }
           setPlans(formattedPlans);
           const popIdx = formattedPlans.findIndex(p => p.popular);
           if (popIdx >= 0) {

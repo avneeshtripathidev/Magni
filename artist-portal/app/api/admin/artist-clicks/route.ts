@@ -5,7 +5,9 @@ import { ADMIN_COOKIE_NAME, verifyAdminSessionToken } from '../../../../lib/auth
 
 export const dynamic = 'force-dynamic';
 
+let supabaseClicksSingleton: any = null;
 function getSupabaseAdmin() {
+  if (supabaseClicksSingleton) return supabaseClicksSingleton;
   const url = process.env.MAIN_SUPABASE_URL || process.env.SUPABASE_URL || '';
   const serviceKey =
     process.env.MAIN_SUPABASE_SERVICE_ROLE_KEY ||
@@ -16,7 +18,8 @@ function getSupabaseAdmin() {
     throw new Error('Missing MAIN_SUPABASE_URL or MAIN_SUPABASE_SERVICE_ROLE_KEY in environment');
   }
 
-  return createClient(url, serviceKey, { auth: { persistSession: false } });
+  supabaseClicksSingleton = createClient(url, serviceKey, { auth: { persistSession: false } });
+  return supabaseClicksSingleton;
 }
 
 export async function GET(req: NextRequest) {
@@ -28,13 +31,13 @@ export async function GET(req: NextRequest) {
 
     const supabase = getSupabaseAdmin();
 
-    // 2. Fetch artist CTA clicks & register visits
+    // 2. Fetch artist CTA clicks & register visits (explicit columns, bounded to 200)
     const { data: records, error } = await supabase
       .from('analytics')
-      .select('*')
+      .select('id, created_at, path, type, ip_address, city, region, country, device_type, browser, os, referrer, details')
       .or('type.eq.artist_cta_click,type.eq.artist_register_visit,path.ilike.%/register/artist%,path.ilike.%/register%')
       .order('created_at', { ascending: false })
-      .limit(300);
+      .limit(200);
 
     if (error) {
       console.error('Error fetching artist clicks:', error);
@@ -44,7 +47,7 @@ export async function GET(req: NextRequest) {
     const rows = records || [];
 
     // 3. Normalize records
-    const normalized = rows.map((r: any) => {
+    const normalized: any[] = rows.map((r: any) => {
       const details = r.details || {};
       const locality = details.locality || {};
       const user = details.user || {};

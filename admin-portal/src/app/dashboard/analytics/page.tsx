@@ -151,7 +151,7 @@ export default function AnalyticsPage() {
   const [records, setRecords] = useState<AnalyticsRecord[]>([]);
   const [totalDbCount, setTotalDbCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [autoRefresh, setAutoRefresh] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [deviceFilter, setDeviceFilter] = useState('all');
   const [channelFilter, setChannelFilter] = useState('all'); // all, ad, organic, direct, social
@@ -195,14 +195,15 @@ export default function AnalyticsPage() {
 
   const fetchRecords = async (showToast = false) => {
     try {
-      // 1. Fast initial fetch: Get exact DB count and the first batch of 1000 records in 1 parallel roundtrip
+      // 1. Fetch count + recent 500 records in 1 bounded roundtrip (avoid multi-thousand row preloads)
+      const analyticsColumns = 'id, created_at, path, type, user_agent, ip_hash, session_id, ip_address, city, region, country, device_type, browser, os, referrer, details';
       const [countRes, firstChunkRes] = await Promise.all([
-        supabase.from('analytics').select('*', { count: 'exact', head: true }),
+        supabase.from('analytics').select('id', { count: 'exact', head: true }),
         supabase
           .from('analytics')
-          .select('*')
+          .select(analyticsColumns)
           .order('created_at', { ascending: false })
-          .range(0, 999)
+          .range(0, 499)
       ]);
 
       if (firstChunkRes.error) throw firstChunkRes.error;
@@ -220,38 +221,6 @@ export default function AnalyticsPage() {
           description: `Loaded ${firstChunk.length} recent visitor logs (${totalCount} total in database).` 
         });
       }
-
-      // 2. If there are older records in DB beyond the first 1000, fetch only the needed chunks in the background
-      if (totalCount > 1000) {
-        const remainingChunks: [number, number][] = [];
-        const maxPreload = Math.min(totalCount, 5000);
-        for (let from = 1000; from < maxPreload; from += 1000) {
-          remainingChunks.push([from, Math.min(from + 999, maxPreload - 1)]);
-        }
-
-        if (remainingChunks.length > 0) {
-          Promise.all(
-            remainingChunks.map(([from, to]) =>
-              supabase
-                .from('analytics')
-                .select('*')
-                .order('created_at', { ascending: false })
-                .range(from, to)
-            )
-          ).then((chunkResults: any[]) => {
-            const moreRecords: AnalyticsRecord[] = chunkResults.flatMap((r: any) => r.data || []);
-            if (moreRecords.length > 0) {
-              setRecords((prev) => {
-                const existingIds = new Set(prev.map((r) => r.id));
-                const newItems = moreRecords.filter((r) => !existingIds.has(r.id) && !isLocalRecord(r));
-                return [...prev, ...newItems];
-              });
-            }
-          }).catch((err) => {
-            console.error('Background analytics chunk loading error:', err);
-          });
-        }
-      }
     } catch (err: any) {
       console.error('Error fetching analytics:', err);
       if (showToast) {
@@ -266,13 +235,13 @@ export default function AnalyticsPage() {
     fetchRecords();
   }, []);
 
-  // Auto refresh interval (15s) with background CPU throttling
+  // Optional visibility-gated auto refresh (60s when toggled on)
   useEffect(() => {
     if (!autoRefresh) return;
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
       fetchRecords(false);
-    }, 15000);
+    }, 60000);
     return () => clearInterval(interval);
   }, [autoRefresh]);
 
@@ -899,17 +868,18 @@ export default function AnalyticsPage() {
     setExportStatusText('Fetching DB...');
     toast({ title: 'Downloading All Records', description: 'Fetching complete visitor history from database...' });
     try {
-      const { count } = await supabase.from('analytics').select('*', { count: 'exact', head: true });
+      const { count } = await supabase.from('analytics').select('id', { count: 'exact', head: true });
       const total = count || records.length;
       const chunkSize = 1000;
       const numChunks = Math.min(Math.ceil(total / chunkSize), 25);
+      const exportColumns = 'id, created_at, path, type, user_agent, ip_hash, session_id, ip_address, city, region, country, device_type, browser, os, referrer, details';
       
       const chunkPromises = [];
       for (let i = 0; i < numChunks; i++) {
         chunkPromises.push(
           supabase
             .from('analytics')
-            .select('*')
+            .select(exportColumns)
             .order('created_at', { ascending: false })
             .range(i * chunkSize, (i + 1) * chunkSize - 1)
         );

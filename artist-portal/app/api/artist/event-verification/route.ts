@@ -62,8 +62,9 @@ async function readStore(): Promise<EventVerificationRecord[]> {
     try {
       const { data, error } = await supabase
         .from('event_verifications')
-        .select('*')
-        .order('updated_at', { ascending: false });
+        .select('booking_id, event_title, artist_name, stage_name, assigned_artists, client_name, client_phone, client_email, city, venue, event_date, guest_count, package_title, budget, booking_status, payout_status, rejection_reason, artist_messages, event_live_status, started_at, started_by, start_image_url, event_images, artist_location, event_video_url, verified_at, updated_at')
+        .order('updated_at', { ascending: false })
+        .limit(150);
 
       if (!error && Array.isArray(data)) {
         return (data as EventVerificationRecord[]).map(normalizeEvent);

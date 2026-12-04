@@ -38,8 +38,9 @@ export default function PricingManagement() {
     setLoading(true);
     try {
       const { data, error } = await (supabase.from('pricing_plans') as any)
-        .select('*')
-        .order('created_at', { ascending: true });
+        .select('id, name, copy, price, original_price, points, featured, is_live, created_at')
+        .order('created_at', { ascending: true })
+        .limit(50);
 
       if (error) throw error;
       setPlans(data || []);

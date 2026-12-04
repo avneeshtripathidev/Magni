@@ -11,7 +11,11 @@ import {
 } from '@/lib/seo/indianCitiesRegistry';
 import { SEO_CATEGORIES, getSeoCategoryBySlug, matchesArtistCategory } from '@/lib/seo/seoCategoriesRegistry';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return [];
+}
 
 const getCachedPool = cache(async () => getLiveArtistsPool());
 

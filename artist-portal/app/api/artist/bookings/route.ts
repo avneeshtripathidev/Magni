@@ -15,7 +15,9 @@ export async function GET(request: NextRequest) {
     }
 
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(artistId);
-    let query = supabase.from('bookings').select('*');
+    let query = supabase
+      .from('bookings')
+      .select('id, created_at, artist_id, client_name, client_email, client_phone, event_type, event_date, venue, budget, status, payment_status, total_amount, advance_amount, notes, reference_code, updated_at');
 
     if (isUuid) {
       query = query.eq('artist_id', artistId);
@@ -25,7 +27,9 @@ export async function GET(request: NextRequest) {
       query = query.eq('status', status);
     }
 
-    const { data, error } = await query.order('created_at', { ascending: false });
+    const { data, error } = await query
+      .order('created_at', { ascending: false })
+      .limit(100);
 
     if (error) {
       return NextResponse.json(
@@ -78,7 +82,9 @@ export async function PATCH(request: NextRequest) {
       query = query.eq('reference_code', bookingId);
     }
 
-    const { data, error } = await query.select().single();
+    const { data, error } = await query
+      .select('id, artist_id, status, notes, updated_at')
+      .single();
 
     if (error) {
       return NextResponse.json(

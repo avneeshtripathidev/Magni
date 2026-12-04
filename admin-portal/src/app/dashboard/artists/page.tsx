@@ -102,9 +102,10 @@ export default function ArtistManagement() {
     if (!currentUser) return;
     if (showLoading) setLoading(true);
     try {
+      const artistListColumns = 'id, artist_no, name, alias, public_alias, public_slug, public_code, slug, category, sub_category, city, state, contact_person, phone_no, email, price_range, price_min, price_max, original_price, exclusive_price, performing_language, languages, members_min, members_max, video_url, cloudflare_video_url, cover_image_url, bio, rating, successful_bookings, available_bookings, is_live, is_featured, is_trending, is_artist_of_month, created_by, created_at';
       let query = (supabase
         .from('artists') as any)
-        .select('*, artist_images!fk_artist_id(image_url)', { count: 'exact' });
+        .select(`${artistListColumns}, artist_images!fk_artist_id(image_url)`, { count: 'exact' });
         
       if (!currentUser.canViewAll) {
         query = query.eq('created_by', currentUser.id);
@@ -179,7 +180,7 @@ export default function ArtistManagement() {
         case 'date_asc': orderBy = 'created_at'; break;
       }
       
-      const { data, count, error } = await query.order(orderBy, { ascending });
+      const { data, count, error } = await query.order(orderBy, { ascending }).limit(500);
       if (error) throw error;
       setArtists(data || []);
       setTotalCount(count || 0);
@@ -201,11 +202,13 @@ export default function ArtistManagement() {
       const end = new Date(exportEndDate);
       end.setHours(23, 59, 59, 999);
       
+      const exportCols = 'artist_no, name, alias, category, contact_person, phone_no, email, city, state, price_range, price_min, price_max, performing_language, is_trending, is_artist_of_month, is_live, created_at';
       let query = (supabase.from('artists') as any)
-        .select('*')
+        .select(exportCols)
         .gte('created_at', start.toISOString())
         .lte('created_at', end.toISOString())
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(2000);
 
       if (exportFilterType === 'live') query = query.eq('is_live', true);
       else if (exportFilterType === 'hidden') query = query.eq('is_live', false);
@@ -251,11 +254,13 @@ export default function ArtistManagement() {
       const endOfDay = new Date();
       endOfDay.setHours(23, 59, 59, 999);
 
+      const exportCols = 'artist_no, name, alias, category, contact_person, phone_no, email, city, state, price_range, price_min, price_max, performing_language, is_trending, is_artist_of_month, is_live, created_at';
       let query = (supabase.from('artists') as any)
-        .select('*')
+        .select(exportCols)
         .gte('created_at', today.toISOString())
         .lte('created_at', endOfDay.toISOString())
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(2000);
 
       if (exportFilterType === 'live') query = query.eq('is_live', true);
       else if (exportFilterType === 'hidden') query = query.eq('is_live', false);
@@ -297,9 +302,11 @@ export default function ArtistManagement() {
 
   const handleExportAllData = async () => {
     try {
+      const exportCols = 'artist_no, name, alias, category, contact_person, phone_no, email, city, state, price_range, price_min, price_max, performing_language, is_trending, is_artist_of_month, is_live, created_at';
       let query = (supabase.from('artists') as any)
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select(exportCols)
+        .order('created_at', { ascending: false })
+        .limit(2000);
 
       if (exportFilterType === 'live') query = query.eq('is_live', true);
       else if (exportFilterType === 'hidden') query = query.eq('is_live', false);
@@ -345,11 +352,13 @@ export default function ArtistManagement() {
       const end = new Date(dateStr);
       end.setHours(23, 59, 59, 999);
       
+      const exportCols = 'artist_no, name, alias, category, contact_person, phone_no, email, city, state, price_range, price_min, price_max, performing_language, is_trending, is_artist_of_month, is_live, created_at';
       let query = (supabase.from('artists') as any)
-        .select('*')
+        .select(exportCols)
         .gte('created_at', start.toISOString())
         .lte('created_at', end.toISOString())
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(2000);
 
       if (exportFilterType === 'live') query = query.eq('is_live', true);
       else if (exportFilterType === 'hidden') query = query.eq('is_live', false);

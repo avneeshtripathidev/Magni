@@ -72,8 +72,9 @@ export default function AdminManagement() {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('id, email, full_name, role, can_view_all_artists, created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
 
       if (error) {
         toast({

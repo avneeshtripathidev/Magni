@@ -20,8 +20,9 @@ export async function GET(req) {
 
     const { data, error } = await supabase
       .from('campaign_offers')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .select('id, campaign_name, campaign_slug, headline, subheading, offer_badge, offer_title, offer_description, advance_amount, original_price, discount_text, cta_text, secondary_cta_text, terms, applicable_categories, target_locations, target_traffic_source, associated_utm_campaign, is_active, start_date, end_date, created_at, updated_at')
+      .order('created_at', { ascending: false })
+      .limit(100);
 
     if (error) {
       // Table may not exist yet in DB; return graceful empty list
@@ -103,13 +104,13 @@ export async function POST(req) {
         .from('campaign_offers')
         .update(campaignPayload)
         .eq('id', id)
-        .select()
+        .select('id, campaign_slug')
         .single();
     } else {
       result = await supabase
         .from('campaign_offers')
         .insert([campaignPayload])
-        .select()
+        .select('id, campaign_slug')
         .single();
     }
 

@@ -52,9 +52,9 @@ export default function AdminProfileDashboard() {
     const fetchAdminProfile = async () => {
       try {
         const [profileRes, artistsRes, allArtistsRes] = await Promise.all([
-          supabase.from('profiles').select('*').eq('id', id).single(),
-          supabase.from('artists').select('*, artist_images(image_url)').eq('created_by', id).order('created_at', { ascending: false }),
-          supabase.from('artists').select('phone_no')
+          (supabase.from('profiles') as any).select('id, email, full_name, role, can_view_all_artists, created_at').eq('id', id).single(),
+          (supabase.from('artists') as any).select('id, artist_no, name, alias, category, city, state, phone_no, is_live, created_at, artist_images(image_url)').eq('created_by', id).order('created_at', { ascending: false }).limit(200),
+          (supabase.from('artists') as any).select('phone_no').limit(1000)
         ]);
 
         if (profileRes.error) throw profileRes.error;
@@ -62,7 +62,7 @@ export default function AdminProfileDashboard() {
           console.warn('Warning fetching artists (Likely missing created_by column):', artistsRes.error.message || artistsRes.error);
         }
 
-        const adminData = profileRes.data;
+        const adminData: any = profileRes.data;
         
         const phoneCounts = new Map<string, number>();
         if (allArtistsRes.data) {
@@ -82,7 +82,7 @@ export default function AdminProfileDashboard() {
         
         let pendingDuplicates: any[] = [];
         if (adminData?.email) {
-          const dupRes = await supabase.from('duplicate_approvals').select('*').eq('requested_by', adminData.email);
+          const dupRes = await supabase.from('duplicate_approvals').select('id, field_value, draft_data, status, created_at').eq('requested_by', adminData.email).limit(100);
           if (dupRes.data) pendingDuplicates = dupRes.data;
         }
 

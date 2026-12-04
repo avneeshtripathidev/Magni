@@ -9,8 +9,10 @@ import { supabase } from '@database/connection/supabase';
 import { getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import { runSafeArtistQuery, sanitizePublicArtistRow } from '@/app/utils/publicArtistQuery';
 
-// Module-level in-memory cache for instant re-render across navigations
+// Module-level & sessionStorage cache for instant re-render across navigations/reloads
 let cachedArtistOfMonth = null;
+const AOM_SESSION_KEY = 'magnevents_artist_of_month_v1';
+const AOM_CACHE_TTL_MS = 10 * 60 * 1000;
 
 function TopPerformerSection() {
   const [artist, setArtist] = useState(cachedArtistOfMonth);
@@ -31,6 +33,21 @@ function TopPerformerSection() {
       setArtist(cachedArtistOfMonth);
       setLoading(false);
       return;
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = window.sessionStorage.getItem(AOM_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.artist && Date.now() - (parsed.ts || 0) < AOM_CACHE_TTL_MS) {
+            cachedArtistOfMonth = parsed.artist;
+            setArtist(parsed.artist);
+            setLoading(false);
+            return;
+          }
+        }
+      } catch {}
     }
 
     const fetchArtistOfMonth = async () => {
@@ -88,6 +105,11 @@ function TopPerformerSection() {
           };
 
           cachedArtistOfMonth = parsedArtist;
+          if (typeof window !== 'undefined') {
+            try {
+              window.sessionStorage.setItem(AOM_SESSION_KEY, JSON.stringify({ artist: parsedArtist, ts: Date.now() }));
+            } catch {}
+          }
           setArtist(parsedArtist);
         }
       } catch (err) {

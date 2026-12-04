@@ -24,7 +24,7 @@ export default function ClientFormPage({ params }) {
       try {
         const { data: formData, error: formError } = await supabase
           .from('custom_forms')
-          .select('*')
+          .select('id, title, description, cover_image, design_config')
           .eq('id', id)
           .single();
 
@@ -33,9 +33,10 @@ export default function ClientFormPage({ params }) {
 
         const { data: fieldsData, error: fieldsError } = await supabase
           .from('custom_form_fields')
-          .select('*')
+          .select('id, form_id, label, field_type, is_required, placeholder, options, order_index')
           .eq('form_id', id)
-          .order('order_index', { ascending: true });
+          .order('order_index', { ascending: true })
+          .limit(50);
 
         if (fieldsError) throw fieldsError;
         setFields(fieldsData || []);

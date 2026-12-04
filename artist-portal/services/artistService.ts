@@ -2,6 +2,15 @@ import { supabase } from '../lib/supabase/client';
 import { ArtistProfile, ArtistNotification } from '../types/artist';
 import { calculateCompletion } from '../lib/utils';
 
+const ARTIST_SERVICE_PROFILE_COLUMNS =
+  'id, user_id, artist_no, name, stage_name, public_alias, public_slug, public_code, alias, slug, phone_no, email, category, sub_category, genres, city, state, country, languages, bio, experience_years, rating, successful_bookings, price_min, price_max, cover_image_url, profile_image_url, gallery_images, video_url, cloudflare_video_url, youtube_links, audio_samples, instagram_url, youtube_url, spotify_url, website_url, submitted_pricing, performance_details, verification_documents, verification_status, rejection_reason, profile_completion, profile_submitted_at, verified_at, is_live, is_featured, created_at, updated_at';
+
+const ARTIST_NOTIFICATION_COLUMNS =
+  'id, artist_id, user_id, title, message, type, is_read, action_url, created_at';
+
+const ARTIST_BOOKING_COLUMNS =
+  'id, created_at, artist_id, client_name, client_email, client_phone, event_type, event_date, venue, budget, status, payment_status, total_amount, advance_amount, notes, reference_code, updated_at';
+
 export const artistService = {
   // Update entire profile or sections
   async updateProfile(artistId: string, updates: Partial<ArtistProfile>) {
@@ -35,20 +44,20 @@ export const artistService = {
       payload.performance_details = perfDetails;
     }
 
-    let { data, error } = await supabase
-      .from('artists')
+    let { data, error }: { data: any; error: any } = await (supabase
+      .from('artists') as any)
       .update(payload)
       .eq('id', artistId)
-      .select()
+      .select(ARTIST_SERVICE_PROFILE_COLUMNS)
       .single();
 
     if (error && String(error.code || '') === '42703') {
       const { public_slug: _ps, public_code: _pc, public_alias: _pa, ...legacyPayload } = payload;
-      const retry = await supabase
-        .from('artists')
+      const retry = await (supabase
+        .from('artists') as any)
         .update(legacyPayload)
         .eq('id', artistId)
-        .select()
+        .select('id, user_id, artist_no, name, stage_name, alias, slug, phone_no, email, category, sub_category, genres, city, state, country, languages, bio, experience_years, rating, successful_bookings, price_min, price_max, cover_image_url, profile_image_url, gallery_images, video_url, cloudflare_video_url, youtube_links, audio_samples, instagram_url, youtube_url, spotify_url, website_url, submitted_pricing, performance_details, verification_documents, verification_status, rejection_reason, profile_completion, profile_submitted_at, verified_at, is_live, is_featured, created_at, updated_at')
         .single();
       data = retry.data;
       error = retry.error;
@@ -69,7 +78,7 @@ export const artistService = {
         updated_at: new Date().toISOString(),
       })
       .eq('id', artistId)
-      .select()
+      .select(ARTIST_SERVICE_PROFILE_COLUMNS)
       .single();
 
     if (error) throw error;
@@ -96,7 +105,7 @@ export const artistService = {
     try {
       const { data, error } = await supabase
         .from('artist_notifications')
-        .select('*')
+        .select(ARTIST_NOTIFICATION_COLUMNS)
         .eq('artist_id', artistId)
         .order('created_at', { ascending: false })
         .limit(30);
@@ -162,9 +171,10 @@ export const artistService = {
   async getArtistBookings(artistId: string) {
     const { data, error } = await supabase
       .from('bookings')
-      .select('*')
+      .select(ARTIST_BOOKING_COLUMNS)
       .eq('artist_id', artistId)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(100);
 
     if (error) {
       console.warn('Could not load bookings:', error);
@@ -185,7 +195,7 @@ export const artistService = {
       .from('bookings')
       .update(updatePayload)
       .eq('id', bookingId)
-      .select()
+      .select(ARTIST_BOOKING_COLUMNS)
       .single();
 
     if (error) throw error;

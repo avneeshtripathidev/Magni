@@ -20,7 +20,7 @@ function getSupabase() {
 }
 
 let memoryCache = { data: null, ts: 0 };
-const MEMORY_TTL_MS = 5 * 60 * 1000;
+const MEMORY_TTL_MS = 30 * 60 * 1000;
 
 const DEFAULT_SETTINGS = {
   isVisible: true,
@@ -52,7 +52,7 @@ export async function GET() {
   try {
     const { data, error } = await supabase
       .from('top_ad_settings')
-      .select('*')
+      .select('id, is_visible, text_desktop, text_mobile')
       .eq('id', 3)
       .single();
 
@@ -120,7 +120,7 @@ export async function POST(req) {
         text_mobile: jsonStr,
         updated_at: new Date().toISOString()
       })
-      .select()
+      .select('id, is_visible')
       .single();
 
     if (error) {

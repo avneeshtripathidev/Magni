@@ -5,7 +5,11 @@ import { generateOverview, generateServices, generateFAQs, generateRelatedLinks,
 import { getTopArtistsForSEO } from '@/app/utils/fetchTopArtists';
 import { parseLocationSlug, normalizePrefixSlug, MAJOR_CITIES_SET, getCityBySlug } from '@/app/utils/seoUrlParser';
 
-export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
+export const revalidate = 86400; // 24h ISR on EC2 + Nginx/Cloudflare edge caching
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return [];
+}
 
 const getCachedParsedSlug = cache((rawSlug) => parseLocationSlug(rawSlug));
 const getCachedRegionalData = cache((city) => getCityRegionalData(city));

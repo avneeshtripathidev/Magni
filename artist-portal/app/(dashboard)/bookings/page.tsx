@@ -136,22 +136,29 @@ export default function BookingsPage() {
     loadBookings();
     loadLiveEvents();
 
-    const poll = setInterval(loadLiveEvents, 8000);
+    let lastFocusRefresh = Date.now();
+    const poll = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      loadLiveEvents();
+    }, 120000);
 
     // Sync blocked dates from profile
     if (artist?.performance_details?.blocked_dates) {
       setBlockedDates(artist.performance_details.blocked_dates);
     }
 
-    // Subscribe to real-time changes
-    let unsubscribe = () => {};
-    if (artist?.id) {
-      unsubscribe = artistService.subscribeToArtistChanges(artist.id, () => {
+    const handleFocusRefresh = () => {
+      if (Date.now() - lastFocusRefresh > 60000) {
+        lastFocusRefresh = Date.now();
         loadBookings();
         loadLiveEvents();
-        refreshArtist();
-      });
-    }
+      }
+    };
+    window.addEventListener('focus', handleFocusRefresh);
+
+    const unsubscribe = () => {
+      window.removeEventListener('focus', handleFocusRefresh);
+    };
 
     return () => {
       clearInterval(poll);

@@ -182,7 +182,10 @@ export default function AdminBookingsPage() {
 
   useEffect(() => {
     loadEvents();
-    const interval = setInterval(() => loadEvents(true), 8000);
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      loadEvents(true);
+    }, 120000);
     return () => clearInterval(interval);
   }, [loadEvents]);
 

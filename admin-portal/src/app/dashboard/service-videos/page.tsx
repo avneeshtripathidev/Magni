@@ -52,13 +52,14 @@ export default function ServiceVideos() {
     try {
       // Fetch dynamic categories
       const { data: catData, error: catError } = await (supabase.from('service_categories') as any)
-        .select('*')
-        .order('displayOrder', { ascending: true });
+        .select('id, title, status, displayOrder, created_at')
+        .order('displayOrder', { ascending: true })
+        .limit(50);
       if (!catError && catData) setCategories(catData.filter((c: any) => c.status !== false));
 
       // Fetch Hero Settings
       const { data: settingsData } = await (supabase.from('service_page_settings') as any)
-        .select('*')
+        .select('id, hero_bg_video')
         .limit(1)
         .single();
       if (settingsData) {
@@ -68,8 +69,9 @@ export default function ServiceVideos() {
 
       // Fetch videos
       const { data: vidData, error: vidError } = await (supabase.from('service_videos') as any)
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('id, category_id, video_url, user_name, created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
       if (!vidError && vidData) setVideos(vidData);
     } catch (error: any) {
       console.error('Exception fetching data:', error);
@@ -80,13 +82,6 @@ export default function ServiceVideos() {
 
   useEffect(() => {
     fetchInitialData();
-    const channel = supabase
-      .channel('admin-realtime-videos-v2')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'service_videos' }, () => {
-        fetchInitialData(true);
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
   }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

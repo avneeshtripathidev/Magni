@@ -1,7 +1,8 @@
 /**
  * Rolling 1-Hour Per-IP Rate Limiter for Magnevents AWS EC2.
  *
- * Enforces a strict hourly ceiling per real visitor IP (default: 30 requests/hour)
+ * Enforces a strict hourly ceiling per real visitor IP (default: 50 requests/hour,
+ * with elevated allowlisted operator IPs e.g. 300 requests/hour)
  * across public SSR pages and interactive APIs while bounding RAM usage safely on
  * small EC2 instances (t4g.micro). Verified Googlebot/Bingbot crawlers, internal
  * loopback/container probes, and static assets are kept unrestricted.
@@ -11,8 +12,10 @@ const PASSIVE_API_RE = /^\/api\/(?:analytics|campaigns\/(?:active|event)|setting
 const INTERNAL_OR_CRON_RE = /^\/api\/(?:health|cron\/|internal\/)/i;
 const STATIC_PATH_RE = /^\/(?:_next\/static\/|_next\/image|posters\/|images\/|assets\/|sitemaps\/|\.well-known\/|favicon\.ico$|site\.webmanifest$|sw\.js$|workbox-[^/]+\.js$|robots\.txt$|sitemap[^/]*\.xml(?:\.gz)?$|llms(?:-full)?\.txt$|nginx-health$)/i;
 
-const DEFAULT_MAX_PER_HOUR = 30;
+const DEFAULT_MAX_PER_HOUR = 50;
 const DEFAULT_PASSIVE_PER_HOUR = 120;
+const DEFAULT_ELEVATED_MAX_PER_HOUR = 300;
+const DEFAULT_ELEVATED_IPS = ['49.43.163.196', '2001:4860:7:805::8a'];
 const DEFAULT_WINDOW_SEC = 3600;
 const MAX_TRACKED_KEYS = 25000;
 
@@ -21,12 +24,47 @@ function readPositiveInt(val, fallback) {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
 }
 
+function normalizeIpv6Address(ip) {
+  if (!ip.includes(':')) return ip;
+  const parts = ip.toLowerCase().split('::');
+  if (parts.length > 2) return ip.toLowerCase();
+  const left = parts[0] ? parts[0].split(':').filter(Boolean) : [];
+  const right = parts[1] ? parts[1].split(':').filter(Boolean) : [];
+  const missing = 8 - (left.length + right.length);
+  if (parts.length === 1 && left.length !== 8) return ip.toLowerCase();
+  if (parts.length === 2 && missing < 0) return ip.toLowerCase();
+  const full = [
+    ...left,
+    ...(parts.length === 2 ? Array(missing).fill('0') : []),
+    ...right,
+  ].map((g) => g.padStart(4, '0'));
+  return full.join(':');
+}
+
 export function normalizeClientIp(rawIp) {
   if (!rawIp) return '';
-  return String(rawIp)
+  let clean = String(rawIp)
     .split(',')[0]
     .trim()
-    .replace(/^::ffff:/i, '');
+    .replace(/^\[|\]$/g, '')
+    .replace(/^::ffff:/i, '')
+    .toLowerCase();
+  if (!clean) return '';
+  return clean.includes(':') ? normalizeIpv6Address(clean) : clean;
+}
+
+function parseElevatedIpSet(rawList) {
+  const list = Array.isArray(rawList)
+    ? rawList
+    : typeof rawList === 'string' && rawList.trim()
+      ? rawList.split(',')
+      : DEFAULT_ELEVATED_IPS;
+  const normalized = new Set();
+  for (const item of list) {
+    const ip = normalizeClientIp(item);
+    if (ip) normalized.add(ip);
+  }
+  return normalized;
 }
 
 export function isLoopbackOrDockerInternalIp(ip) {
@@ -57,12 +95,16 @@ export class HourlyIpRateLimiter {
   constructor({
     maxPerWindow = DEFAULT_MAX_PER_HOUR,
     passiveMaxPerWindow = DEFAULT_PASSIVE_PER_HOUR,
+    elevatedMaxPerWindow = DEFAULT_ELEVATED_MAX_PER_HOUR,
+    elevatedIps = DEFAULT_ELEVATED_IPS,
     windowSeconds = DEFAULT_WINDOW_SEC,
     maxTrackedKeys = MAX_TRACKED_KEYS,
     exemptVerifiedBots = true,
   } = {}) {
     this.maxPerWindow = readPositiveInt(maxPerWindow, DEFAULT_MAX_PER_HOUR);
     this.passiveMaxPerWindow = readPositiveInt(passiveMaxPerWindow, DEFAULT_PASSIVE_PER_HOUR);
+    this.elevatedMaxPerWindow = readPositiveInt(elevatedMaxPerWindow, DEFAULT_ELEVATED_MAX_PER_HOUR);
+    this.elevatedIps = parseElevatedIpSet(elevatedIps);
     this.windowMs = readPositiveInt(windowSeconds, DEFAULT_WINDOW_SEC) * 1000;
     this.maxTrackedKeys = readPositiveInt(maxTrackedKeys, MAX_TRACKED_KEYS);
     this.exemptVerifiedBots = exemptVerifiedBots !== false;
@@ -120,7 +162,10 @@ export class HourlyIpRateLimiter {
       };
     }
 
-    const limit = bucketType === 'passive' ? this.passiveMaxPerWindow : this.maxPerWindow;
+    const isElevatedIp = this.elevatedIps.has(cleanIp);
+    const limit = isElevatedIp
+      ? Math.max(this.elevatedMaxPerWindow, bucketType === 'passive' ? this.passiveMaxPerWindow : 0)
+      : (bucketType === 'passive' ? this.passiveMaxPerWindow : this.maxPerWindow);
     const key = `${bucketType}:${cleanIp}`;
 
     if (this.buckets.size >= this.maxTrackedKeys && !this.buckets.has(key)) {
@@ -169,6 +214,8 @@ export class HourlyIpRateLimiter {
       trackedKeys: this.buckets.size,
       maxPerHour: this.maxPerWindow,
       passiveMaxPerHour: this.passiveMaxPerWindow,
+      elevatedMaxPerHour: this.elevatedMaxPerWindow,
+      elevatedIpCount: this.elevatedIps.size,
       windowSeconds: Math.round(this.windowMs / 1000),
       ...this.stats,
     };
@@ -192,6 +239,8 @@ export function getSharedHourlyRateLimiter() {
     globalThis[globalKey] = new HourlyIpRateLimiter({
       maxPerWindow: readPositiveInt(process.env.IP_RATE_LIMIT_MAX_PER_HOUR, DEFAULT_MAX_PER_HOUR),
       passiveMaxPerWindow: readPositiveInt(process.env.IP_RATE_LIMIT_PASSIVE_PER_HOUR, DEFAULT_PASSIVE_PER_HOUR),
+      elevatedMaxPerWindow: readPositiveInt(process.env.IP_RATE_LIMIT_ELEVATED_MAX_PER_HOUR, DEFAULT_ELEVATED_MAX_PER_HOUR),
+      elevatedIps: process.env.IP_RATE_LIMIT_ELEVATED_IPS ?? DEFAULT_ELEVATED_IPS,
       windowSeconds: readPositiveInt(process.env.IP_RATE_LIMIT_WINDOW_SEC, DEFAULT_WINDOW_SEC),
       exemptVerifiedBots: process.env.RATE_LIMIT_EXEMPT_VERIFIED_BOTS !== 'false',
     });

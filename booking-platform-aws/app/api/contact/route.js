@@ -7,10 +7,13 @@ import { extractClientIp, extractLocality } from '@/app/utils/visitorExtractor.j
 import { parseLocationSlug } from '@/app/utils/seoUrlParser.js';
 export const dynamic = 'force-dynamic';
 
+let supabaseAdminSingleton = null;
 function getSupabaseAdmin() {
+  if (supabaseAdminSingleton) return supabaseAdminSingleton;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-  return createClient(supabaseUrl, supabaseKey);
+  supabaseAdminSingleton = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
+  return supabaseAdminSingleton;
 }
 
 export async function GET() {
@@ -257,7 +260,7 @@ export async function POST(req) {
       try {
         const { data: artistDataList } = await supabase
           .from('artists')
-          .select('*')
+          .select('id, name, alias, category, city, email, phone_no, cover_image_url, available_bookings')
           .or(`name.ilike.${artistName},alias.ilike.${artistName}`)
           .limit(1);
         if (artistDataList && artistDataList.length > 0) {
@@ -273,7 +276,7 @@ export async function POST(req) {
       const { data: insertedData, error: insertError } = await supabase
         .from('bookings')
         .insert([bookingData])
-        .select()
+        .select('id')
         .single();
 
       if (insertError) {
@@ -294,7 +297,7 @@ export async function POST(req) {
         const { data: retryData, error: retryError } = await supabase
           .from('bookings')
           .insert([fallbackBooking])
-          .select()
+          .select('id')
           .single();
 
         if (!retryError && retryData) {
@@ -306,7 +309,7 @@ export async function POST(req) {
           const { data: minData, error: minError } = await supabase
             .from('bookings')
             .insert([minimalBooking])
-            .select()
+            .select('id')
             .single();
           if (!minError && minData) {
             bookingId = minData.id;
@@ -321,7 +324,11 @@ export async function POST(req) {
 
     if (!dbArtistInfo && bookingData.artist_id) {
       try {
-        const { data: artistData } = await supabase.from('artists').select('*').eq('id', bookingData.artist_id).single();
+        const { data: artistData } = await supabase
+          .from('artists')
+          .select('id, name, alias, category, city, email, phone_no, cover_image_url, available_bookings')
+          .eq('id', bookingData.artist_id)
+          .single();
         if (artistData) dbArtistInfo = artistData;
       } catch (fErr) {}
     }

@@ -2,8 +2,8 @@ import { getCachedArtistProfile } from '@/app/utils/artistProfileData';
 import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 import { permanentRedirect, notFound } from 'next/navigation';
 
-// Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
-export const dynamic = 'force-dynamic';
+// 1h ISR on EC2 + CDN edge caching (canonical 301 & notFound handled per slug)
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }) {
   const awaitedParams = await params;

@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       try {
         const { data: row } = await supabase
           .from('artists')
-          .select('*')
+          .select('id, user_id, artist_no, name, stage_name, public_alias, public_slug, public_code, alias, slug, phone_no, email, category, sub_category, genres, city, state, country, languages, bio, experience_years, rating, successful_bookings, price_min, price_max, cover_image_url, profile_image_url, gallery_images, video_url, cloudflare_video_url, youtube_links, audio_samples, instagram_url, youtube_url, spotify_url, website_url, submitted_pricing, performance_details, verification_status, rejection_reason, profile_completion, profile_submitted_at, verified_at, is_live, is_featured, created_at, updated_at')
           .ilike('email', email)
           .order('created_at', { ascending: false })
           .limit(1)

@@ -69,7 +69,7 @@ export default function BookingsPage() {
 
       let query = (supabase
         .from('bookings') as any)
-        .select('*, artists(id, name, alias, category, city, contact_person, phone_no, email, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
+        .select('id, created_at, artist_id, client_name, client_email, client_phone, event_type, event_date, venue, budget, notes, status, booking_source, source_form, reference_code, detected_location, payment_status, advance_amount, artists(id, name, alias, category, city, contact_person, phone_no, email, is_trending, is_artist_of_month, artist_images!fk_artist_id(image_url))')
         .neq('booking_source', 'wedding_invitation_service')
         .not('event_type', 'ilike', '%Wedding Invitation%');
 
@@ -87,7 +87,9 @@ export default function BookingsPage() {
         query = query.eq('status', statusFilter);
       }
 
-      const { data, error } = await query.order(sortBy, { ascending: sortOrder === 'asc' });
+      const { data, error } = await query
+        .order(sortBy, { ascending: sortOrder === 'asc' })
+        .limit(300);
 
       if (error) throw error;
       const filtered = (data || []).filter((b: any) =>
@@ -112,41 +114,30 @@ export default function BookingsPage() {
 
   const fetchStats = useCallback(async () => {
     try {
-      const { count: total } = await (supabase.from('bookings') as any)
-        .select('*', { count: 'exact', head: true })
+      const { data } = await (supabase.from('bookings') as any)
+        .select('status')
         .neq('booking_source', 'wedding_invitation_service')
-        .not('event_type', 'ilike', '%Wedding Invitation%');
+        .not('event_type', 'ilike', '%Wedding Invitation%')
+        .limit(5000);
 
-      const { count: pending } = await (supabase.from('bookings') as any)
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'pending')
-        .neq('booking_source', 'wedding_invitation_service')
-        .not('event_type', 'ilike', '%Wedding Invitation%');
-
-      const { count: confirmed } = await (supabase.from('bookings') as any)
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'confirmed')
-        .neq('booking_source', 'wedding_invitation_service')
-        .not('event_type', 'ilike', '%Wedding Invitation%');
-
-      const { count: completed } = await (supabase.from('bookings') as any)
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'completed')
-        .neq('booking_source', 'wedding_invitation_service')
-        .not('event_type', 'ilike', '%Wedding Invitation%');
-
-      const { count: cancelled } = await (supabase.from('bookings') as any)
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'cancelled')
-        .neq('booking_source', 'wedding_invitation_service')
-        .not('event_type', 'ilike', '%Wedding Invitation%');
+      const rows = data || [];
+      let pending = 0;
+      let confirmed = 0;
+      let completed = 0;
+      let cancelled = 0;
+      for (const r of rows) {
+        if (r.status === 'pending') pending += 1;
+        else if (r.status === 'confirmed') confirmed += 1;
+        else if (r.status === 'completed') completed += 1;
+        else if (r.status === 'cancelled') cancelled += 1;
+      }
 
       setStats({
-        total: total || 0,
-        pending: pending || 0,
-        confirmed: confirmed || 0,
-        completed: completed || 0,
-        cancelled: cancelled || 0,
+        total: rows.length,
+        pending,
+        confirmed,
+        completed,
+        cancelled,
       });
     } catch (error) {
 

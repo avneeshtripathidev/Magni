@@ -82,7 +82,7 @@ export async function enqueueNotificationJobs({
     const { data: insertedJobs, error } = await supabase
       .from('notifications_outbox')
       .insert(jobs)
-      .select();
+      .select('id, channel, status');
 
     if (error) {
       console.warn('[OutboxProcessor] Supabase notifications_outbox insert error (schema may need migration):', error.message);
@@ -301,7 +301,7 @@ export async function processPendingOutbox({ supabase, batchSize = 10 }) {
     // Fetch pending or retrying jobs where next_retry_at is <= now or locked_until has expired
     const { data: jobs, error } = await supabase
       .from('notifications_outbox')
-      .select('*')
+      .select('id, booking_id, channel, recipient, subject, payload, status, retry_count, max_retries')
       .or(`status.eq.pending,status.eq.retrying`)
       .lte('next_retry_at', nowIso)
       .limit(batchSize);

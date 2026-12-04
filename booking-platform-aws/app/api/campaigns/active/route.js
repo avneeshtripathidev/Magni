@@ -111,35 +111,33 @@ export async function GET(req) {
     const city = (searchParams.get('city') || '').toLowerCase();
     const slug = searchParams.get('slug');
 
-    let data = null;
+    let allActive = null;
     const now = Date.now();
-    if (!slug && activeCampaignsCache.data && (now - activeCampaignsCache.ts < MEMORY_TTL_MS)) {
-      data = activeCampaignsCache.data;
+    if (activeCampaignsCache.data && (now - activeCampaignsCache.ts < MEMORY_TTL_MS)) {
+      allActive = activeCampaignsCache.data;
     } else {
       const supabase = getSupabase();
       if (supabase) {
         try {
-          let query = supabase
+          const res = await supabase
             .from('campaign_offers')
-            .select('*')
-            .eq('is_active', true);
+            .select('id, campaign_name, campaign_slug, headline, subheading, offer_badge, offer_title, offer_description, advance_amount, original_price, discount_text, cta_text, secondary_cta_text, terms, applicable_categories, target_locations, target_traffic_source, associated_utm_campaign, is_active, start_date, end_date')
+            .eq('is_active', true)
+            .limit(50);
 
-          if (slug) {
-            query = query.eq('campaign_slug', slug);
-          }
-
-          const res = await query;
           if (!res.error && res.data && res.data.length > 0) {
-            data = res.data;
-            if (!slug) {
-              activeCampaignsCache = { data, ts: now };
-            }
+            allActive = res.data;
+            activeCampaignsCache = { data: allActive, ts: now };
           }
         } catch (dbErr) {
           console.warn('[CampaignAPI] DB query note:', dbErr.message);
         }
       }
     }
+
+    const data = slug && Array.isArray(allActive)
+      ? allActive.filter((c) => c.campaign_slug === slug)
+      : allActive;
 
     if (data && data.length > 0) {
       // If utm_campaign provided, try finding matching campaign

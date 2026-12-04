@@ -66,7 +66,7 @@ export default function ArtistClicksAdminPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [autoRefresh, setAutoRefresh] = useState(false);
   const [copiedIp, setCopiedIp] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week'>('all');
@@ -101,12 +101,13 @@ export default function ArtistClicksAdminPage() {
     fetchClicks(false);
   }, [fetchClicks]);
 
-  // Auto-refresh interval (every 15s)
+  // Optional visibility-gated auto-refresh (60s when toggled on)
   useEffect(() => {
     if (!autoRefresh) return;
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       fetchClicks(true);
-    }, 15000);
+    }, 60000);
     return () => clearInterval(interval);
   }, [autoRefresh, fetchClicks]);
 

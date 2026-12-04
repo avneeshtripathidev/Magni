@@ -115,7 +115,7 @@ export function PortalArtistVerificationView() {
     setLoading(true);
     try {
       let query = (supabase.from('artists') as any)
-        .select('*')
+        .select('id, user_id, artist_no, name, stage_name, public_alias, public_slug, public_code, alias, slug, email, phone_no, category, sub_category, city, state, country, bio, experience_years, price_min, price_max, cover_image_url, profile_image_url, gallery_images, video_url, cloudflare_video_url, verification_status, rejection_reason, profile_completion, profile_submitted_at, verified_at, is_live, is_featured, created_at')
         .not('verification_status', 'is', null);
 
       if (statusFilter !== 'all') {
@@ -128,7 +128,7 @@ export function PortalArtistVerificationView() {
         );
       }
 
-      const { data, error } = await query.order('created_at', { ascending: false });
+      const { data, error } = await query.order('created_at', { ascending: false }).limit(200);
       if (error) throw error;
       setArtists(data || []);
     } catch (err: any) {

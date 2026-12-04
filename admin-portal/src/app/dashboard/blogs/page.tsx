@@ -22,8 +22,9 @@ export default function BlogManagement() {
     setLoading(true);
     try {
       const { data, error } = await (supabase.from('blogs') as any)
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('id, slug, title, subtitle, img, image_url, is_published, created_at, updated_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
 
       if (error) {
         if (error.code === '42P01' || error.message?.includes('find the table') || error.code?.startsWith('PGRST')) {

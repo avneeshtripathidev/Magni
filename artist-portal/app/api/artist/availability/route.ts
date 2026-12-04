@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     try {
       const { data: artist } = await supabase
         .from('artists')
-        .select('*')
+        .select('performance_details')
         .eq('id', artistId)
         .single();
 
@@ -35,7 +35,8 @@ export async function GET(request: NextRequest) {
       .from('bookings')
       .select('id, event_date, client_name, event_type, status')
       .eq('artist_id', artistId)
-      .in('status', ['confirmed', 'completed']);
+      .in('status', ['confirmed', 'completed'])
+      .limit(200);
 
     const bookedDates = (bookings || []).map((b) => ({
       bookingId: b.id,
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
     try {
       const { data: currentArtist } = await supabase
         .from('artists')
-        .select('*')
+        .select('performance_details')
         .eq('id', artistId)
         .single();
 

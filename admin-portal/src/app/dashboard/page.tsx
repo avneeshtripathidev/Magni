@@ -174,19 +174,20 @@ export default function DashboardOverview() {
       const shouldFilter = !canViewAll && currentUserId;
 
       // Parallelize queries to eliminate sequential roundtrips
-      let countQuery = supabase.from('artists').select('*', { count: 'exact', head: true });
+      let countQuery = supabase.from('artists').select('id', { count: 'exact', head: true });
       if (shouldFilter) countQuery = countQuery.eq('created_by', currentUserId);
 
+      const artistSummaryCols = 'id, artist_no, name, alias, public_alias, public_slug, category, sub_category, city, state, is_live, is_trending, is_artist_of_month, cover_image_url, created_at, artist_images!fk_artist_id(image_url)';
       let recentQuery = supabase
         .from('artists')
-        .select('*, artist_images!fk_artist_id(image_url)')
+        .select(artistSummaryCols)
         .order('created_at', { ascending: true })
         .limit(20);
       if (shouldFilter) recentQuery = recentQuery.eq('created_by', currentUserId);
 
       let aomQuery = supabase
         .from('artists')
-        .select('*, artist_images!fk_artist_id(image_url)')
+        .select(artistSummaryCols)
         .eq('is_artist_of_month', true)
         .order('created_at', { ascending: true })
         .limit(5);
@@ -194,7 +195,7 @@ export default function DashboardOverview() {
 
       let popularQuery = supabase
         .from('artists')
-        .select('*, artist_images!fk_artist_id(image_url)')
+        .select(artistSummaryCols)
         .eq('is_trending', true)
         .order('created_at', { ascending: true })
         .limit(5);
@@ -211,12 +212,12 @@ export default function DashboardOverview() {
         analyticsResult
       ] = await Promise.all([
         countQuery,
-        supabase.from('bookings').select('*', { count: 'exact', head: true }).neq('booking_source', 'wedding_invitation_service').not('event_type', 'ilike', '%Wedding Invitation%'),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'admin'),
+        supabase.from('bookings').select('id', { count: 'exact', head: true }).neq('booking_source', 'wedding_invitation_service').not('event_type', 'ilike', '%Wedding Invitation%'),
+        supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'admin'),
         recentQuery,
         aomQuery,
         popularQuery,
-        supabase.from('bookings').select('*, artists(name, category)').neq('booking_source', 'wedding_invitation_service').not('event_type', 'ilike', '%Wedding Invitation%').order('created_at', { ascending: false }).limit(5),
+        supabase.from('bookings').select('id, created_at, client_name, event_type, event_date, venue, status, budget, artists(name, category)').neq('booking_source', 'wedding_invitation_service').not('event_type', 'ilike', '%Wedding Invitation%').order('created_at', { ascending: false }).limit(5),
         (supabase.from('analytics').select('created_at, ip_address, city').order('created_at', { ascending: false }).limit(300) as any).then((res: any) => res, () => ({ data: [] }))
       ]);
 

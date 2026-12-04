@@ -11,13 +11,17 @@ import ContactSection from '@/app/components/home/ContactSection';
 import AllCitiesSection from '@/app/components/common/AllCitiesSection';
 import '../../../../seo-pages.css';
 
-export const dynamic = 'force-dynamic'; // Zero ISR writes; cached 24h at Vercel Edge CDN via next.config.js
+export const revalidate = 86400; // 24h ISR on EC2 + Nginx/Cloudflare edge caching
+export const dynamicParams = true;
+export async function generateStaticParams() {
+  return [];
+}
 
 const getCachedCityBlog = cache(async (decodedBlogSlug, normalizedBlogSlug) => {
   try {
     const { data } = await supabasePublic
       .from('seo_blogs')
-      .select('*, seo_cities(id, slug, name)')
+      .select('id, slug, title, seo_title, meta_description, featured_image_url, content, seo_cities(id, slug, name)')
       .or(`slug.eq."${decodedBlogSlug}",slug.eq."${normalizedBlogSlug}"`)
       .single();
     return data || null;
