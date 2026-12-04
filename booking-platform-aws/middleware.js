@@ -16,6 +16,47 @@ function mapLegacyArtistCategory(rawCategory) {
   return 'singer';
 }
 
+async function resolveLegacyArtistRedirectEdge(rawSegment) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !anonKey || !rawSegment) return null;
+
+  const norm = rawSegment
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+  if (!norm) return null;
+
+  const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSegment);
+  const numMatch = rawSegment.match(/^(\d+)$/) || rawSegment.match(/^artist[-_\s]?(\d+)$/i) || rawSegment.match(/[-_\s](\d+)$/);
+  let filter = '';
+  if (isUUID) {
+    filter = `id=eq.${encodeURIComponent(rawSegment)}`;
+  } else if (numMatch) {
+    filter = `artist_no=eq.${encodeURIComponent(numMatch[1])}`;
+  } else if (norm === 'bollywood') {
+    filter = 'artist_no=eq.31';
+  } else {
+    filter = `or=${encodeURIComponent(`(slug.eq.${norm},public_code.ilike.${norm})`)}`;
+  }
+
+  try {
+    const res = await fetch(
+      `${supabaseUrl}/rest/v1/artists?select=public_slug&is_live=eq.true&${filter}&order=created_at.asc&limit=1`,
+      {
+        headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+        signal: AbortSignal.timeout(1200),
+      }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json();
+    const target = Array.isArray(rows) && rows[0]?.public_slug ? String(rows[0].public_slug).trim().toLowerCase() : null;
+    return target && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(target) ? target : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Enterprise SEO & Edge Routing Middleware for Magnevents (https://www.magnevents.in)
  * 
@@ -28,7 +69,7 @@ function mapLegacyArtistCategory(rawCategory) {
  * 6. X-Robots-Tag: noindex, follow on parameterized search queries
  * 7. Whitelisting for Googlebot, Bingbot, and legitimate search crawlers
  */
-export function middleware(request) {
+export async function middleware(request) {
   const { pathname, searchParams } = request.nextUrl;
   const host = request.headers.get('host') || '';
   const userAgent = request.headers.get('user-agent') || '';
@@ -190,7 +231,8 @@ export function middleware(request) {
     }
   }
 
-  // 5. Artist Slug Normalization at Edge: /artist/AAA%20live -> /artist/aaa-live
+  // 5. Artist Slug Normalization & Legacy 301 Redirects:
+  // /artist/AAA%20live or /artist/abh-live -> 301 /artist/<public_slug>
   if (pathname.startsWith('/artist/')) {
     const rawSlug = pathname.slice(8);
     let decoded = '';
@@ -203,17 +245,36 @@ export function middleware(request) {
     const hasUppercase = /[A-Z]/.test(decoded);
     const hasSpacesOrUnderscores = /[\s_]/.test(decoded);
     const hasSpecialChars = /[^a-z0-9-]/.test(decoded.toLowerCase());
+    const looksLegacyPattern =
+      hasUppercase ||
+      hasSpacesOrUnderscores ||
+      hasSpecialChars ||
+      /-live$/i.test(decoded) ||
+      /^\d+$/.test(decoded) ||
+      /^artist[-_]?\d+$/i.test(decoded) ||
+      decoded.toLowerCase() === 'bollywood' ||
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decoded) ||
+      /^mgv-[a-z0-9]{4,8}$/i.test(decoded);
 
-    if (hasUppercase || hasSpacesOrUnderscores || hasSpecialChars) {
-      const normalizedSlug = decoded
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)+/g, '');
-
-      if (normalizedSlug && normalizedSlug !== rawSlug) {
+    if (looksLegacyPattern) {
+      const resolvedPublicSlug = await resolveLegacyArtistRedirectEdge(decoded);
+      if (resolvedPublicSlug && resolvedPublicSlug !== decoded) {
         const url = cloneUrl();
-        url.pathname = `/artist/${normalizedSlug}`;
+        url.pathname = `/artist/${resolvedPublicSlug}`;
         return NextResponse.redirect(url, 301);
+      }
+
+      if (hasUppercase || hasSpacesOrUnderscores || hasSpecialChars) {
+        const normalizedSlug = decoded
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)+/g, '');
+
+        if (normalizedSlug && normalizedSlug !== rawSlug) {
+          const url = cloneUrl();
+          url.pathname = `/artist/${normalizedSlug}`;
+          return NextResponse.redirect(url, 301);
+        }
       }
     }
   }

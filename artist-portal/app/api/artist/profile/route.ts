@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '../../../../lib/supabase/client';
 import { calculateCompletion } from '../../../../lib/utils';
+import {
+  executeArtistWriteWithSlugRetry,
+  generateUniqueArtistIdentityInDb,
+} from '../../../../lib/utils/publicAliasGenerator';
 
 export async function GET(request: NextRequest) {
   try {
@@ -49,18 +53,53 @@ export async function PATCH(request: NextRequest) {
     }
 
     const newCompletion = calculateCompletion(updates);
-    const payload = {
-      ...updates,
+    const {
+      public_slug: _ignoreSlug,
+      public_code: _ignoreCode,
+      public_alias: _ignoreAlias,
+      slug: _ignoreLegacySlug,
+      ...safeUpdates
+    } = updates;
+
+    const { data: existingRow } = await supabase
+      .from('artists')
+      .select('id, name, stage_name, public_slug, public_code, public_alias, slug')
+      .eq('id', artistId)
+      .maybeSingle();
+
+    const identity = await generateUniqueArtistIdentityInDb(
+      supabase,
+      {
+        stageName: safeUpdates.stage_name || existingRow?.stage_name,
+        fullName: safeUpdates.name || existingRow?.name,
+        preferredSlug: existingRow?.public_slug,
+        preferredCode: existingRow?.public_code,
+      },
+      artistId
+    );
+
+    const payload: Record<string, any> = {
+      ...safeUpdates,
+      public_slug: existingRow?.public_slug || identity.public_slug,
+      public_code: existingRow?.public_code || identity.public_code,
+      public_alias: existingRow?.public_alias || identity.public_alias,
+      alias: existingRow?.public_alias || identity.public_alias,
+      slug: existingRow?.slug || identity.slug,
       profile_completion: newCompletion,
       updated_at: new Date().toISOString(),
     };
 
-    const { data, error } = await supabase
-      .from('artists')
-      .update(payload)
-      .eq('id', artistId)
-      .select()
-      .single();
+    const { data, error } = await executeArtistWriteWithSlugRetry(
+      supabase,
+      {
+        stageName: safeUpdates.stage_name || existingRow?.stage_name,
+        fullName: safeUpdates.name || existingRow?.name,
+        excludeId: artistId,
+      },
+      payload,
+      async (payloadToWrite) =>
+        supabase.from('artists').update(payloadToWrite).eq('id', artistId).select().single()
+    );
 
     if (error) {
       return NextResponse.json(

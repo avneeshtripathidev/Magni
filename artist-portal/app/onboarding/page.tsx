@@ -8,7 +8,10 @@ import { artistService } from '../../services/artistService';
 import { supabase } from '../../lib/supabase/client';
 import { compressImageFile } from '../../lib/imageCompressor';
 import { ArtistProfile } from '../../types/artist';
-import { buildPublicAliasBase, slugifyPublicAlias } from '../../lib/utils/publicAliasGenerator';
+import {
+  executeArtistWriteWithSlugRetry,
+  generateUniqueArtistIdentityInDb,
+} from '../../lib/utils/publicAliasGenerator';
 import {
   validateStep1,
   validateStep2,
@@ -630,13 +633,30 @@ export default function ArtistOnboardingPage() {
     try {
       const completionScore = isFinalComplete ? 100 : calculateStrictCompletion(formData);
 
+      const stageSeed = formData.stage_name.trim() || artist?.stage_name || '';
+      const nameSeed = formData.name.trim() || user?.user_metadata?.full_name || 'New Artist';
+      const partialIdentity = await generateUniqueArtistIdentityInDb(
+        supabase,
+        {
+          stageName: stageSeed,
+          fullName: nameSeed,
+          preferredSlug: artist?.public_slug,
+          preferredCode: artist?.public_code,
+        },
+        artist?.id
+      );
+
       const partialPayload: Record<string, any> = {
         user_id: user?.id && !user.id.startsWith('local-') && !user.id.startsWith('demo-') ? user.id : null,
-        name: formData.name.trim() || user?.user_metadata?.full_name || 'New Artist',
+        name: nameSeed,
         stage_name: formData.stage_name.trim() || formData.name.trim() || 'Artist',
+        public_slug: partialIdentity.public_slug,
+        public_code: partialIdentity.public_code,
+        public_alias: partialIdentity.public_alias,
+        alias: partialIdentity.public_alias,
         slug: (artist?.slug && !artist.slug.includes('undefined'))
           ? artist.slug
-          : `${((formData.stage_name || formData.name || user?.user_metadata?.full_name || 'artist')).toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now().toString().slice(-5)}`,
+          : partialIdentity.slug,
         email: formData.email.trim() || user?.email || null,
         phone_no: formData.phone_no.trim() || user?.user_metadata?.phone || '',
         category: formData.category || 'Solo Singer',
@@ -707,21 +727,24 @@ export default function ArtistOnboardingPage() {
       }
 
       if (existingId) {
-        const { data: updated } = await supabase
-          .from('artists')
-          .update(partialPayload)
-          .eq('id', existingId)
-          .select('*')
-          .single();
+        const { data: updated } = await executeArtistWriteWithSlugRetry(
+          supabase,
+          { stageName: stageSeed, fullName: nameSeed, excludeId: existingId },
+          partialPayload,
+          async (payloadToUpdate) =>
+            supabase.from('artists').update(payloadToUpdate).eq('id', existingId).select('*').single()
+        );
         if (updated) {
           updateLocalArtist(updated as ArtistProfile);
         }
       } else {
-        const { data: inserted, error: insErr } = await supabase
-          .from('artists')
-          .insert([partialPayload])
-          .select('*')
-          .single();
+        const { data: inserted, error: insErr } = await executeArtistWriteWithSlugRetry(
+          supabase,
+          { stageName: stageSeed, fullName: nameSeed },
+          partialPayload,
+          async (payloadToInsert) =>
+            supabase.from('artists').insert([payloadToInsert]).select('*').single()
+        );
         if (inserted && !insErr) {
           updateLocalArtist(inserted as ArtistProfile);
         }
@@ -939,13 +962,23 @@ export default function ArtistOnboardingPage() {
       if (isLocalOrMissing) {
         // Full insert into Supabase `artists` table for new / local-fallback registrations
         try {
+          const finalIdentity = await generateUniqueArtistIdentityInDb(supabase, {
+            stageName: formData.stage_name.trim(),
+            fullName: formData.name.trim(),
+            preferredSlug: artist?.public_slug,
+            preferredCode: artist?.public_code,
+          });
           const insertPayload: Record<string, any> = {
             user_id: user?.id && !user.id.startsWith('local-') && !user.id.startsWith('demo-') ? user.id : null,
             name: formData.name.trim(),
             stage_name: formData.stage_name.trim() || formData.name.trim(),
-            slug: (artist?.slug && !artist.slug.includes('undefined') && /-live/.test(artist.slug))
+            public_slug: finalIdentity.public_slug,
+            public_code: finalIdentity.public_code,
+            public_alias: finalIdentity.public_alias,
+            alias: finalIdentity.public_alias,
+            slug: (artist?.slug && !artist.slug.includes('undefined') && !artist.slug.includes('local-'))
               ? artist.slug
-              : slugifyPublicAlias(buildPublicAliasBase(formData.name), Date.now().toString().slice(-4)),
+              : finalIdentity.slug,
             email: formData.email.trim() || user?.email || null,
             phone_no: formData.phone_no.trim(),
             category: formData.category,
@@ -984,11 +1017,13 @@ export default function ArtistOnboardingPage() {
             is_featured: false,
           };
 
-          const { data: inserted, error: insertErr } = await supabase
-            .from('artists')
-            .insert([insertPayload])
-            .select('*')
-            .single();
+          const { data: inserted, error: insertErr } = await executeArtistWriteWithSlugRetry(
+            supabase,
+            { stageName: formData.stage_name.trim(), fullName: formData.name.trim() },
+            insertPayload,
+            async (payloadToInsert) =>
+              supabase.from('artists').insert([payloadToInsert]).select('*').single()
+          );
 
           if (!insertErr && inserted) {
             dbArtistId = inserted.id;

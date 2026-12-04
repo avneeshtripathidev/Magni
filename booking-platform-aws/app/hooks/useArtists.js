@@ -62,6 +62,8 @@ function formatArtistRecord(artist, selectedCity) {
   return {
     id: safe.id,
     artist_no: safe.artist_no,
+    public_slug: safe.public_slug,
+    public_code: safe.public_code,
     public_alias: safe.public_alias,
     alias: safe.public_alias,
     name: safe.public_alias,

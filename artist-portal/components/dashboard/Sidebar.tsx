@@ -66,7 +66,8 @@ export function Sidebar({ onClose }: SidebarProps) {
     },
   ];
 
-  const publicUrl = artist?.slug ? `https://magnevents.in/artist/${artist.slug}` : null;
+  const profileSlug = artist?.public_slug || artist?.slug;
+  const publicUrl = profileSlug ? `https://magnevents.in/artist/${profileSlug}` : null;
   const isVerified = artist?.verification_status === 'approved';
 
   return (

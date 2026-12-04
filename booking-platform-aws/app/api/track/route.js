@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { formatArtistDisplayName, getCanonicalArtistSlug } from '@/app/utils/nameFormatter';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,17 +17,41 @@ export async function GET(req) {
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { data: bookings, error } = await supabase
+    let { data: bookings, error } = await supabase
       .from('bookings')
-      .select('id, created_at, event_type, event_date, venue, status, artists(name)')
+      .select('id, created_at, event_type, event_date, venue, status, artists(public_slug, public_code, public_alias, alias, category)')
       .ilike('client_email', email.trim())
       .order('created_at', { ascending: false });
+
+    if (error && String(error.code || '') === '42703') {
+      const legacy = await supabase
+        .from('bookings')
+        .select('id, created_at, event_type, event_date, venue, status, artists(alias, category)')
+        .ilike('client_email', email.trim())
+        .order('created_at', { ascending: false });
+      bookings = legacy.data;
+      error = legacy.error;
+    }
 
     if (error) {
       throw error;
     }
 
-    return NextResponse.json({ success: true, bookings });
+    const sanitizedBookings = (bookings || []).map((b) => {
+      if (!b.artists) return b;
+      const publicAlias = formatArtistDisplayName(b.artists);
+      return {
+        ...b,
+        artists: {
+          public_alias: publicAlias,
+          public_slug: getCanonicalArtistSlug(b.artists),
+          public_code: b.artists.public_code || null,
+          category: b.artists.category || null,
+        },
+      };
+    });
+
+    return NextResponse.json({ success: true, bookings: sanitizedBookings });
   } catch (error) {
     console.error('Tracking API Error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

@@ -43,6 +43,8 @@ export interface ArtistProfile {
   name: string;
   stage_name?: string;
   public_alias?: string;
+  public_slug?: string;
+  public_code?: string;
   alias?: string;
   slug: string;
   phone_no: string;

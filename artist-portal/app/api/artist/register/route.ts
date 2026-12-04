@@ -9,8 +9,8 @@ import {
   writeLocalAccounts,
 } from '../../../../lib/auth/artistDirectAuthServer';
 import {
-  generateUniquePublicAliasInDb,
-  slugifyPublicAlias,
+  executeArtistWriteWithSlugRetry,
+  generateUniqueArtistIdentityInDb,
 } from '../../../../lib/utils/publicAliasGenerator';
 
 /**
@@ -57,13 +57,15 @@ export async function POST(request: NextRequest) {
 
     const passwordHash = hashPassword(password);
     const supabase = getServerSupabase();
-    const uniqueAlias = await generateUniquePublicAliasInDb(supabase, fullName);
+    const uniqueIdentity = await generateUniqueArtistIdentityInDb(supabase, { fullName });
     const newRecord = buildNewArtistRecord({
       fullName,
       email,
       phone,
       passwordHash,
-      publicAlias: uniqueAlias,
+      publicAlias: uniqueIdentity.public_alias,
+      publicSlug: uniqueIdentity.public_slug,
+      publicCode: uniqueIdentity.public_code,
     });
     let storedInSupabase = false;
     let savedArtist: Record<string, any> | null = null;
@@ -88,25 +90,14 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        // Insert directly into Supabase `public.artists` — NO confirmation email sent
-        let { data: inserted, error: insertErr } = await supabase
-          .from('artists')
-          .insert([newRecord])
-          .select('*')
-          .single();
-
-        // Fallback if Artist Portal table hasn't had migration 018 (`public_alias`) applied yet
-        if (insertErr && String(insertErr.code || '') === '42703') {
-          const { public_alias: _pa, alias: _al, ...legacyRecord } = newRecord;
-          legacyRecord.slug = slugifyPublicAlias(uniqueAlias, Date.now().toString().slice(-4));
-          const retry = await supabase
-            .from('artists')
-            .insert([legacyRecord])
-            .select('*')
-            .single();
-          inserted = retry.data;
-          insertErr = retry.error;
-        }
+        // Insert with automatic unique public_slug/public_code collision-check retry loop
+        const { data: inserted, error: insertErr } = await executeArtistWriteWithSlugRetry(
+          supabase,
+          { fullName },
+          newRecord,
+          async (payloadToInsert) =>
+            supabase.from('artists').insert([payloadToInsert]).select('*').single()
+        );
 
         if (!insertErr && inserted) {
           storedInSupabase = true;

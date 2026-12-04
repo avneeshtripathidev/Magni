@@ -123,6 +123,8 @@ function formatArtist(artist, isFromCity = false) {
     artist_no: safe.artist_no,
     name: safe.public_alias,
     public_alias: safe.public_alias,
+    public_slug: safe.public_slug,
+    public_code: safe.public_code,
     alias: safe.public_alias,
     category: safe.category || 'Performer',
     subCategory: safe.sub_category || '',

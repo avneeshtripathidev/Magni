@@ -579,8 +579,18 @@ export default function ArtistManagement() {
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 pt-2 border-t border-slate-50">
               <span className="text-[11px] font-black text-slate-900/60 uppercase tracking-wider">
-                @{artist.alias || 'anonymous'}
+                {artist.public_alias || `@${artist.alias || 'anonymous'}`}
               </span>
+              {artist.public_code && (
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-mono font-bold">
+                  {artist.public_code}
+                </span>
+              )}
+              {artist.public_slug && (
+                <span className="text-[10px] font-mono text-slate-500">
+                  /artist/{artist.public_slug}
+                </span>
+              )}
               {artist.artist_images?.length > 0 && (
                 <>
                   <span className="w-1 h-1 rounded-full bg-slate-300" />

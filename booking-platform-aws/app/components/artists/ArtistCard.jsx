@@ -51,7 +51,7 @@ const ArtistCard = forwardRef(({ artist, cityName = 'All Cities', onBook }, ref)
 
   const location = [artist.city, artist.state].filter(Boolean).join(', ') || 'Jaipur'
   const rating = artist.rating !== undefined && artist.rating !== null ? Number(artist.rating).toFixed(1) : '0.0'
-  const displayName = formatArtistDisplayName(artist.name, artist.stage_name || artist.alias)
+  const displayName = formatArtistDisplayName(artist)
   
   const imgSrc = (!artist.img || imageError) 
     ? 'https://pub-1802bb19214743ffa99aa227f25e7ede.r2.dev/assets/lux-singer-session.webp'

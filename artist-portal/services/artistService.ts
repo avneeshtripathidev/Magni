@@ -35,12 +35,24 @@ export const artistService = {
       payload.performance_details = perfDetails;
     }
 
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('artists')
       .update(payload)
       .eq('id', artistId)
       .select()
       .single();
+
+    if (error && String(error.code || '') === '42703') {
+      const { public_slug: _ps, public_code: _pc, public_alias: _pa, ...legacyPayload } = payload;
+      const retry = await supabase
+        .from('artists')
+        .update(legacyPayload)
+        .eq('id', artistId)
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) throw error;
     return data as ArtistProfile;

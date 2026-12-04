@@ -114,7 +114,8 @@ export function Topbar({ onMenuClick }: TopbarProps) {
   const userCity = artist?.city || 'Delhi NCR';
   const userCategory = artist?.category || 'Live Singer';
   const isLive = Boolean(artist?.is_live || artist?.verification_status === 'approved');
-  const publicUrl = artist?.slug ? `https://magnevents.in/artist/${artist.slug}` : null;
+  const profileSlug = artist?.public_slug || artist?.slug;
+  const publicUrl = profileSlug ? `https://magnevents.in/artist/${profileSlug}` : null;
 
   return (
     <header className="h-16 bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-30 flex-shrink-0 font-sans shadow-xs max-w-full">

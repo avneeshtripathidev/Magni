@@ -12,10 +12,8 @@ import {
 } from './adminWhitelist';
 
 import {
-  buildPublicAliasBase,
-  generateUniquePublicAliasInSet,
-  isValidAnonymizedPublicAlias,
-  slugifyPublicAlias,
+  executeArtistWriteWithSlugRetry,
+  generateUniqueArtistIdentityInDb,
 } from '../utils/publicAliasGenerator';
 
 export interface AdminUser {
@@ -406,24 +404,33 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         updated_at: new Date().toISOString(),
       };
       const currentA = artists.find((a) => a.id === artistId);
-      const existingAliases = new Set(
-        artists
-          .filter((a) => a.id !== artistId)
-          .map((a) => String(a.public_alias || a.alias || '').trim().toLowerCase())
-          .filter(Boolean)
+      const identity = await generateUniqueArtistIdentityInDb(
+        supabase,
+        {
+          stageName: currentA?.stage_name,
+          fullName: currentA?.name || 'Artist',
+          preferredSlug: currentA?.public_slug,
+          preferredCode: currentA?.public_code,
+        },
+        artistId
       );
-      const safeAlias =
-        currentA && isValidAnonymizedPublicAlias(currentA.public_alias || currentA.alias)
-          ? (currentA.public_alias || currentA.alias)!
-          : generateUniquePublicAliasInSet(currentA?.name || 'Artist', existingAliases);
-      const safeSlug = slugifyPublicAlias(safeAlias);
 
       if (makeLive) {
         updates.verification_status = 'approved';
         updates.verified_at = new Date().toISOString();
-        updates.alias = safeAlias;
+        updates.public_slug = currentA?.public_slug || identity.public_slug;
+        updates.public_code = currentA?.public_code || identity.public_code;
+        updates.public_alias = currentA?.public_alias || identity.public_alias;
+        updates.alias = currentA?.public_alias || identity.public_alias;
+        updates.slug = currentA?.slug || identity.slug;
       }
-      await supabase.from('artists').update(updates).eq('id', artistId);
+      await executeArtistWriteWithSlugRetry(
+        supabase,
+        { stageName: currentA?.stage_name, fullName: currentA?.name || 'Artist', excludeId: artistId },
+        updates,
+        async (payloadToUpdate) =>
+          supabase.from('artists').update(payloadToUpdate).eq('id', artistId)
+      );
 
       // Update local artist alias/slug immediately too
       setArtists((prev) =>
@@ -431,9 +438,11 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
           a.id === artistId
             ? {
                 ...a,
-                public_alias: a.public_alias || safeAlias,
-                alias: a.public_alias || safeAlias,
-                slug: a.slug && /-live/.test(a.slug) ? a.slug : safeSlug,
+                public_slug: a.public_slug || identity.public_slug,
+                public_code: a.public_code || identity.public_code,
+                public_alias: a.public_alias || identity.public_alias,
+                alias: a.public_alias || identity.public_alias,
+                slug: a.public_slug || a.slug || identity.slug,
               }
             : a
         )
@@ -502,45 +511,58 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     let finalArtist = artist;
 
     try {
-      const { data, error } = await supabase
-        .from('artists')
-        .insert([
-          {
-            name: artist.name,
-            stage_name: artist.stage_name || artist.name,
-            slug: artist.slug,
-            phone_no: artist.phone_no,
-            email: artist.email || null,
-            category: artist.category,
-            sub_category: artist.sub_category || '',
-            genres: artist.genres || [],
-            city: artist.city,
-            state: artist.state || '',
-            country: artist.country || 'India',
-            languages: artist.languages || ['Hindi', 'English'],
-            bio: artist.bio || '',
-            experience_years: artist.experience_years || 1,
-            rating: artist.rating || 5.0,
-            successful_bookings: artist.successful_bookings || 0,
-            price_min: artist.price_min || 15000,
-            price_max: artist.price_max || 50000,
-            cover_image_url: artist.cover_image_url || '',
-            profile_image_url: artist.profile_image_url || artist.cover_image_url || '',
-            video_url: artist.video_url || '',
-            cloudflare_video_url: artist.cloudflare_video_url || '',
-            youtube_links: artist.youtube_links || [],
-            audio_samples: artist.audio_samples || [],
-            submitted_pricing: artist.submitted_pricing,
-            performance_details: artist.performance_details,
-            verification_documents: artist.verification_documents,
-            verification_status: artist.verification_status,
-            profile_completion: artist.profile_completion || 90,
-            is_live: artist.is_live,
-            is_featured: artist.is_featured,
-          },
-        ])
-        .select()
-        .single();
+      const addedIdentity = await generateUniqueArtistIdentityInDb(supabase, {
+        stageName: artist.stage_name,
+        fullName: artist.name,
+        preferredSlug: artist.public_slug,
+        preferredCode: artist.public_code,
+      });
+
+      const insertPayload: Record<string, any> = {
+        name: artist.name,
+        stage_name: artist.stage_name || artist.name,
+        public_slug: addedIdentity.public_slug,
+        public_code: addedIdentity.public_code,
+        public_alias: addedIdentity.public_alias,
+        alias: addedIdentity.public_alias,
+        slug: addedIdentity.slug,
+        phone_no: artist.phone_no,
+        email: artist.email || null,
+        category: artist.category,
+        sub_category: artist.sub_category || '',
+        genres: artist.genres || [],
+        city: artist.city,
+        state: artist.state || '',
+        country: artist.country || 'India',
+        languages: artist.languages || ['Hindi', 'English'],
+        bio: artist.bio || '',
+        experience_years: artist.experience_years || 1,
+        rating: artist.rating || 5.0,
+        successful_bookings: artist.successful_bookings || 0,
+        price_min: artist.price_min || 15000,
+        price_max: artist.price_max || 50000,
+        cover_image_url: artist.cover_image_url || '',
+        profile_image_url: artist.profile_image_url || artist.cover_image_url || '',
+        video_url: artist.video_url || '',
+        cloudflare_video_url: artist.cloudflare_video_url || '',
+        youtube_links: artist.youtube_links || [],
+        audio_samples: artist.audio_samples || [],
+        submitted_pricing: artist.submitted_pricing,
+        performance_details: artist.performance_details,
+        verification_documents: artist.verification_documents,
+        verification_status: artist.verification_status,
+        profile_completion: artist.profile_completion || 90,
+        is_live: artist.is_live,
+        is_featured: artist.is_featured,
+      };
+
+      const { data, error } = await executeArtistWriteWithSlugRetry(
+        supabase,
+        { stageName: artist.stage_name, fullName: artist.name },
+        insertPayload,
+        async (payloadToInsert) =>
+          supabase.from('artists').insert([payloadToInsert]).select().single()
+      );
 
       if (!error && data) {
         savedToSupabase = true;
@@ -643,35 +665,55 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateArtistPublicAlias = async (artistId: string, rawPublicAlias: string) => {
     const cleaned = String(rawPublicAlias || '').replace(/\s+/g, ' ').trim();
-    if (!cleaned || cleaned.length < 3 || cleaned.startsWith('@')) {
-      return { success: false, error: 'Public Alias must be formatted like "[XXX] Live" (no @handles).' };
+    if (!cleaned || cleaned.length < 2 || cleaned.startsWith('@')) {
+      return { success: false, error: 'Public Alias must be a valid stage label (no @handles).' };
     }
 
-    const formatted = /live$/i.test(cleaned)
-      ? `${cleaned.replace(/\s+live$/i, '').toUpperCase()} Live`
-      : `${buildPublicAliasBase(cleaned)}`;
-    const nextSlug = slugifyPublicAlias(formatted);
     const currentA = artists.find((a) => a.id === artistId);
+    const identity = await generateUniqueArtistIdentityInDb(
+      supabase,
+      {
+        stageName: cleaned,
+        fullName: currentA?.name || cleaned,
+        preferredCode: currentA?.public_code,
+      },
+      artistId
+    );
+
+    const formatted = identity.public_alias;
+    const nextSlug = identity.public_slug;
 
     setArtists((prev) =>
       prev.map((a) =>
         a.id === artistId
-          ? { ...a, public_alias: formatted, alias: formatted, slug: nextSlug, updated_at: new Date().toISOString() }
+          ? {
+              ...a,
+              public_alias: formatted,
+              public_slug: nextSlug,
+              public_code: identity.public_code,
+              alias: formatted,
+              slug: nextSlug,
+              updated_at: new Date().toISOString(),
+            }
           : a
       )
     );
 
     try {
-      let { error } = await supabase
-        .from('artists')
-        .update({ public_alias: formatted, alias: formatted, slug: nextSlug, updated_at: new Date().toISOString() })
-        .eq('id', artistId);
-      if (error && String(error.code || '') === '42703') {
-        await supabase
-          .from('artists')
-          .update({ alias: formatted, slug: nextSlug, updated_at: new Date().toISOString() })
-          .eq('id', artistId);
-      }
+      await executeArtistWriteWithSlugRetry(
+        supabase,
+        { stageName: cleaned, fullName: currentA?.name || cleaned, excludeId: artistId },
+        {
+          public_alias: formatted,
+          public_slug: nextSlug,
+          public_code: identity.public_code,
+          alias: formatted,
+          slug: nextSlug,
+          updated_at: new Date().toISOString(),
+        },
+        async (payloadToUpdate) =>
+          supabase.from('artists').update(payloadToUpdate).eq('id', artistId)
+      );
 
       if (currentA?.is_live) {
         await fetch('/api/admin/artists/sync-live', {
@@ -680,11 +722,18 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
           body: JSON.stringify({
             artistId,
             makeLive: true,
-            artist: { ...currentA, public_alias: formatted, alias: formatted, slug: nextSlug },
+            artist: {
+              ...currentA,
+              public_alias: formatted,
+              public_slug: nextSlug,
+              public_code: identity.public_code,
+              alias: formatted,
+              slug: nextSlug,
+            },
           }),
         });
       }
-      return { success: true, public_alias: formatted };
+      return { success: true, public_alias: formatted, public_slug: nextSlug };
     } catch (err: any) {
       return { success: false, error: err?.message || 'Failed updating public alias.' };
     }

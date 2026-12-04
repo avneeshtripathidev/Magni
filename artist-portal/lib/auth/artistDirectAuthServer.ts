@@ -3,7 +3,7 @@ import { randomBytes, scryptSync, timingSafeEqual, randomUUID } from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { buildPublicAliasBase, slugifyPublicAlias } from '../utils/publicAliasGenerator';
+import { buildArtistIdentityCandidate } from '../utils/publicAliasGenerator';
 
 export interface StoredLocalArtistAccount {
   id: string;
@@ -89,20 +89,31 @@ export function buildNewArtistRecord(input: {
   phone: string;
   passwordHash: string;
   publicAlias?: string;
+  publicSlug?: string;
+  publicCode?: string;
 }) {
   const cleanName = input.fullName.trim();
   const cleanEmail = input.email.trim().toLowerCase();
   const cleanPhone = input.phone.trim();
-  const publicAlias = input.publicAlias || buildPublicAliasBase(cleanName);
-  const slug = slugifyPublicAlias(publicAlias, Date.now().toString().slice(-4));
+  const identity =
+    input.publicSlug && input.publicCode && input.publicAlias
+      ? {
+          public_slug: input.publicSlug,
+          public_code: input.publicCode,
+          public_alias: input.publicAlias,
+          slug: input.publicSlug,
+        }
+      : buildArtistIdentityCandidate({ fullName: cleanName });
   const now = new Date().toISOString();
 
   return {
     name: cleanName,
     stage_name: '',
-    public_alias: publicAlias,
-    alias: publicAlias,
-    slug,
+    public_alias: identity.public_alias,
+    alias: identity.public_alias,
+    public_slug: identity.public_slug,
+    public_code: identity.public_code,
+    slug: identity.slug,
     email: cleanEmail,
     phone_no: cleanPhone,
     category: '',

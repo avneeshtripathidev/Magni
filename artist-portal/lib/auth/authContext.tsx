@@ -11,6 +11,10 @@ import {
   checkIsOnboardingComplete,
   getHighestIncompleteStep,
 } from '../onboardingValidation';
+import {
+  executeArtistWriteWithSlugRetry,
+  generateUniqueArtistIdentityInDb,
+} from '../utils/publicAliasGenerator';
 
 interface AuthContextType {
   user: User | null;
@@ -130,13 +134,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         // 3. Create initial pending artist profile only during explicit artist onboarding/registration
         const rawName = currentUser.user_metadata?.full_name || currentUser.email?.split('@')[0] || 'Artist';
-        const cleanSlug = `${rawName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now().toString().slice(-4)}`;
-        
+        const uniqueIdentity = await generateUniqueArtistIdentityInDb(supabase, {
+          fullName: rawName,
+        });
+
         const newArtistPayload = {
           user_id: currentUser.id,
           name: rawName,
           stage_name: "", // User fills this
-          slug: cleanSlug,
+          public_slug: uniqueIdentity.public_slug,
+          public_code: uniqueIdentity.public_code,
+          public_alias: uniqueIdentity.public_alias,
+          alias: uniqueIdentity.public_alias,
+          slug: uniqueIdentity.slug,
           email: currentUser.email,
           phone_no: currentUser.user_metadata?.phone || '',
           category: "", // User fills this
@@ -175,11 +185,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         };
 
-        const { data: createdArtist, error: insertErr } = await supabase
-          .from('artists')
-          .insert([newArtistPayload])
-          .select()
-          .single();
+        const { data: createdArtist, error: insertErr } = await executeArtistWriteWithSlugRetry(
+          supabase,
+          { fullName: rawName },
+          newArtistPayload,
+          async (payloadToInsert) =>
+            supabase.from('artists').insert([payloadToInsert]).select().single()
+        );
 
         if (!insertErr && createdArtist) {
           setArtist(createdArtist as ArtistProfile);

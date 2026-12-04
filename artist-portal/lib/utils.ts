@@ -67,6 +67,7 @@ import { buildPublicAliasBase } from './utils/publicAliasGenerator';
  * Generates the full anonymized public live URL for an artist on magnevents.in
  */
 export function getLiveArtistProfileUrl(artist: {
+  public_slug?: string | null;
   slug?: string | null;
   public_alias?: string | null;
   alias?: string | null;
@@ -82,8 +83,12 @@ export function getLiveArtistProfileUrl(artist: {
     ? (process.env.NEXT_PUBLIC_MAIN_SITE_URL || 'http://localhost:3000')
     : 'https://www.magnevents.in';
 
+  if (artist.public_slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(artist.public_slug).trim())) {
+    return `${baseOrigin}/artist/${encodeURIComponent(String(artist.public_slug).trim().toLowerCase())}`;
+  }
+
   const publicAlias = artist.public_alias || artist.alias || buildPublicAliasBase(artist.name || artist.stage_name);
-  const rawSlug = artist.slug && /^[a-z0-9]{2,5}-live/.test(String(artist.slug).trim())
+  const rawSlug = artist.slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(artist.slug).trim())
     ? String(artist.slug).trim()
     : '';
   const target = rawSlug || publicAlias;

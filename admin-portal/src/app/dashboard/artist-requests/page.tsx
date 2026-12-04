@@ -3,6 +3,10 @@ import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { supabase } from '@database/connection/supabase-admin';
+import {
+  executeAdminArtistWriteWithSlugRetry,
+  generateUniqueArtistIdentityInDb,
+} from '@/lib/artistIdentity';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -251,15 +255,29 @@ function ArtistRequestsContent() {
       const catMatch = notes.match(/Category:\s*([^\n]+)/);
       if (catMatch) category = catMatch[1].trim();
 
-      const { error: artistError } = await (supabase.from('artists') as any).insert([{
-        name: request.client_name,
-        email: request.client_email,
-        phone_no: request.client_phone,
-        contact_person: request.client_name,
-        category: category,
-        city: request.venue !== 'TBD' ? request.venue : null,
-        is_live: false,
-      }]);
+      const reqIdentity = await generateUniqueArtistIdentityInDb(supabase, {
+        fullName: request.client_name,
+      });
+
+      const { error: artistError } = await executeAdminArtistWriteWithSlugRetry(
+        supabase,
+        { fullName: request.client_name },
+        {
+          name: request.client_name,
+          public_slug: reqIdentity.public_slug,
+          public_code: reqIdentity.public_code,
+          public_alias: reqIdentity.public_alias,
+          alias: reqIdentity.public_alias,
+          slug: reqIdentity.slug,
+          email: request.client_email,
+          phone_no: request.client_phone,
+          contact_person: request.client_name,
+          category: category,
+          city: request.venue !== 'TBD' ? request.venue : null,
+          is_live: false,
+        },
+        async (payloadToInsert) => (supabase.from('artists') as any).insert([payloadToInsert])
+      );
       
       if (artistError) throw artistError;
 

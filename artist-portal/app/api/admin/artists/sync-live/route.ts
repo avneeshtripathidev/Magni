@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import {
-  generateUniquePublicAliasInDb,
+  executeArtistWriteWithSlugRetry,
+  generateUniqueArtistIdentityInDb,
   sanitizePublicBio,
-  slugifyPublicAlias,
 } from '@/lib/utils/publicAliasGenerator';
 
 export const dynamic = 'force-dynamic';
@@ -32,14 +32,17 @@ export async function POST(req: NextRequest) {
       const art = artist || {};
       const cleanName = art.name || art.stage_name || art.alias || 'Performer';
 
-      // Always assign a collision-safe anonymized `[3-Letter Monogram] Live` public alias
-      const publicAlias = await generateUniquePublicAliasInDb(
+      // Always assign a collision-safe `public_slug`, `public_code`, and PII-free `public_alias`
+      const identity = await generateUniqueArtistIdentityInDb(
         mainClient,
-        cleanName,
-        artistId,
-        art.public_alias || art.alias
+        {
+          stageName: art.stage_name,
+          fullName: cleanName,
+          preferredSlug: art.public_slug,
+          preferredCode: art.public_code,
+        },
+        artistId
       );
-      const anonymizedSlug = slugifyPublicAlias(publicAlias);
       const photoUrl = art.cover_image_url || art.profile_image_url || '';
 
       const minPrice = Number(art.price_min) || Number(art.submitted_pricing?.starting_price) || 15000;
@@ -48,15 +51,17 @@ export async function POST(req: NextRequest) {
       const mainPayload: Record<string, any> = {
         id: artistId,
         name: cleanName,
-        public_alias: publicAlias,
-        alias: publicAlias,
-        slug: anonymizedSlug,
+        public_alias: identity.public_alias,
+        alias: identity.public_alias,
+        public_slug: identity.public_slug,
+        public_code: identity.public_code,
+        slug: art.slug || identity.slug,
         category: art.category || 'Performer',
         sub_category: art.sub_category || '',
         sub_categories: Array.isArray(art.genres) && art.genres.length > 0 ? art.genres : (art.sub_category ? [art.sub_category] : ['Live Music']),
         performing_language: Array.isArray(art.languages) && art.languages.length > 0 ? art.languages.join(', ') : (art.languages || 'Hindi, English'),
         languages: Array.isArray(art.languages) && art.languages.length > 0 ? art.languages : ['Hindi', 'English'],
-        bio: sanitizePublicBio(art.bio, cleanName, publicAlias) || `${publicAlias} is a verified live performer available for bookings across weddings, concerts, and corporate galas.`,
+        bio: sanitizePublicBio(art.bio, cleanName, identity.public_alias) || `${identity.public_alias} is a verified live performer available for bookings across weddings, concerts, and corporate galas.`,
         price_min: minPrice,
         price_max: maxPrice,
         price_range: `${minPrice}-${maxPrice}`,
@@ -78,23 +83,13 @@ export async function POST(req: NextRequest) {
         updated_at: new Date().toISOString(),
       };
 
-      let { data: upsertData, error: upsertErr } = await mainClient
-        .from('artists')
-        .upsert([mainPayload])
-        .select()
-        .single();
-
-      // Pre-018 fallback: if Main DB hasn't added `public_alias` / `slug` columns yet, retry cleanly with anonymized `alias`
-      if (upsertErr && (String(upsertErr.code || '') === '42703' || String(upsertErr.message || '').includes('public_alias') || String(upsertErr.message || '').includes('slug'))) {
-        const { public_alias: _pa, slug: _sl, ...legacyPayload } = mainPayload;
-        const retry = await mainClient
-          .from('artists')
-          .upsert([legacyPayload])
-          .select()
-          .single();
-        upsertData = retry.data;
-        upsertErr = retry.error;
-      }
+      const { data: upsertData, error: upsertErr, payloadUsed } = await executeArtistWriteWithSlugRetry(
+        mainClient,
+        { stageName: art.stage_name, fullName: cleanName, excludeId: artistId },
+        mainPayload,
+        async (payloadToUpsert) =>
+          mainClient.from('artists').upsert([payloadToUpsert]).select().single()
+      );
 
       if (upsertErr) {
         console.warn('Sync to Main DB artists table error:', upsertErr.message);
@@ -126,10 +121,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: true,
         is_live: true,
-        public_alias: publicAlias,
-        slug: anonymizedSlug,
-        message: `Artist published live as ${publicAlias} on Magnevents!`,
-        artist: upsertData || mainPayload,
+        public_alias: payloadUsed.public_alias || identity.public_alias,
+        public_slug: payloadUsed.public_slug || identity.public_slug,
+        public_code: payloadUsed.public_code || identity.public_code,
+        slug: payloadUsed.public_slug || identity.public_slug,
+        message: `Artist published live as ${payloadUsed.public_alias || identity.public_alias} on Magnevents!`,
+        artist: upsertData || payloadUsed,
       });
     } else {
       const { error: hideErr } = await mainClient

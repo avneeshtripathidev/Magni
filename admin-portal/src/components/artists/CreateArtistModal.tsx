@@ -53,6 +53,10 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { supabase } from '@database/connection/supabase-admin';
+import {
+  executeAdminArtistWriteWithSlugRetry,
+  generateUniqueArtistIdentityInDb,
+} from '@/lib/artistIdentity';
 import { Switch } from '@/components/ui/switch';
 import { ImageUploader } from './ImageUploader';
 import { CoverPhotoUploader } from './CoverPhotoUploader';
@@ -255,7 +259,7 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
               const subcats = typeof normalizedRow.sub_categories === 'string' ? normalizedRow.sub_categories.split(',').map((s:any)=>s.trim()) : [];
               const langs = typeof normalizedRow.languages === 'string' ? normalizedRow.languages.split(',').map((s:any)=>s.trim()) : [];
               
-              const artistData = {
+              const artistData: Record<string, any> = {
                 name: String(normalizedRow.name || ''),
                 alias: String(normalizedRow.alias || ''),
                 category: String(normalizedRow.category || ''),
@@ -289,8 +293,23 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
                  failCount++;
                  continue;
               }
-              
-              const { error } = await supabase.from('artists').insert([artistData as any]);
+
+              const importIdentity = await generateUniqueArtistIdentityInDb(supabase, {
+                stageName: artistData.alias,
+                fullName: artistData.name,
+              });
+              artistData.public_slug = importIdentity.public_slug;
+              artistData.public_code = importIdentity.public_code;
+              artistData.public_alias = importIdentity.public_alias;
+              artistData.alias = artistData.alias || importIdentity.public_alias;
+              artistData.slug = importIdentity.slug;
+
+              const { error } = await executeAdminArtistWriteWithSlugRetry(
+                supabase,
+                { stageName: artistData.alias, fullName: artistData.name },
+                artistData,
+                async (payloadToInsert) => (supabase.from('artists') as any).insert([payloadToInsert])
+              );
               if (error) {
                  console.error("Insert error for", artistData.name, "-> Code:", error.code, "Msg:", error.message, "Details:", error.details, "Hint:", error.hint);
                  failCount++;
@@ -489,13 +508,31 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
           }
         }
       }
+      const adminIdentity = await generateUniqueArtistIdentityInDb(
+        supabase,
+        {
+          stageName: values.alias,
+          fullName: values.name,
+          preferredSlug: initialData?.public_slug,
+          preferredCode: initialData?.public_code,
+        },
+        initialData?.id
+      );
+      artistData.public_slug = initialData?.public_slug || adminIdentity.public_slug;
+      artistData.public_code = initialData?.public_code || adminIdentity.public_code;
+      artistData.public_alias = initialData?.public_alias || adminIdentity.public_alias;
+      artistData.slug = initialData?.slug || adminIdentity.slug;
+
       const images = values.images || [];
       artistId = initialData?.id;
       if (artistId) {
-        const { error: updateError } = await (supabase
-          .from('artists') as any)
-          .update(artistData)
-          .eq('id', artistId);
+        const { error: updateError } = await executeAdminArtistWriteWithSlugRetry(
+          supabase,
+          { stageName: values.alias, fullName: values.name, excludeId: artistId },
+          artistData,
+          async (payloadToUpdate) =>
+            (supabase.from('artists') as any).update(payloadToUpdate).eq('id', artistId)
+        );
         if (updateError) throw updateError;
         await supabase.from('artist_images').delete().eq('artist_id', artistId);
       } else {
@@ -507,11 +544,13 @@ export function CreateArtistModal({ open, onOpenChange, onSuccess, initialData }
           }
         }
 
-        const { data: artist, error: artistError } = await (supabase
-          .from('artists')
-          .insert([artistData] as any)
-          .select()
-          .single() as any);
+        const { data: artist, error: artistError } = await executeAdminArtistWriteWithSlugRetry(
+          supabase,
+          { stageName: values.alias, fullName: values.name },
+          artistData,
+          async (payloadToInsert) =>
+            (supabase.from('artists').insert([payloadToInsert] as any).select().single() as any)
+        );
         if (artistError) throw artistError;
         artistId = artist.id;
       }

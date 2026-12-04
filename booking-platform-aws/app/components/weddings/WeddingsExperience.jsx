@@ -907,10 +907,7 @@ export default function WeddingsExperience({ initialArtists = [], stageReels = [
           {filteredArtists.length > 0 ? (
             <div className="wed-artist-deck no-scrollbar">
               {filteredArtists.map((artist, idx) => {
-                const displayName = formatArtistDisplayName(
-                  artist.name,
-                  artist.stage_name || artist.alias
-                );
+                const displayName = formatArtistDisplayName(artist);
                 const imgSrc =
                   artist.img ||
                   artist.image_url ||

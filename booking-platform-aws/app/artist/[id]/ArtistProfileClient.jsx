@@ -204,7 +204,7 @@ export default function ArtistProfileClient({ initialArtist, initialVideos = [] 
     if (artist && typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('book') === 'true') {
-        const displayName = formatArtistDisplayName(artist.name, artist.stage_name || artist.alias);
+        const displayName = formatArtistDisplayName(artist);
         setTimeout(() => {
           window.dispatchEvent(
             new CustomEvent('open-contact-modal', {
@@ -244,7 +244,7 @@ export default function ArtistProfileClient({ initialArtist, initialVideos = [] 
     );
   }
 
-  const name = artist.public_alias || formatArtistDisplayName(artist.alias);
+  const name = formatArtistDisplayName(artist);
   const safeBio = sanitizePublicBio(artist.bio);
   const rawCategories = [
     artist.category,
@@ -280,7 +280,7 @@ export default function ArtistProfileClient({ initialArtist, initialVideos = [] 
           detail: {
             type: 'booking',
             artist: {
-              name: name || artist?.name || '',
+              name: name || '',
               category: artist?.category || '',
               city: artist?.city || '',
               image_url: coverImage || artist?.artist_images?.[0]?.image_url || '',

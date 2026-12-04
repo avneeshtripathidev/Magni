@@ -2,6 +2,10 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@database/connection/supabase-admin';
+import {
+  executeAdminArtistWriteWithSlugRetry,
+  generateUniqueArtistIdentityInDb,
+} from '@/lib/artistIdentity';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { 
@@ -83,6 +87,10 @@ interface PortalArtist {
   profile_completion?: number;
   profile_submitted_at?: string;
   verified_at?: string;
+  public_slug?: string;
+  public_code?: string;
+  public_alias?: string;
+  slug?: string;
   is_live: boolean;
   created_at: string;
 }
@@ -149,17 +157,38 @@ export function PortalArtistVerificationView() {
 
     try {
       const startingPrice = selectedArtist.submitted_pricing?.starting_price || selectedArtist.price_min || 5000;
+      const approvedIdentity = await generateUniqueArtistIdentityInDb(
+        supabase,
+        {
+          stageName: selectedArtist.stage_name,
+          fullName: selectedArtist.name,
+          preferredSlug: selectedArtist.public_slug,
+          preferredCode: selectedArtist.public_code,
+        },
+        selectedArtist.id
+      );
 
-      const { error } = await (supabase.from('artists') as any)
-        .update({
-          verification_status: 'approved',
-          is_live: true,
-          rejection_reason: null,
-          price_min: startingPrice,
-          verified_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', selectedArtist.id);
+      const approvalPayload: Record<string, any> = {
+        verification_status: 'approved',
+        is_live: true,
+        rejection_reason: null,
+        price_min: startingPrice,
+        public_slug: selectedArtist.public_slug || approvedIdentity.public_slug,
+        public_code: selectedArtist.public_code || approvedIdentity.public_code,
+        public_alias: selectedArtist.public_alias || approvedIdentity.public_alias,
+        alias: selectedArtist.public_alias || approvedIdentity.public_alias,
+        slug: selectedArtist.slug || approvedIdentity.slug,
+        verified_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      const { error } = await executeAdminArtistWriteWithSlugRetry(
+        supabase,
+        { stageName: selectedArtist.stage_name, fullName: selectedArtist.name, excludeId: selectedArtist.id },
+        approvalPayload,
+        async (payloadToUpdate) =>
+          (supabase.from('artists') as any).update(payloadToUpdate).eq('id', selectedArtist.id)
+      );
 
       if (error) throw error;
 

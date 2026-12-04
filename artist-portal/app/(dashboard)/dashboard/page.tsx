@@ -423,9 +423,9 @@ export default function ArtistDashboardPage() {
             <Link href="/profile" className="btn-secondary py-1.5 px-3 text-xs">
               Edit Rates
             </Link>
-            {artist?.slug && (
+            {(artist?.public_slug || artist?.slug) && (
               <a
-                href={`https://magnevents.in/artist/${artist.slug}`}
+                href={`https://magnevents.in/artist/${artist.public_slug || artist.slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-secondary py-1.5 px-3 text-xs inline-flex items-center gap-1"
