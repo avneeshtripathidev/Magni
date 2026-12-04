@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import nodemailer from 'nodemailer';
-import { buildEmailTemplate, row, buildSection, parseDevice, resolveLeadClassification } from '@/app/services/api/contact.service.js';
+import { buildEmailTemplate, buildWhatsAppCopySection, buildWhatsAppCopyText, row, buildSection, parseDevice, resolveLeadClassification } from '@/app/services/api/contact.service.js';
 import { sendAdminWhatsAppNotification } from '@/app/services/api/whatsapp.service.js';
 import { extractClientIp, extractLocality } from '@/app/utils/visitorExtractor.js';
 import { parseLocationSlug } from '@/app/utils/seoUrlParser.js';
@@ -512,7 +512,9 @@ export async function POST(req) {
       emailSubject = `${leadClassification.prefix} ${requirementSnippet} - ${clientNameInSubject}${budgetPart}`;
     }
 
-    const plainTextBody = `${leadClassification.prefix} from ${clientName}\nPhone: ${rawPhone}\nEmail: ${clientEmail}\nEvent: ${evType}\nSource: ${leadClassification.channelHeading}`;
+    const whatsappCopyText = buildWhatsAppCopyText(data, isRegister, isCallRequest, dbArtistInfo);
+    const whatsappCopySectionHtml = buildWhatsAppCopySection(data, isRegister, isCallRequest, dbArtistInfo);
+    const plainTextBody = `${whatsappCopyText}\n\nChannel: ${leadClassification.channelHeading}\nEmail: ${clientEmail}`;
 
     const htmlBody = `
       <!DOCTYPE html>
@@ -550,8 +552,10 @@ export async function POST(req) {
                   <div style="max-width: 320px; margin: 0 auto;">
                     ${buttonsHtml}
                   </div>
+
+                  ${whatsappCopySectionHtml}
                   
-                  <div style="margin-top: 40px; text-align: center;">
+                  <div style="margin-top: 32px; text-align: center;">
                     <a href="${isRegister ? `${adminUrl}/dashboard/artist-requests?reply=${bId}` : `${adminUrl}/dashboard/requests?reply=${bId}`}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: transparent; color: ${isRegister ? '#c084fc' : '#fbbf24'}; padding: 14px 28px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 13px; border: 1px solid ${isRegister ? '#c084fc' : '#fbbf24'}; letter-spacing: 1px; text-transform: uppercase;">Open in Dashboard</a>
                   </div>
                 </div>

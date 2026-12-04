@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { buildEmailTemplate, parseDevice } from '@/app/services/api/contact.service.js';
+import { buildEmailTemplate, buildWhatsAppCopySection, parseDevice } from '@/app/services/api/contact.service.js';
 import { sendAdminWhatsAppNotification } from '@/app/services/api/whatsapp.service.js';
 
 /**
@@ -191,6 +191,7 @@ export async function processOutboxJob({ supabase, job }) {
       }
 
       const contentSections = buildEmailTemplate(data, isRegister, isCallRequest, dbArtistInfo, coverPhotoHtml);
+      const whatsappCopySectionHtml = buildWhatsAppCopySection(data, isRegister, isCallRequest, dbArtistInfo);
       const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://admin.magnevents.in';
       const bId = job.booking_id || 'new';
 
@@ -204,6 +205,7 @@ export async function processOutboxJob({ supabase, job }) {
               <p style="color: #94a3b8; font-size: 13px; margin: 4px 0 0 0;">Reference: <strong>${referenceCode || 'N/A'}</strong> | ID: ${bId}</p>
             </div>
             ${contentSections}
+            ${whatsappCopySectionHtml}
             <div style="margin-top: 30px; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
               <a href="${adminUrl}/dashboard/requests?reply=${bId}" style="display: inline-block; background-color: #0284c7; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Review in Admin Portal</a>
             </div>

@@ -69,5 +69,56 @@ describe('Backend API & Security Assurance', () => {
       assert.strictEqual(isSecondDup, true);
     });
   });
+
+  describe('Admin Email WhatsApp Copy-Paste Summary Section', async () => {
+    const {
+      buildWhatsAppCopyText,
+      buildWhatsAppCopySection,
+      extractCleanUserMessage,
+    } = await import('../app/services/api/contact.service.js');
+
+    it('formats client phone, name, event details, and strips boilerplate messages cleanly', () => {
+      assert.strictEqual(extractCleanUserMessage('Quick Booking: test'), '');
+      assert.strictEqual(
+        extractCleanUserMessage('[ARTIST BOOKING REQUEST] | Details: Need Sufi trio'),
+        'Need Sufi trio'
+      );
+
+      const summary = buildWhatsAppCopyText({
+        name: 'Rahul Verma',
+        phone: '9876543210',
+        eventType: 'Wedding & Sangeet',
+        location: 'Jaipur',
+        date: '2026-12-20',
+        category: 'Sufi Singer',
+        budget: '20k_35k',
+        message: 'Outdoor lawn party for 150 guests <script>',
+      });
+
+      assert.ok(summary.includes('Phone: +91 9876543210'));
+      assert.ok(summary.includes('Name: Rahul Verma'));
+      assert.ok(summary.includes('Event: Wedding & Sangeet'));
+      assert.ok(summary.includes('Location: Jaipur'));
+      assert.ok(summary.includes('Date: 2026-12-20'));
+      assert.ok(summary.includes('Artist / Preference: Sufi Singer'));
+      assert.ok(summary.includes('Budget: ₹20,000 - ₹35,000'));
+      assert.ok(summary.includes('Note: Outdoor lawn party for 150 guests <script>'));
+    });
+
+    it('renders HTML-escaped copy-paste box and WhatsApp prefill share link', () => {
+      const html = buildWhatsAppCopySection({
+        name: 'A & B <Host>',
+        phone: '09876543210',
+        eventType: 'House Party',
+        city: 'Delhi NCR',
+      });
+
+      assert.ok(html.includes('Copy-Paste for WhatsApp'));
+      assert.ok(html.includes('Phone: +91 9876543210'));
+      assert.ok(html.includes('A &amp; B &lt;Host&gt;'));
+      assert.ok(!html.includes('<Host>'));
+      assert.ok(html.includes('https://api.whatsapp.com/send?text='));
+    });
+  });
 });
 

@@ -188,6 +188,135 @@ export const row = (label, value, isLink = false, href = '') => {
   </tr>`;
 };
 
+const BUDGET_LABEL_MAP = {
+  '5k_10k': '₹5,000 - ₹10,000',
+  '10k_20k': '₹10,000 - ₹20,000',
+  '20k_35k': '₹20,000 - ₹35,000',
+  '35k_50k': '₹35,000 - ₹50,000',
+  '50k_80k': '₹50,000 - ₹80,000',
+  '80k_1.2l': '₹80,000 - ₹1,20,000',
+  '1.2l_1.5l': '₹1,20,000 - ₹1,50,000',
+  '1.5l_2l': '₹1,50,000 - ₹2,00,000',
+  '2l_3l': '₹2,00,000 - ₹3,00,000',
+  '3l_5l': '₹3,00,000 - ₹5,00,000',
+  '5l_plus': '₹5,00,000+',
+};
+
+export function escapeEmailHtml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function extractCleanUserMessage(rawMessage = '') {
+  let userMsg = String(rawMessage || '').trim();
+  if (!userMsg || userMsg === 'No additional message provided.') return '';
+  if (userMsg.startsWith('[ARTIST BOOKING REQUEST]')) {
+    const detailsMatch = userMsg.match(/\|\s*Details:\s*([^.]+)/i);
+    userMsg = detailsMatch ? detailsMatch[1].trim() : '';
+  } else if (
+    userMsg.startsWith('[₹99 ARTIST SLOT RESERVED]') ||
+    userMsg.startsWith('PAID ₹99 TOKEN') ||
+    userMsg.startsWith('Quick Booking:') ||
+    userMsg.startsWith('Direct SEO Lead for') ||
+    userMsg.startsWith('Package Inquiry for')
+  ) {
+    return '';
+  }
+  return userMsg;
+}
+
+export function buildWhatsAppCopyText(data = {}, isRegister = false, isCallRequest = false, dbArtistInfo = null) {
+  const name = (data.name || '').trim() || (isRegister ? 'Artist Applicant' : 'Event Host');
+  const rawPhone = String(data.phone || '').trim();
+  let phoneDisplay = rawPhone || 'N/A';
+  const digits = rawPhone.replace(/[^0-9]/g, '');
+  if (digits.length === 10) {
+    phoneDisplay = `+91 ${digits}`;
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    phoneDisplay = `+91 ${digits.slice(1)}`;
+  } else if (digits.length === 12 && digits.startsWith('91')) {
+    phoneDisplay = `+91 ${digits.slice(2)}`;
+  }
+
+  const header = isRegister
+    ? '*Magnevents Artist Application*'
+    : isCallRequest
+      ? '*Magnevents Call Request*'
+      : '*Magnevents Client Lead*';
+
+  const eventType = isRegister
+    ? 'Artist Registration'
+    : isCallRequest
+      ? 'Callback Request'
+      : (data.eventType || data.service || 'Event Booking');
+
+  const detectedLoc = data.detectedLocation && data.detectedLocation !== 'Unknown' ? data.detectedLocation : '';
+  const location = (data.location || data.city || detectedLoc || '').trim() || 'Flexible / TBD';
+  const dateDisplay = String(data.date || '').trim() || 'Flexible / TBD';
+
+  const artistNameVal =
+    typeof data.selectedArtist === 'object' && data.selectedArtist
+      ? (data.selectedArtist.name || dbArtistInfo?.alias || '')
+      : (data.selectedArtist || data.artistName || dbArtistInfo?.alias || '');
+  const typeVal = data.artistType && data.artistType.length > 0
+    ? (Array.isArray(data.artistType) ? data.artistType.join(', ') : data.artistType)
+    : (data.category || '');
+  const artistSummary = [artistNameVal, typeVal].filter(Boolean).join(' • ');
+
+  const rawBudget = String(data.budget || (data.price ? `₹${data.price}` : '') || '').trim();
+  const budgetDisplay = BUDGET_LABEL_MAP[rawBudget.toLowerCase()] || rawBudget;
+  const cleanNote = extractCleanUserMessage(data.message || data.eventDetails || data.bio || '');
+
+  const lines = [
+    header,
+    `Phone: ${phoneDisplay}`,
+    `Name: ${name}`,
+    `${isRegister ? 'Category' : 'Event'}: ${eventType}`,
+    `Location: ${location}`,
+  ];
+  if (!isRegister) {
+    lines.push(`Date: ${dateDisplay}`);
+  }
+  if (artistSummary) {
+    lines.push(`Artist / Preference: ${artistSummary}`);
+  } else if (!isRegister && data.service && data.service !== eventType) {
+    lines.push(`Service: ${data.service}`);
+  }
+  if (budgetDisplay) {
+    lines.push(`Budget: ${budgetDisplay}`);
+  }
+  if (cleanNote) {
+    lines.push(`Note: ${cleanNote.slice(0, 240)}`);
+  }
+  return lines.join('\n');
+}
+
+export function buildWhatsAppCopySection(data = {}, isRegister = false, isCallRequest = false, dbArtistInfo = null) {
+  const wpText = buildWhatsAppCopyText(data, isRegister, isCallRequest, dbArtistInfo);
+  const shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(wpText)}`;
+
+  return `
+    <div style="max-width: 440px; margin: 28px auto 0; background-color: #0f172a; border: 1px solid rgba(37, 211, 102, 0.35); border-radius: 14px; padding: 18px 18px 16px; text-align: left;">
+      <div style="font-size: 11px; font-weight: 800; color: #25D366; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;">
+        📋 Copy-Paste for WhatsApp
+      </div>
+      <div style="font-size: 12px; color: #94a3b8; margin-bottom: 10px;">
+        Tap &amp; hold or select the summary below to copy client phone &amp; event details:
+      </div>
+      <pre style="margin: 0 0 14px 0; padding: 14px; background-color: #020617; border: 1px dashed rgba(37, 211, 102, 0.4); border-radius: 10px; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; user-select: all; -webkit-user-select: all;">${escapeEmailHtml(wpText)}</pre>
+      <div style="text-align: center;">
+        <a href="${shareUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: rgba(37, 211, 102, 0.14); color: #4ade80; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; border: 1px solid rgba(37, 211, 102, 0.4);">
+          📲 Forward Summary on WhatsApp
+        </a>
+      </div>
+    </div>
+  `;
+}
+
 export const buildSection = (title, contentHTML) => {
     if (!contentHTML || contentHTML.trim() === '') return '';
     return `
@@ -424,21 +553,9 @@ export const buildEmailTemplate = (data, isRegister, isCallRequest, dbArtistInfo
     }
 
     // Only display 'Additional Message' if user actually filled one in
-    let userMsg = (data.message || '').trim();
-    if (userMsg.startsWith('[ARTIST BOOKING REQUEST]')) {
-      const detailsMatch = userMsg.match(/\|\s*Details:\s*([^.]+)/i);
-      userMsg = detailsMatch ? detailsMatch[1].trim() : '';
-    } else if (
-      userMsg.startsWith('[₹99 ARTIST SLOT RESERVED]') ||
-      userMsg.startsWith('PAID ₹99 TOKEN') ||
-      userMsg.startsWith('Quick Booking:') ||
-      userMsg.startsWith('Direct SEO Lead for') ||
-      userMsg.startsWith('Package Inquiry for')
-    ) {
-      userMsg = '';
-    }
+    const userMsg = extractCleanUserMessage(data.message);
 
-    if (userMsg && userMsg !== 'No additional message provided.') {
+    if (userMsg) {
       contentSections += buildSection('📝 Additional Message', `<tr><td style="padding: 16px; background-color: #f8fafc; border-radius: 8px; font-style: italic; color: #475569; border: 1px solid #e2e8f0;">"${userMsg}"</td></tr>`);
     }
 
