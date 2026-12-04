@@ -254,8 +254,20 @@ export function buildWhatsAppCopyText(data = {}, isRegister = false, isCallReque
       ? 'Callback Request'
       : (data.eventType || data.service || 'Event Booking');
 
+  const rawPage = String(data.pagePath || data.pageUrl || '').trim();
+  let pageCity = '';
+  if (rawPage) {
+    const inMatch = rawPage.match(/-in-([a-z0-9-]+)/i);
+    const cityMatch = rawPage.match(/\/city\/([a-z0-9-]+)/i);
+    const slugCity = (inMatch?.[1] || cityMatch?.[1] || '').replace(/-/g, ' ').trim();
+    if (slugCity) {
+      pageCity = slugCity.replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+  }
   const detectedLoc = data.detectedLocation && data.detectedLocation !== 'Unknown' ? data.detectedLocation : '';
-  const location = (data.location || data.city || detectedLoc || '').trim() || 'Flexible / TBD';
+  const rawLoc = String(data.location || data.city || '').trim();
+  const isGenericLoc = !rawLoc || /^(flexible|pan india|tbd|n\/a)$/i.test(rawLoc);
+  const location = (!isGenericLoc ? rawLoc : (pageCity || detectedLoc || rawLoc)) || 'Flexible / TBD';
   const dateDisplay = String(data.date || '').trim() || 'Flexible / TBD';
 
   const artistNameVal =
@@ -289,6 +301,9 @@ export function buildWhatsAppCopyText(data = {}, isRegister = false, isCallReque
   if (budgetDisplay) {
     lines.push(`Budget: ${budgetDisplay}`);
   }
+  if (rawPage) {
+    lines.push(`Query Page: ${rawPage}`);
+  }
   if (cleanNote) {
     lines.push(`Note: ${cleanNote.slice(0, 240)}`);
   }
@@ -298,6 +313,8 @@ export function buildWhatsAppCopyText(data = {}, isRegister = false, isCallReque
 export function buildWhatsAppCopySection(data = {}, isRegister = false, isCallRequest = false, dbArtistInfo = null) {
   const wpText = buildWhatsAppCopyText(data, isRegister, isCallRequest, dbArtistInfo);
   const shareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(wpText)}`;
+  const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://admin.magnevents.in';
+  const copyUrl = isRegister ? `${adminUrl}/dashboard/artist-requests` : `${adminUrl}/dashboard/requests`;
 
   return `
     <div style="max-width: 440px; margin: 28px auto 0; background-color: #0f172a; border: 1px solid rgba(37, 211, 102, 0.35); border-radius: 14px; padding: 18px 18px 16px; text-align: left;">
@@ -309,7 +326,10 @@ export function buildWhatsAppCopySection(data = {}, isRegister = false, isCallRe
       </div>
       <pre style="margin: 0 0 14px 0; padding: 14px; background-color: #020617; border: 1px dashed rgba(37, 211, 102, 0.4); border-radius: 10px; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; user-select: all; -webkit-user-select: all;">${escapeEmailHtml(wpText)}</pre>
       <div style="text-align: center;">
-        <a href="${shareUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: rgba(37, 211, 102, 0.14); color: #4ade80; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; border: 1px solid rgba(37, 211, 102, 0.4);">
+        <a href="${copyUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: rgba(56, 189, 248, 0.14); color: #38bdf8; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; border: 1px solid rgba(56, 189, 248, 0.4); margin: 4px;">
+          📋 Copy Summary
+        </a>
+        <a href="${shareUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: rgba(37, 211, 102, 0.14); color: #4ade80; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; border: 1px solid rgba(37, 211, 102, 0.4); margin: 4px;">
           📲 Forward Summary on WhatsApp
         </a>
       </div>
