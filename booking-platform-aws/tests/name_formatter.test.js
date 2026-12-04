@@ -60,12 +60,12 @@ describe('Artist Display Name & Privacy Protection Tests', async () => {
     assert.ok(!first.public_alias.toLowerCase().includes('verma'));
     assert.ok(!second.public_alias.toLowerCase().includes('kapoor'));
 
-    // Preserves paired format (Abhi [MGV-K9X2] and Abhi • DJ-409) through formatArtistDisplayName
-    assert.strictEqual(fmt('Abhi [MGV-K9X2]'), 'Abhi [MGV-K9X2]');
-    assert.strictEqual(fmt('Abhi • DJ-409'), 'Abhi • DJ-409');
+    // Strips [MGV-XXXX] / • CODE suffixes and formats as 3-letter monogram + Live
+    assert.strictEqual(fmt('Abhi [MGV-K9X2]'), 'ABH Live');
+    assert.strictEqual(fmt('Abhi • DJ-409'), 'ABH Live');
     assert.strictEqual(
-      fmt({ public_alias: 'Abhi Sharma [MGV-K9X2]', public_code: 'MGV-K9X2' }),
-      'Abhi [MGV-K9X2]'
+      fmt({ public_alias: 'Vaibhav [MGV-85Q4]', public_code: 'MGV-85Q4' }),
+      'VAI Live'
     );
 
     // Public projection never requests `name` or PII and propagates `public_slug` & `public_code`
@@ -86,7 +86,7 @@ describe('Artist Display Name & Privacy Protection Tests', async () => {
     assert.strictEqual(safeRow.public_slug, 'abhi-k9x2');
     assert.strictEqual(safeRow.slug, 'abhi-k9x2');
     assert.strictEqual(safeRow.public_code, 'MGV-K9X2');
-    assert.strictEqual(safeRow.public_alias, 'Abhi [MGV-K9X2]');
+    assert.strictEqual(safeRow.public_alias, 'ABH Live');
     assert.strictEqual(safeRow.name, undefined);
   });
 });

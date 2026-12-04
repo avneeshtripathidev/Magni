@@ -168,28 +168,11 @@ export function formatArtistDisplayName(publicAliasOrRaw, legacyAlias) {
 
   candidate = candidate.replace(/\s+/g, ' ').trim();
 
-  if (candidate && !candidate.startsWith('@')) {
-    const codedMatch = candidate.match(CODED_PUBLIC_ALIAS_RE);
-    if (codedMatch) {
-      const rawPrefix = codedMatch[1].trim();
-      const matchedCode = (codedMatch[2] || codedMatch[3] || explicitCode || '').toUpperCase();
-      const { displayLabel } = sanitizeStageTokens(rawPrefix, '');
-      const safeLabel =
-        rawPrefix.toLowerCase().endsWith(' live') && VALID_SHORT_MONOGRAM_RE.test(rawPrefix)
-          ? rawPrefix
-          : displayLabel;
-      return candidate.includes('•') ? `${safeLabel} • ${matchedCode}` : `${safeLabel} [${matchedCode}]`;
-    }
-  }
-
-  if (explicitCode) {
-    const stageSeed =
-      publicAliasOrRaw && typeof publicAliasOrRaw === 'object'
-        ? (publicAliasOrRaw.public_alias || publicAliasOrRaw.alias || publicAliasOrRaw.stage_name || '')
-        : candidate;
-    const { displayLabel } = sanitizeStageTokens(stageSeed, '');
-    return `${displayLabel} [${explicitCode}]`;
-  }
+  // Strip any trailing [MGV-XXXX] or • CODE suffix so public UI never exposes full names or codes
+  candidate = candidate
+    .replace(/\s*\[[A-Z0-9-]{3,16}\]\s*$/i, '')
+    .replace(/\s*•\s*[A-Z0-9-]{3,16}\s*$/i, '')
+    .trim();
 
   if (!candidate) return 'VIP Live';
 
@@ -201,7 +184,7 @@ export function formatArtistDisplayName(publicAliasOrRaw, legacyAlias) {
     }
   }
 
-  // Fallback: force any non-monogram or leaked name into clean `[3-Letter] Live`
+  // Force any non-monogram or leaked name into clean `[3-Letter] Live`
   return buildMonogramLiveAlias(candidate.replace(/^@/, ''));
 }
 
