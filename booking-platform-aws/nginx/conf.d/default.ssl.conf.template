@@ -229,7 +229,7 @@ server {
         add_header X-Cache-Status $upstream_cache_status always;
     }
 
-    location ^~ /api/ {
+    location /api/ {
         auth_request /_rate_limit_check;
         auth_request_set $rl_limit $upstream_http_x_ratelimit_limit;
         auth_request_set $rl_remaining $upstream_http_x_ratelimit_remaining;
