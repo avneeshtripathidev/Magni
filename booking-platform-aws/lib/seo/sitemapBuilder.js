@@ -168,7 +168,7 @@ export async function fetchActiveArtistsForSitemap() {
 
   try {
     let res = await fetch(
-      `${supabaseUrl}/rest/v1/artists?select=id,public_slug,public_code,slug,public_alias,alias,artist_no,category,sub_category,city,state,is_live,updated_at&is_live=eq.true`,
+      `${supabaseUrl}/rest/v1/artists?select=id,public_slug,public_code,slug,public_alias,artist_no,category,sub_category,city,state,is_live,updated_at&is_live=eq.true`,
       {
         headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
         signal: AbortSignal.timeout(10000),

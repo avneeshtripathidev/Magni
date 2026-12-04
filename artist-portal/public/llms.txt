@@ -7,7 +7,7 @@ The Magnevents Artist Portal empowers artists to:
 - Create and maintain a verified public artist profile on https://www.magnevents.in/artists.
 - Set upfront performance pricing (solo, duo, full band, hourly, and outstation rates).
 - Upload live performance videos, YouTube showreels, and verified repertoire.
-- Complete government-verified identity and KYC checks for trusted booking.
+- Build verified performer profiles and portfolio showreels for trusted booking.
 - Manage calendar availability (block dates, mark weekends free/busy) to avoid double-bookings.
 - Receive direct event booking inquiries from clients for weddings, corporate galas, and private events with 0% agency deductions.
 
@@ -15,7 +15,7 @@ The Magnevents Artist Portal empowers artists to:
 - [Artist Portal Home](https://artists.magnevents.in): Overview of artist benefits, verification standards, and login.
 - [Artist Registration](https://artists.magnevents.in/register): Direct registration for solo singers, bands, DJs, and instrumentalists.
 - [Artist Login](https://artists.magnevents.in/login): Sign-in for registered artists to access their management dashboard.
-- [Onboarding Guide](https://artists.magnevents.in/onboarding): 4-step onboarding flow covering profile details, pricing, media showreels, and KYC verification.
+- [Onboarding Guide](https://artists.magnevents.in/onboarding): 4-step onboarding flow covering profile details, repertoire, pricing, and media showreels.
 - [Main Booking Platform](https://www.magnevents.in): Public-facing client platform showcasing verified live artists.
 - [Live Artists Directory](https://www.magnevents.in/artists): Public catalog where approved artists are featured.
 

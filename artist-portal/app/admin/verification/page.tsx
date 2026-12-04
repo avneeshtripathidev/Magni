@@ -90,7 +90,7 @@ function AdminVerificationQueueContent() {
   const [searchQuery, setSearchQuery] = useState('');
   const [locationFilter, setLocationFilter] = useState('all');
   const [selectedArtist, setSelectedArtist] = useState<ArtistProfile | null>(null);
-  const [modalStepTab, setModalStepTab] = useState<'all' | 'all-details' | 'step1' | 'step2' | 'step3' | 'step4' | 'kyc'>('all');
+  const [modalStepTab, setModalStepTab] = useState<'all' | 'all-details' | 'step1' | 'step2' | 'step3' | 'step4'>('all');
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [showRawJson, setShowRawJson] = useState(false);
 
@@ -443,20 +443,6 @@ function AdminVerificationQueueContent() {
                             <Video className="w-3 h-3 text-red-500" />
                             <span>{artist.youtube_links?.length || 0} Reels</span>
                           </span>
-
-                          {(() => {
-                            const hasDoc = Boolean(artist.verification_documents?.id_document_url?.trim() || artist.verification_documents?.id_number_masked?.trim());
-                            return (
-                              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${
-                                hasDoc 
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200/60' 
-                                  : 'bg-slate-50 text-slate-500 border-slate-200'
-                              }`}>
-                                <FileText className={`w-3 h-3 ${hasDoc ? 'text-emerald-600' : 'text-slate-400'}`} />
-                                <span>{hasDoc ? 'ID Attached' : 'No ID'}</span>
-                              </span>
-                            );
-                          })()}
                         </div>
                       </td>
 
@@ -730,23 +716,6 @@ function AdminVerificationQueueContent() {
                     <span>Step 4: Portfolio &amp; Media</span>
                     <span className={`w-1.5 h-1.5 rounded-full ${s4Val.isValid ? 'bg-emerald-500' : 'bg-rose-500'}`} title={s4Val.isValid ? 'Media Assets Complete' : `Missing: ${s4Val.missing.join(', ')}`} />
                   </button>
-
-                  <div className="h-4 w-px bg-slate-300 mx-1" />
-
-                  {/* Private KYC & ID Proof */}
-                  <button
-                    type="button"
-                    onClick={() => setModalStepTab('kyc')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                      modalStepTab === 'kyc'
-                        ? 'bg-amber-600 text-white shadow-xs'
-                        : 'bg-amber-50 text-amber-800 hover:text-amber-900 border border-amber-200 hover:bg-amber-100'
-                    }`}
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Private KYC Proofs</span>
-                    <span className={`w-1.5 h-1.5 rounded-full ${docs?.id_document_url ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                  </button>
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold hidden md:flex">
@@ -804,12 +773,6 @@ function AdminVerificationQueueContent() {
                           <span className="text-[10px] uppercase font-bold text-slate-400 block">PA &amp; Sound</span>
                           <span className="text-xs font-bold text-slate-900 block mt-0.5">
                             {selectedArtist.performance_details?.sound_system_provided ? 'Artist Provides PA' : 'Venue Provides PA'}
-                          </span>
-                        </div>
-                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block">Govt KYC Proof</span>
-                          <span className="text-xs font-bold text-slate-900 block mt-0.5">
-                            {docs?.id_type ? `${docs.id_type.toUpperCase()} Attached` : 'No KYC Document'}
                           </span>
                         </div>
                       </div>
@@ -1185,87 +1148,6 @@ function AdminVerificationQueueContent() {
                             )}
                           </div>
                         )}
-                      </div>
-
-                      {/* PRIVATE KYC & ID PROOF (ADMIN ONLY) */}
-                      <div className="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 space-y-4 text-xs text-slate-600">
-                        <div className="flex items-center justify-between gap-2 pb-3 border-b border-amber-100">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 font-black text-xs flex items-center justify-center">
-                              <ShieldCheck className="w-3.5 h-3.5" />
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <h3 className="text-sm font-extrabold text-amber-900">Private KYC &amp; ID Proof</h3>
-                                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                                  Admin Only
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-amber-700/80">Government identification &amp; settlement documents</p>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setModalStepTab('kyc')}
-                            className="text-[11px] font-bold text-amber-700 hover:text-amber-900 hover:underline inline-flex items-center gap-1"
-                          >
-                            <span>Inspect KYC</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-
-                        <div className="space-y-2 text-xs">
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-                            <span className="text-slate-500 font-medium">Legal Name on ID</span>
-                            <span className={docs?.legal_name ? 'font-bold text-slate-900' : 'font-medium text-slate-400'}>
-                              {docs?.legal_name || 'Not filled'}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-                            <span className="text-slate-500 font-medium">Govt ID Type</span>
-                            <span className={(docs?.id_document_url || docs?.id_number_masked) && docs?.id_type ? 'font-bold text-slate-900 uppercase' : 'font-medium text-slate-400'}>
-                              {(docs?.id_document_url || docs?.id_number_masked) && docs?.id_type ? docs.id_type : 'Not submitted'}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-slate-500 font-medium">Aadhaar / ID Number</span>
-                            <span className={docs?.id_number_masked ? 'font-mono font-bold text-slate-900' : 'font-medium text-slate-400'}>
-                              {docs?.id_number_masked || 'Not filled'}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          {docs?.id_document_url ? (
-                            <a
-                              href={getSecureKycUrl(docs.id_document_url)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex-1 px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold text-xs inline-flex items-center justify-center gap-1.5"
-                            >
-                              <FileText className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>Inspect Govt ID</span>
-                              <ExternalLink className="w-3 h-3 text-emerald-600" />
-                            </a>
-                          ) : (
-                            <span className="text-rose-700 font-semibold text-[11px] p-2 bg-rose-50 border border-rose-200 rounded-lg w-full text-center">
-                              No Govt ID attached
-                            </span>
-                          )}
-
-                          {docs?.address_proof_url && (
-                            <a
-                              href={docs.address_proof_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex-1 px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs inline-flex items-center justify-center gap-1.5"
-                            >
-                              <FileText className="w-3.5 h-3.5 text-slate-600" />
-                              <span>Address Proof</span>
-                              <ExternalLink className="w-3 h-3 text-slate-400" />
-                            </a>
-                          )}
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -1829,108 +1711,6 @@ function AdminVerificationQueueContent() {
                       >
                         <ChevronLeft className="w-4 h-4" />
                         <span>Back: Step 3 Pricing</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setModalStepTab('kyc')}
-                        className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs"
-                      >
-                        <span>Next: Private KYC Proofs</span>
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* 6. DEDICATED PRIVATE KYC VIEW */}
-                {modalStepTab === 'kyc' && (
-                  <div className="bg-white rounded-2xl border border-amber-200 shadow-sm p-6 space-y-6 text-xs text-slate-600">
-                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-amber-100">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-black text-sm">
-                          <ShieldCheck className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="text-base font-extrabold text-amber-950">Confidential: Private KYC &amp; Verification Proofs</h3>
-                            <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                              Admin Access Only
-                            </span>
-                          </div>
-                          <p className="text-xs text-amber-800/80">Government proof documents, Aadhaar / PAN identity data, and payout verification</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">Legal Name on Aadhaar / ID</span>
-                        <span className="text-base font-extrabold text-slate-900 block">{docs?.legal_name || 'Not filled'}</span>
-                        <span className="text-[11px] text-amber-700">Must match settlement bank account</span>
-                      </div>
-
-                      <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">Government ID Document Type</span>
-                        <span className="text-base font-extrabold text-slate-900 uppercase block">
-                          {(docs?.id_document_url || docs?.id_number_masked) && docs?.id_type ? docs.id_type : 'AADHAAR'}
-                        </span>
-                        <span className="text-[11px] text-amber-700">Aadhaar Card (UIDAI Verified)</span>
-                      </div>
-
-                      <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">Aadhaar Card Number</span>
-                        <span className="text-base font-mono font-extrabold text-slate-900 block">{docs?.id_number_masked || 'Not filled'}</span>
-                        <span className="text-[11px] text-amber-700">Masked for privacy compliance</span>
-                      </div>
-                    </div>
-
-                    {/* Attached Documents */}
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                        Attached Identification Documents
-                      </span>
-                      <div className="flex flex-wrap gap-3">
-                        {docs?.id_document_url ? (
-                          <a
-                            href={getSecureKycUrl(docs.id_document_url)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs"
-                          >
-                            <FileText className="w-4 h-4" />
-                            <span>Inspect Government ID Document</span>
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        ) : (
-                          <span className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs">
-                            ⚠️ No Government ID document attached by applicant.
-                          </span>
-                        )}
-
-                        {docs?.address_proof_url && (
-                          <a
-                            href={docs.address_proof_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs"
-                          >
-                            <FileText className="w-4 h-4" />
-                            <span>Inspect Address Proof</span>
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Step Navigator Footer */}
-                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() => setModalStepTab('step4')}
-                        className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                        <span>Back: Step 4 Portfolio</span>
                       </button>
                       <button
                         type="button"
@@ -2662,87 +2442,6 @@ function AdminVerificationQueueContent() {
                           </span>
                         </div>
                       </div>
-
-                      {/* CARD 8: Confidential KYC & Regulatory */}
-                      <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:border-amber-400 transition-all flex flex-col justify-between space-y-4">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
-                              <Shield className="w-4 h-4 text-amber-600" />
-                              <span>8. KYC &amp; Regulatory</span>
-                            </h4>
-                            <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[10px] font-bold uppercase">
-                              Confidential
-                            </span>
-                          </div>
-
-                          <div className="space-y-2.5 text-xs">
-                            <div>
-                              <span className="text-[10px] uppercase font-bold text-slate-400 block">Legal Name on ID</span>
-                              <span className="font-bold text-slate-900 block mt-0.5">
-                                {docs?.legal_name || selectedArtist.name}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-slate-500 font-medium">Govt ID Proof Type</span>
-                              <span className="font-bold text-slate-900 uppercase">
-                                {docs?.id_type || 'AADHAAR'}
-                              </span>
-                            </div>
-
-                            <div>
-                              <span className="text-[10px] uppercase font-bold text-slate-400 block">Masked ID Number</span>
-                              <span className="font-mono font-semibold text-slate-800 block mt-0.5">
-                                {docs?.id_number_masked || 'Not Provided'}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-slate-500 font-medium">PAN or Tax ID</span>
-                              <span className="font-mono font-bold text-slate-800">
-                                {docs?.pan_or_tax_id || '—'}
-                              </span>
-                            </div>
-
-                            <div className="pt-2 border-t border-slate-50 space-y-2">
-                              {docs?.id_document_url ? (
-                                <a
-                                  href={getSecureKycUrl(docs.id_document_url)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="w-full px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-xs transition-all"
-                                >
-                                  <FileText className="w-3.5 h-3.5" />
-                                  <span>Inspect Govt ID Proof</span>
-                                  <ExternalLink className="w-3 h-3" />
-                                </a>
-                              ) : (
-                                <span className="text-rose-600 font-semibold text-xs block py-1">
-                                  No Govt ID attached
-                                </span>
-                              )}
-
-                              {docs?.address_proof_url && (
-                                <a
-                                  href={getSecureKycUrl(docs.address_proof_url)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-all"
-                                >
-                                  <FileText className="w-3.5 h-3.5 text-sky-600" />
-                                  <span>Inspect Address Proof</span>
-                                  <ExternalLink className="w-3 h-3 text-slate-400" />
-                                </a>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="pt-2 border-t border-slate-100 text-[10px] text-slate-400">
-                          <span className="block">Aadhaar Vault / Storage Encryption: AES-256</span>
-                        </div>
-                      </div>
                     </div>
                   </div>
                 )}
@@ -2759,7 +2458,7 @@ function AdminVerificationQueueContent() {
                           Permanently Delete Application Query?
                         </h4>
                         <p className="text-[11px] text-red-700 mt-0.5 leading-relaxed">
-                          Are you sure you want to permanently delete the application query for <strong>{selectedArtist.name}</strong> ({selectedArtist.email || 'No email'})? This will remove all their details, KYC proofs, and audio/video links from the system.
+                          Are you sure you want to permanently delete the application query for <strong>{selectedArtist.name}</strong> ({selectedArtist.email || 'No email'})? This will remove all their details, media, and audio/video links from the system.
                         </p>
                       </div>
                     </div>

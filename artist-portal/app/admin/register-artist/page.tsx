@@ -152,14 +152,7 @@ export default function AdminArtistRegistrationPage() {
   const [uploadingCfVideoIdx, setUploadingCfVideoIdx] = useState<number | null>(null);
   const [dragOverGallery, setDragOverGallery] = useState(false);
 
-  // 6. Private KYC Documents (Cloudflare R2: artist-private-kyc/)
-  const [kycIdType, setKycIdType] = useState<'aadhaar' | 'pan' | 'passport' | 'voter_id' | 'driving_license' | ''>('aadhaar');
-  const [kycIdMasked, setKycIdMasked] = useState('');
-  const [kycDocUrl, setKycDocUrl] = useState('');
-  const [kycAddressUrl, setKycAddressUrl] = useState('');
-  const [uploadingKycField, setUploadingKycField] = useState<'id' | 'address' | null>(null);
-
-  // 7. Spotlight Status & Visibility
+  // 6. Spotlight Status & Visibility
   const [spotlightStatus, setSpotlightStatus] = useState<'standard' | 'featured' | 'trending'>('standard');
   const [isArtistOfMonth, setIsArtistOfMonth] = useState(false);
   const [isLive, setIsLive] = useState(false);
@@ -291,30 +284,6 @@ export default function AdminArtistRegistrationPage() {
       setError(err.message || 'Video upload failed.');
     } finally {
       setUploadingCfVideoIdx(null);
-      e.target.value = '';
-    }
-  };
-
-  const handleKycUpload = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    type: 'id' | 'address'
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingKycField(type);
-    setError(null);
-    try {
-      const url = await uploadToR2(
-        file,
-        'private',
-        type === 'id' ? kycIdType || 'aadhaar' : 'address-proof'
-      );
-      if (type === 'id') setKycDocUrl(url);
-      else setKycAddressUrl(url);
-    } catch (err: any) {
-      setError(err.message || 'Private KYC upload failed.');
-    } finally {
-      setUploadingKycField(null);
       e.target.value = '';
     }
   };
@@ -562,10 +531,6 @@ export default function AdminArtistRegistrationPage() {
     setGalleryPhotos([]);
     setCloudflareVideos(['']);
     setYoutubeVideos(['']);
-    setKycIdType('aadhaar');
-    setKycIdMasked('');
-    setKycDocUrl('');
-    setKycAddressUrl('');
     setSpotlightStatus('standard');
     setIsArtistOfMonth(false);
     setIsLive(false);
@@ -666,20 +631,19 @@ export default function AdminArtistRegistrationPage() {
         },
         verification_documents: {
           legal_name: fullName.trim(),
-          id_type: (kycDocUrl.trim() || kycIdMasked.trim()) ? kycIdType : 'aadhaar',
-          id_number_masked: kycIdMasked.trim(),
-          id_document_url: kycDocUrl.trim(),
-          address_proof_url: kycAddressUrl.trim(),
+          id_type: '',
+          id_number_masked: '',
+          id_document_url: '',
+          address_proof_url: '',
           pan_or_tax_id: '',
         },
         verification_status: isLive ? 'approved' : 'pending',
         profile_completion: Math.min(
           100,
-          75 +
+          80 +
             (coverPhotoUrl ? 5 : 0) +
             (galleryPhotos.length > 0 ? 10 : 0) +
-            (cleanYtVideos.length > 0 || cleanCfVideos.length > 0 ? 5 : 0) +
-            (kycDocUrl ? 5 : 0)
+            (cleanYtVideos.length > 0 || cleanCfVideos.length > 0 ? 5 : 0)
         ),
         is_live: isLive,
         is_featured: isArtistOfMonth || spotlightStatus !== 'standard',
@@ -1592,104 +1556,7 @@ export default function AdminArtistRegistrationPage() {
           </div>
         </section>
 
-        {/* 6. PRIVATE KYC & AADHAAR (Cloudflare R2 -> artist-private-kyc/) */}
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-700">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-extrabold text-slate-900">Private KYC Documents (Optional)</h2>
-              <p className="text-xs text-slate-500">
-                Aadhaar &amp; Address Proof stored securely in Cloudflare R2 <code className="text-[11px]">artist-private-kyc/</code>
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">ID Type</label>
-              <select
-                value={kycIdType}
-                onChange={(e) => setKycIdType(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 font-semibold"
-              >
-                <option value="aadhaar">Aadhaar Card (UIDAI Verified)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Aadhaar Card Number</label>
-              <input
-                type="text"
-                value={kycIdMasked}
-                onChange={(e) => setKycIdMasked(e.target.value)}
-                placeholder="XXXX-XXXX-1234 or 12-digit Aadhaar"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 font-mono"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-700">Aadhaar / Govt ID File</label>
-                <label className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
-                  {uploadingKycField === 'id' ? (
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                  ) : (
-                    <Upload className="w-3 h-3" />
-                  )}
-                  <span>Upload to R2 Private</span>
-                  <input
-                    type="file"
-                    accept="image/*,.pdf"
-                    onChange={(e) => handleKycUpload(e, 'id')}
-                    className="hidden"
-                    disabled={uploadingKycField !== null}
-                  />
-                </label>
-              </div>
-              <input
-                type="url"
-                value={kycDocUrl}
-                onChange={(e) => setKycDocUrl(e.target.value)}
-                placeholder="Uploaded private R2 URL or link..."
-                className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-700">Address Proof File</label>
-                <label className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer inline-flex items-center gap-1">
-                  {uploadingKycField === 'address' ? (
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                  ) : (
-                    <Upload className="w-3 h-3" />
-                  )}
-                  <span>Upload to R2 Private</span>
-                  <input
-                    type="file"
-                    accept="image/*,.pdf"
-                    onChange={(e) => handleKycUpload(e, 'address')}
-                    className="hidden"
-                    disabled={uploadingKycField !== null}
-                  />
-                </label>
-              </div>
-              <input
-                type="url"
-                value={kycAddressUrl}
-                onChange={(e) => setKycAddressUrl(e.target.value)}
-                placeholder="Uploaded private R2 URL or link..."
-                className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* 7. SPOTLIGHT STATUS & LIVE ON WEBSITE */}
+        {/* 6. SPOTLIGHT STATUS & LIVE ON WEBSITE */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
             {/* Spotlight Status */}
@@ -1753,7 +1620,7 @@ export default function AdminArtistRegistrationPage() {
         {/* Sticky Submit Footer */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span className="text-xs text-slate-500">
-            Media saves automatically to Cloudflare R2 (<strong className="text-slate-700">artist-basic-details/</strong> &amp; <strong className="text-slate-700">artist-private-kyc/</strong>).
+            Media saves automatically to Cloudflare R2 (<strong className="text-slate-700">artist-basic-details/</strong>).
           </span>
 
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">

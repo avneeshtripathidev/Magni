@@ -62,7 +62,7 @@ export default function AdminDashboardPage() {
     await updateArtistStatus(
       artist.id,
       'under_review',
-      'Please verify performance reel and KYC proof details.'
+      'Please verify performance reel and profile details.'
     );
     setReviewingArtist(null);
     setActionMessage(`Marked ${artist.name} as under review (changes requested).`);
@@ -181,7 +181,7 @@ export default function AdminDashboardPage() {
               <span>Pending Performer Submissions ({pendingArtists.length})</span>
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Click Approve or Dossier to inspect complete artist details, showreels, and KYC proofs before going live.
+              Click Approve or Dossier to inspect complete artist details and showreels before going live.
             </p>
           </div>
 
@@ -211,7 +211,6 @@ export default function AdminDashboardPage() {
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Submitted City</th>
                   <th className="py-3 px-4">Portfolio Reel</th>
-                  <th className="py-3 px-4">KYC Proof</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -259,17 +258,6 @@ export default function AdminDashboardPage() {
                         </span>
                       ) : (
                         <span className="text-slate-400 text-[11px]">No videos</span>
-                      )}
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      {artist.verification_documents?.id_document_url ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold text-[11px] border border-emerald-200/50 uppercase">
-                          <FileText className="w-3 h-3 text-emerald-600" />
-                          <span>{artist.verification_documents?.id_type || 'ID Attached'}</span>
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 text-[11px]">Not filled</span>
                       )}
                     </td>
 
@@ -524,61 +512,8 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                {/* KYC Proof & Portfolio Showreels */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
-                    <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 pb-2 border-b border-slate-100">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>KYC & Private Identity Proof</span>
-                    </h3>
-                    <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Legal Name</span>
-                      <span className={docs?.legal_name ? 'font-bold text-slate-900' : 'text-slate-400'}>
-                        {docs?.legal_name || 'Not filled'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Govt ID Type</span>
-                      <span className={(docs?.id_document_url || docs?.id_number_masked) && docs?.id_type ? 'font-bold text-slate-900 uppercase' : 'text-slate-400'}>
-                        {(docs?.id_document_url || docs?.id_number_masked) && docs?.id_type ? docs.id_type : 'Not submitted'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Aadhaar / ID Number</span>
-                      <span className={docs?.id_number_masked ? 'font-mono font-bold text-slate-900' : 'text-slate-400'}>
-                        {docs?.id_number_masked || 'Not filled'}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      {docs?.id_document_url ? (
-                        <a
-                          href={getSecureKycUrl(docs.id_document_url)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold inline-flex items-center gap-1.5"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>Inspect Govt ID</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      ) : (
-                        <span className="text-rose-600 font-semibold">No Govt ID file attached</span>
-                      )}
-                      {docs?.address_proof_url && (
-                        <a
-                          href={getSecureKycUrl(docs.address_proof_url)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold inline-flex items-center gap-1.5"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>Address Proof</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
+                {/* Portfolio Showreels */}
+                <div>
                   <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
                     <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5 pb-2 border-b border-slate-100">
                       <Video className="w-3.5 h-3.5 text-rose-500" />
@@ -626,7 +561,7 @@ export default function AdminDashboardPage() {
               {/* Sticky Approval Decision Footer */}
               <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 flex-shrink-0">
                 <span className="text-xs text-slate-500 font-medium">
-                  Verify KYC &amp; showreel above before approving <strong className="text-slate-900">{reviewingArtist.name}</strong>.
+                  Verify profile details &amp; showreel above before approving <strong className="text-slate-900">{reviewingArtist.name}</strong>.
                 </span>
 
                 <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">

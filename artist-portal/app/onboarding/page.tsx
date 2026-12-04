@@ -1293,7 +1293,7 @@ export default function ArtistOnboardingPage() {
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Full name as on Govt ID"
+                    placeholder="Full name (internal only, never shown publicly)"
                     className="form-input"
                   />
                 </div>

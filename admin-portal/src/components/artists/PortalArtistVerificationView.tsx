@@ -492,17 +492,6 @@ export function PortalArtistVerificationView() {
                             {artist.profile_completion || 40}%
                           </span>
                         </div>
-                        {docs?.id_document_url ? (
-                          <span className="text-[10px] text-emerald-600 flex items-center gap-1 mt-1 font-semibold">
-                            <FileText className="w-3 h-3" />
-                            ID Attached
-                          </span>
-                        ) : (
-                          <span className="text-[10px] text-amber-600 flex items-center gap-1 mt-1 font-semibold">
-                            <AlertCircle className="w-3 h-3" />
-                            No ID Attached
-                          </span>
-                        )}
                       </td>
 
                       <td className="px-5 py-3.5">
@@ -600,57 +589,7 @@ export function PortalArtistVerificationView() {
                 )}
               </div>
 
-              {/* 2. Identity Verification Documents */}
-              <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
-                <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-amber-600" />
-                  Government Identity Documents (Confidential)
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-slate-700">
-                  <div>
-                    <span className="text-slate-400 block text-[10px] uppercase">Aadhaar Card & Number</span>
-                    <span className="font-semibold capitalize">
-                      {selectedArtist.verification_documents?.id_type || 'Aadhaar'} — {selectedArtist.verification_documents?.id_number_masked || 'No number entered'}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-slate-400 block text-[10px] uppercase mb-1">Primary ID Document Link</span>
-                    {selectedArtist.verification_documents?.id_document_url ? (
-                      <a
-                        href={selectedArtist.verification_documents.id_document_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 font-semibold hover:bg-amber-100 transition-colors"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        Open Uploaded ID Document
-                      </a>
-                    ) : (
-                      <span className="text-rose-600 font-semibold">No ID document submitted yet</span>
-                    )}
-                  </div>
-
-                  <div>
-                    <span className="text-slate-400 block text-[10px] uppercase mb-1">Address Proof Link</span>
-                    {selectedArtist.verification_documents?.address_proof_url ? (
-                      <a
-                        href={selectedArtist.verification_documents.address_proof_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold hover:bg-slate-100 transition-colors"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        Open Address Proof
-                      </a>
-                    ) : (
-                      <span className="text-slate-400">None provided</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* 3. Proposed Pricing & Logistics */}
+              {/* 2. Proposed Pricing & Logistics */}
               <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-3">
                 <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
                   <IndianRupee className="w-4 h-4 text-emerald-600" />
@@ -803,7 +742,7 @@ export function PortalArtistVerificationView() {
                 required
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                placeholder="e.g. Government ID document was unreadable or password-protected. Please upload a clear photo of your Aadhaar card front and back to proceed with verification."
+                placeholder="e.g. Please update your performance bio, pricing packages, or upload a live performance reel link before we publish your profile."
                 className="w-full p-3 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20"
               />
             </div>

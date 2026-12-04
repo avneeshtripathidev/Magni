@@ -60,7 +60,6 @@ export function Sidebar({ onClose }: SidebarProps) {
     {
       title: 'Trust & Settings',
       items: [
-        { name: 'ID Verification', href: '/verification', icon: ShieldCheck },
         { name: 'Account Settings', href: '/settings', icon: Settings },
       ],
     },

@@ -14,7 +14,6 @@ export function CompletionMeter({ artist }: CompletionMeterProps) {
     { label: 'Repertoire & Genres', done: !!(artist?.category && artist?.genres?.length), link: '/profile?complete=1' },
     { label: 'Stage Photos', done: !!(artist?.profile_image_url || artist?.cover_image_url), link: '/portfolio?complete=1' },
     { label: 'Live Showreels', done: !!(artist?.video_url || artist?.cloudflare_video_url || artist?.youtube_links?.length), link: '/portfolio?complete=1' },
-    { label: 'KYC Document', done: !!(artist?.verification_documents?.id_document_url), link: '/verification?complete=1' },
   ];
 
   const completedCount = checklist.filter((c) => c.done).length;
@@ -41,7 +40,7 @@ export function CompletionMeter({ artist }: CompletionMeterProps) {
       </div>
 
       {/* Checklist Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-1">
         {checklist.map((item) => (
           <Link
             key={item.label}

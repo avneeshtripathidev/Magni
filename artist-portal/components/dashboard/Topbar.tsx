@@ -102,7 +102,6 @@ export function Topbar({ onMenuClick }: TopbarProps) {
     if (pathname === '/media') return 'Audio Tracks';
     if (pathname === '/bookings') return 'Bookings & Gigs';
     if (pathname === '/payments') return 'Earnings & Payouts';
-    if (pathname === '/verification') return 'ID Verification';
     if (pathname === '/settings') return 'Account Settings';
     return 'Artist Portal';
   };
@@ -390,26 +389,6 @@ export function Topbar({ onMenuClick }: TopbarProps) {
                       <span className="block leading-tight">Earnings & Payouts</span>
                       <span className="block text-[10px] text-slate-600 font-normal mt-0.5">
                         Bank account & settlement history
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-
-                <Link
-                  href="/verification"
-                  onClick={() => setShowProfileMenu(false)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                    pathname === '/verification'
-                      ? 'bg-sky-50 text-sky-700 border border-sky-200/80 shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="w-4 h-4 text-violet-600 flex-shrink-0" />
-                    <div>
-                      <span className="block leading-tight">ID Verification (KYC)</span>
-                      <span className="block text-[10px] text-slate-600 font-normal mt-0.5">
-                        Aadhaar, PAN & Performer badge
                       </span>
                     </div>
                   </div>

@@ -437,7 +437,7 @@ export default function AdminArtistsDirectoryPage() {
                             setSelectedArtist(artist);
                           }}
                           className="h-7 sm:h-8 px-1 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[10px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 w-full transition-all"
-                          title="Inspect full profile credentials and KYC"
+                          title="Inspect full profile details and portfolio"
                         >
                           <Eye className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-sky-600" />
                           <span>Details</span>

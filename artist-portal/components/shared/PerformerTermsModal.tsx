@@ -92,10 +92,10 @@ export function PerformerTermsModal({
             </div>
             <ul className="space-y-1.5 list-disc pl-4 text-[11.5px] text-slate-600">
               <li>
-                <strong>We never share your private data:</strong> Phone numbers, email, and KYC documents are never shared or sold to clients or third parties.
+                <strong>We never share your private data:</strong> Phone numbers, email, and bank details are never shared or sold to clients or third parties.
               </li>
               <li>
-                <strong>Encrypted storage:</strong> Bank and government Aadhaar details are stored with 256-bit encryption strictly for identity verification and payout processing.
+                <strong>Data safety compliance:</strong> We do not require or collect government ID / Aadhaar documents on onboarding; bank payout details are strictly used for settlement processing.
               </li>
               <li>
                 <strong>Public profile:</strong> Only your stage name, approved photos, and performance videos are shown to event organizers.

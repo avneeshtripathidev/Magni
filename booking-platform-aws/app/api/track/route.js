@@ -19,11 +19,11 @@ export async function GET(req) {
 
     let { data: bookings, error } = await supabase
       .from('bookings')
-      .select('id, created_at, event_type, event_date, venue, status, artists(public_slug, public_code, public_alias, alias, category)')
+      .select('id, created_at, event_type, event_date, venue, status, artists(public_slug, public_code, public_alias, category)')
       .ilike('client_email', email.trim())
       .order('created_at', { ascending: false });
 
-    if (error && String(error.code || '') === '42703') {
+    if (error && (String(error.code || '') === '42703' || String(error.code || '') === '42501')) {
       const legacy = await supabase
         .from('bookings')
         .select('id, created_at, event_type, event_date, venue, status, artists(alias, category)')

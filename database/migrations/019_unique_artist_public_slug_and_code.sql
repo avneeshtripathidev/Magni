@@ -482,7 +482,7 @@ DECLARE
   safe_cols TEXT := '';
   col_name TEXT;
   candidate_safe_cols TEXT[] := ARRAY[
-    'id', 'artist_no', 'public_slug', 'public_code', 'slug', 'public_alias',
+    'id', 'artist_no', 'public_slug', 'public_code', 'slug', 'public_alias', 'alias',
     'category', 'sub_category', 'sub_categories', 'performing_language', 'languages',
     'city', 'state', 'rating', 'successful_bookings', 'price_min', 'price_max',
     'original_price', 'exclusive_price', 'bio', 'cover_image_url',
