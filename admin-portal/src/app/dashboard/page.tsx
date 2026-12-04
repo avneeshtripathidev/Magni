@@ -108,6 +108,36 @@ export default function DashboardOverview() {
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
   const [dailyTrafficOverview, setDailyTrafficOverview] = useState<any[]>([]);
   const [cloudwatchData, setCloudwatchData] = useState<any>(null);
+  const [sendingCloudWatchMail, setSendingCloudWatchMail] = useState(false);
+
+  const handleSendCloudWatchMail = async () => {
+    setSendingCloudWatchMail(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      const recipientEmail = sessionData?.session?.user?.email || '';
+      const res = await fetch('/api/admin/cloudwatch/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipientEmail }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Failed to send CloudWatch email report');
+      }
+      toast({
+        title: 'CloudWatch Details Sent to Mail',
+        description: `AWS CloudWatch report emailed to ${json.sentTo}.`,
+      });
+    } catch (err: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Email Delivery Failed',
+        description: err?.message || 'Could not email CloudWatch report.',
+      });
+    } finally {
+      setSendingCloudWatchMail(false);
+    }
+  };
   const [loading, setLoading] = useState(true);
   const [currentUserData, setCurrentUserData] = useState<{ id: string, canViewAll: boolean } | null>(null);
   const [spotlightArtists, setSpotlightArtists] = useState<any[]>([]);
@@ -906,17 +936,32 @@ export default function DashboardOverview() {
                   )}
                 </div>
                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  EC2 t4g.micro ({cloudwatchData?.snapshot?.region || 'ap-southeast-2'}) · Live Alarms, CPU/RAM &amp; 30/hr Rate Guard
+                  EC2 t4g.micro ({cloudwatchData?.snapshot?.region || 'ap-southeast-2'}) · Live Alarms, CPU/RAM &amp; 50/hr Rate Guard (300/hr Allowlist)
                 </p>
               </div>
             </div>
-            <Link
-              href="/dashboard/cloudwatch"
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition shadow-sm self-start sm:self-auto"
-            >
-              <span>Open CloudWatch Panel</span>
-              <ChevronRight size={14} />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={handleSendCloudWatchMail}
+                disabled={sendingCloudWatchMail}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-lg text-xs font-bold transition shadow-sm"
+              >
+                {sendingCloudWatchMail ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Mail size={14} />
+                )}
+                <span>{sendingCloudWatchMail ? 'Sending...' : 'Send to Mail'}</span>
+              </button>
+              <Link
+                href="/dashboard/cloudwatch"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition shadow-sm"
+              >
+                <span>Open CloudWatch Panel</span>
+                <ChevronRight size={14} />
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

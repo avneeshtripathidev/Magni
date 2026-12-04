@@ -11,14 +11,19 @@ import {
   Cloud,
   Cpu,
   HardDrive,
+  Loader2,
+  Mail,
   Network,
   RefreshCw,
+  Send,
   Server,
   ShieldAlert,
   ShieldCheck,
   TerminalSquare,
   Zap,
 } from 'lucide-react';
+import { supabase } from '@database/connection/supabase-admin';
+import { useToast } from '@/hooks/use-toast';
 import {
   Area,
   AreaChart,
@@ -152,10 +157,53 @@ function formatUptime(sec: number) {
 }
 
 export default function CloudWatchPage() {
+  const { toast } = useToast();
   const [data, setData] = useState<CloudWatchApiResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [autoRefreshMs, setAutoRefreshMs] = useState(30000);
+  const [recipientEmail, setRecipientEmail] = useState('');
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [lastEmailSent, setLastEmailSent] = useState<{ to: string; at: string } | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: sessionData }) => {
+      const email =
+        sessionData?.session?.user?.email ||
+        process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL ||
+        '';
+      if (email) setRecipientEmail((prev) => prev || email);
+    }).catch(() => {});
+  }, []);
+
+  const handleSendEmailReport = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setSendingEmail(true);
+    try {
+      const res = await fetch('/api/admin/cloudwatch/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipientEmail: recipientEmail.trim() }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Failed to send CloudWatch email report');
+      }
+      setLastEmailSent({ to: json.sentTo, at: json.sentAt });
+      toast({
+        title: 'CloudWatch Details Sent to Mail',
+        description: `Full AWS CloudWatch report emailed to ${json.sentTo}.`,
+      });
+    } catch (err: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Email Delivery Failed',
+        description: err?.message || 'Could not email CloudWatch report.',
+      });
+    } finally {
+      setSendingEmail(false);
+    }
+  };
 
   const loadTelemetry = useCallback(async (isManual = false) => {
     if (isManual) setRefreshing(true);
@@ -252,7 +300,7 @@ export default function CloudWatchPage() {
             <p className="text-xs font-semibold text-slate-500 mt-1">
               {snap
                 ? `${snap.instance.instanceId} · ${snap.instance.instanceType} (${snap.instance.architecture}) · ${snap.region} · ${snap.instance.domain}`
-                : 'Live EC2 metrics, auto-recovery alarms, 30 req/hr rate limits & CloudWatch error logs'}
+                : 'Live EC2 metrics, auto-recovery alarms, 50 req/hr rate limits (300/hr allowlist) & CloudWatch error logs'}
             </p>
           </div>
         </div>
@@ -286,6 +334,47 @@ export default function CloudWatchPage() {
           </Link>
         </div>
       </div>
+
+      {/* On-Demand Email Delivery Bar */}
+      <form
+        onSubmit={handleSendEmailReport}
+        className="luxe-card px-5 py-4 border-white/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-indigo-50/60 via-white to-emerald-50/40"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <Mail size={17} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-black text-slate-900">Email Live CloudWatch Report</p>
+            <p className="text-[11px] font-medium text-slate-500 truncate">
+              {lastEmailSent
+                ? `Last sent to ${lastEmailSent.to} at ${formatTimeShort(lastEmailSent.at)} IST`
+                : 'Submit to send CPU, RAM, Disk, Alarms, 429/5xx traffic & error logs to your inbox.'}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input
+            type="email"
+            value={recipientEmail}
+            onChange={(e) => setRecipientEmail(e.target.value)}
+            placeholder="Recipient email (defaults to admin email)"
+            className="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 min-w-[240px]"
+          />
+          <button
+            type="submit"
+            disabled={sendingEmail}
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white rounded-xl text-xs font-black tracking-wide transition shadow-sm shrink-0"
+          >
+            {sendingEmail ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : (
+              <Send size={14} />
+            )}
+            <span>{sendingEmail ? 'Sending to Mail...' : 'Send CloudWatch to Mail'}</span>
+          </button>
+        </div>
+      </form>
 
       {/* Origin Live Probe + Sync Status Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
