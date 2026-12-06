@@ -98,11 +98,11 @@ export function generateCanonicalUrl(rawPath, rawParams) {
 export function getSeasonalBoost(occasionSlug, targetDate = new Date()) {
   const occasion = getOccasionBySlug(occasionSlug);
   if (!occasion) {
-    return { priority: 0.85, changefreq: 'weekly', isPeak: false, isUpcoming: false, daysUntilPeak: null };
+    return { priority: 0.90, changefreq: 'daily', isPeak: false, isUpcoming: false, daysUntilPeak: null };
   }
 
   if (occasion.cluster !== 'festival' && occasion.cluster !== 'year-end') {
-    return { priority: 0.88, changefreq: 'weekly', isPeak: false, isUpcoming: false, daysUntilPeak: null };
+    return { priority: 0.90, changefreq: 'daily', isPeak: false, isUpcoming: false, daysUntilPeak: null };
   }
 
   const currentMonth = targetDate.getMonth() + 1;
@@ -124,7 +124,7 @@ export function getSeasonalBoost(occasionSlug, targetDate = new Date()) {
     }
 
     if (targetDate >= eventStartDate && targetDate <= eventEndDate) {
-      return { priority: 1.00, changefreq: 'daily', isPeak: true, isUpcoming: false, daysUntilPeak: 0 };
+      return { priority: 0.90, changefreq: 'daily', isPeak: true, isUpcoming: false, daysUntilPeak: 0 };
     }
 
     let diffDays = Math.ceil((eventStartDate.getTime() - targetDate.getTime()) / (1000 * 60 * 60 * 24));
@@ -134,10 +134,9 @@ export function getSeasonalBoost(occasionSlug, targetDate = new Date()) {
     }
 
     if (diffDays <= 60 && diffDays > 0) {
-      const boost = 0.88 + ((60 - diffDays) / 60) * 0.10;
       return {
-        priority: parseFloat(boost.toFixed(2)),
-        changefreq: diffDays <= 14 ? 'daily' : 'weekly',
+        priority: 0.90,
+        changefreq: 'daily',
         isPeak: false,
         isUpcoming: true,
         daysUntilPeak: diffDays
@@ -149,7 +148,7 @@ export function getSeasonalBoost(occasionSlug, targetDate = new Date()) {
     return { priority: 0.90, changefreq: 'daily', isPeak: true, isUpcoming: false, daysUntilPeak: 0 };
   }
 
-  return { priority: 0.75, changefreq: 'monthly', isPeak: false, isUpcoming: false, daysUntilPeak: null };
+  return { priority: 0.90, changefreq: 'daily', isPeak: false, isUpcoming: false, daysUntilPeak: null };
 }
 
 export function buildBreadcrumbSchema(items) {
