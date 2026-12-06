@@ -834,6 +834,10 @@ export default function SEOLandingHero({
                     key={a.id || i}
                     src={a.img || DEFAULT_FALLBACK_IMAGE}
                     alt={a.name}
+                    width={36}
+                    height={36}
+                    loading="eager"
+                    decoding="async"
                     className="seo-stack-avatar"
                   />
                 ))
@@ -841,6 +845,10 @@ export default function SEOLandingHero({
                 <img
                   src={DEFAULT_FALLBACK_IMAGE}
                   alt="Artist"
+                  width={36}
+                  height={36}
+                  loading="eager"
+                  decoding="async"
                   className="seo-stack-avatar"
                 />
               )}
