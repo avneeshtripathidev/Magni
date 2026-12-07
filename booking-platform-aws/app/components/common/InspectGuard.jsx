@@ -17,6 +17,7 @@ import { useEffect } from 'react';
  * Safe for UX: Preserves form inputs, typing, and mobile gestures.
  */
 export default function InspectGuard() {
+  return null;
   useEffect(() => {
     // Only activate in production or when running on the live domain
     if (typeof window === 'undefined') return;
