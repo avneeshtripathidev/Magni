@@ -1,6 +1,9 @@
 import { supabasePublic } from './supabasePublic.js';
 import { isNearbyLocation } from './cityProximity.js';
 import { runSafeArtistQuery, sanitizePublicArtistRow } from './publicArtistQuery.js';
+import { fetchWithFallback } from '../../lib/db/fallbackFetcher.js';
+import { dynamoDocClient, DYNAMODB_TABLES } from '../../lib/db/dynamoClient.js';
+import { ScanCommand } from '@aws-sdk/lib-dynamodb';
 
 // In-memory cache for SEO artist results (1 hour TTL)
 const seoArtistCache = new Map();
@@ -149,21 +152,42 @@ export async function getLiveArtistsPool() {
     return liveArtistsPool;
   }
 
-  if (!supabasePublic) {
-    return VERIFIED_FALLBACK_ARTISTS;
-  }
-
   try {
-    const { data, error } = await runSafeArtistQuery(supabasePublic, (cols) =>
-      supabasePublic
-        .from('artists')
-        .select(cols)
-        .eq('is_live', true)
-        .order('rating', { ascending: false })
-    );
+    const { data } = await fetchWithFallback({
+      context: 'getLiveArtistsPool',
+      timeoutMs: 2500,
+      primaryFn: async () => {
+        const res = await dynamoDocClient.send(
+          new ScanCommand({
+            TableName: DYNAMODB_TABLES.PUBLIC_BOOKING,
+            FilterExpression: 'is_live = :live',
+            ExpressionAttributeValues: { ':live': true },
+          })
+        );
+        const items = Array.isArray(res.Items) ? res.Items : [];
+        return items
+          .map(item => formatArtist(item, false))
+          .filter(Boolean)
+          .sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      },
+      fallbackFn: async () => {
+        if (!supabasePublic) return [];
+        const { data, error } = await runSafeArtistQuery(supabasePublic, (cols) =>
+          supabasePublic
+            .from('artists')
+            .select(cols)
+            .eq('is_live', true)
+            .order('rating', { ascending: false })
+        );
+        if (error) {
+          throw new Error(error.message || 'Supabase artists query failed');
+        }
+        return Array.isArray(data) ? data.map(a => formatArtist(a, false)).filter(Boolean) : [];
+      },
+    });
 
-    if (!error && data && data.length > 0) {
-      liveArtistsPool = data.map(a => formatArtist(a, false));
+    if (data && data.length > 0) {
+      liveArtistsPool = data;
       lastPoolFetchTime = now;
       return liveArtistsPool;
     }
@@ -171,7 +195,7 @@ export async function getLiveArtistsPool() {
     console.error('[fetchTopArtists] Error loading live artists pool:', err.message);
   }
 
-  // Fallback to verified roster if database is unreachable
+  // Fallback to verified roster if both databases are unreachable
   return VERIFIED_FALLBACK_ARTISTS;
 }
 
